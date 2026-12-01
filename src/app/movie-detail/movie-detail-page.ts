@@ -58,13 +58,28 @@ export class MovieDetailPage {
     return d ? [d.year, d.rated, d.runtime, d.type].filter((v): v is string => !!v) : [];
   });
 
-  protected readonly ratings = computed(() => {
-    const labels: Record<string, string> = { 'Internet Movie Database': 'IMDb' };
-    return (this.detail()?.ratings ?? []).map((r) => ({
-      source: labels[r.source] ?? r.source,
-      value: r.value,
-    }));
+  /** IMDb score as 0..1, drives the SVG ring. */
+  protected readonly imdbScore = computed(() => {
+    const r = this.detail()?.imdbRating;
+    return r == null ? null : { value: r, fraction: r / 10 };
   });
+
+  /** Metacritic-style colour band. */
+  protected readonly metaTone = computed(() => {
+    const m = this.detail()?.metascore;
+    if (m == null) return null;
+    return m >= 61 ? 'good' : m >= 40 ? 'mixed' : 'bad';
+  });
+
+  /** Other sources (Rotten Tomatoes…); IMDb and Metacritic get their own visuals. */
+  protected readonly otherRatings = computed(() =>
+    (this.detail()?.ratings ?? []).filter(
+      (r) => r.source !== 'Internet Movie Database' && r.source !== 'Metacritic',
+    ),
+  );
+
+  /** Circumference of the score ring (r = 26). */
+  protected readonly ringLength = 2 * Math.PI * 26;
 
   protected readonly credits = computed(() => {
     const d = this.detail();
@@ -92,7 +107,7 @@ export class MovieDetailPage {
   constructor() {
     effect(() => {
       const d = this.detail();
-      if (d) this.title.setTitle(`${d.title} (${d.year}) · Reelfinder`);
+      if (d) this.title.setTitle(`${d.title} (${d.year}) · Lumière`);
     });
   }
 }

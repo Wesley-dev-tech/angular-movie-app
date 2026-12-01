@@ -25,5 +25,5 @@ const app = createApp({
 });
 
 app.listen(port, () => {
-  console.log(`Reelfinder API listening on http://localhost:${port}/api`);
+  console.log(`Lumière API listening on http://localhost:${port}/api`);
 });

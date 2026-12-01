@@ -7,6 +7,8 @@ import {
   viewChild,
 } from '@angular/core';
 import { MediaType } from '../api/movie.models';
+import { COLLECTIONS } from '../showcase/collections';
+import { ShowcaseRow } from '../showcase/showcase-row';
 import { MovieCard } from './movie-card';
 import { SearchStore } from './search.store';
 
@@ -17,7 +19,7 @@ interface TypeOption {
 
 @Component({
   selector: 'app-search-page',
-  imports: [MovieCard],
+  imports: [MovieCard, ShowcaseRow],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './search-page.html',
   styleUrl: './search-page.css',
@@ -30,6 +32,8 @@ export class SearchPage {
 
   private readonly searchInput = viewChild.required<ElementRef<HTMLInputElement>>('searchInput');
 
+  protected readonly collections = COLLECTIONS;
+
   protected readonly typeOptions: TypeOption[] = [
     { value: '', label: 'All' },
     { value: 'movie', label: 'Movies' },
@@ -37,22 +41,20 @@ export class SearchPage {
     { value: 'episode', label: 'Episodes' },
   ];
 
-  protected readonly suggestions = [
-    'Inception',
-    'The Matrix',
-    'Interstellar',
-    'Breaking Bad',
-    'Amélie',
-    'Spirited Away',
-  ];
+  protected readonly suggestions = ['Blade Runner', 'Ghibli', 'Star Wars', 'The Bear', 'Batman'];
 
   /** Skeleton cards only on the very first load, when there is nothing to show yet. */
   protected readonly showSkeletons = computed(() => this.store.loading() && !this.store.visible());
   protected readonly skeletons = Array.from({ length: 10 }, (_, i) => i);
 
-  protected readonly isIdle = computed(
-    () => !this.store.query().trim() && !this.store.visible() && !this.store.error(),
-  );
+  /** No search going on: show the curated movie and series rows instead. */
+  protected readonly isHome = computed(() => this.store.query().trim().length === 0);
+
+  /** Blurred poster of the first hit, used as ambient light behind the hero. */
+  protected readonly ambientPoster = computed(() => {
+    if (this.isHome()) return null;
+    return this.store.visible()?.items.find((m) => m.poster)?.poster ?? null;
+  });
 
   protected setQuery(value: string): void {
     this.store.query.set(value);

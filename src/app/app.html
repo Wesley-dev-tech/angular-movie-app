@@ -1,13 +1,13 @@
 <header class="topbar">
   <div class="container topbar-inner">
-    <a routerLink="/" class="brand" aria-label="Reelfinder home">
-      <span class="brand-mark" aria-hidden="true">▶</span>
-      Reel<span>finder</span>
+    <a routerLink="/" class="brand" aria-label="Lumière home">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name display">Lumière</span>
     </a>
 
     <nav class="nav" aria-label="Main">
       <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
-        >Search</a
+        >Discover</a
       >
     </nav>
   </div>
@@ -17,7 +17,12 @@
   <router-outlet />
 </main>
 
-<footer class="container footer">
-  Data &amp; posters from
-  <a href="https://www.omdbapi.com" target="_blank" rel="noopener">OMDb API</a>.
+<footer class="footer">
+  <div class="container footer-inner">
+    <span class="display brand-small">Lumière</span>
+    <span>
+      Data &amp; posters from
+      <a href="https://www.omdbapi.com" target="_blank" rel="noopener">OMDb API</a>
+    </span>
+  </div>
 </footer>
