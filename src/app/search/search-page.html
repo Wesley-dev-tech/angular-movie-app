@@ -1,8 +1,11 @@
 <section class="hero" [class.compact]="!isHome()">
-  <div class="aurora" aria-hidden="true"></div>
-  @if (ambientPoster(); as poster) {
-    <div class="ambient" aria-hidden="true" [style.background-image]="'url(' + poster + ')'"></div>
-  }
+  <!-- Decorative layers clip here, so the filter menus can hang below the hero. -->
+  <div class="hero-bg" aria-hidden="true">
+    <div class="aurora"></div>
+    @if (ambientPoster(); as poster) {
+      <div class="ambient" [style.background-image]="'url(' + poster + ')'"></div>
+    }
+  </div>
 
   <div class="container hero-inner">
     @if (isHome()) {
@@ -48,54 +51,16 @@
         </span>
       </div>
 
-      <div class="field field-select" [class.is-set]="store.type() || store.theme()">
-        <label for="filter-type" class="visually-hidden">Type</label>
-        <app-icon class="lead" name="filter" size="18px" />
-        <select
-          #typeSelect
-          id="filter-type"
-          [value]="typeValue()"
-          (change)="setType(typeSelect.value)"
-        >
-          <optgroup label="Type">
-            @for (opt of typeOptions; track opt.value) {
-              <option
-                [value]="'type:' + opt.value"
-                [selected]="typeValue() === 'type:' + opt.value"
-              >
-                {{ opt.label }}
-              </option>
-            }
-          </optgroup>
-          <optgroup label="Thema's">
-            @for (theme of themes; track theme.id) {
-              <option
-                [value]="'theme:' + theme.id"
-                [selected]="typeValue() === 'theme:' + theme.id"
-              >
-                {{ theme.title }}
-              </option>
-            }
-          </optgroup>
-        </select>
-        <app-icon class="chevron" name="chevron-right" size="16px" />
+      <div class="field field-select">
+        <app-type-menu [value]="typeValue()" [themes]="themes" (changed)="setType($event)" />
       </div>
 
-      <div class="field field-select" [class.is-set]="store.validYear()">
-        <label for="filter-year" class="visually-hidden">Jaar</label>
-        <app-icon class="lead" name="calendar" size="18px" />
-        <select
-          #yearSelect
-          id="filter-year"
+      <div class="field field-select">
+        <app-year-menu
           [value]="store.validYear()"
-          (change)="setYear(yearSelect.value)"
-        >
-          <option value="" [selected]="!store.validYear()">Alle jaren</option>
-          @for (year of years; track year) {
-            <option [value]="year" [selected]="store.validYear() === year">{{ year }}</option>
-          }
-        </select>
-        <app-icon class="chevron" name="chevron-right" size="16px" />
+          [firstYear]="firstYear"
+          (changed)="setYear($event)"
+        />
       </div>
     </form>
   </div>

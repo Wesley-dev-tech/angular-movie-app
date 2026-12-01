@@ -15,15 +15,12 @@ import { ShowcaseRow } from '../showcase/showcase-row';
 import { Icon } from '../brand/icon';
 import { Logo } from '../brand/logo';
 import { MovieCard } from './movie-card';
+import { TypeMenu } from './type-menu';
+import { YearMenu } from './year-menu';
 import { SearchStore } from './search.store';
 
 /** Oldest year in the year filter. */
 const FIRST_YEAR = 1920;
-
-function yearsSince(first: number): string[] {
-  const now = new Date().getFullYear();
-  return Array.from({ length: now - first + 1 }, (_, i) => String(now - i));
-}
 
 interface TypeOption {
   value: MediaType;
@@ -32,7 +29,7 @@ interface TypeOption {
 
 @Component({
   selector: 'app-search-page',
-  imports: [MovieCard, ShowcaseRow, ScrollRow, Spotlight, Icon, Logo],
+  imports: [MovieCard, ShowcaseRow, ScrollRow, Spotlight, Icon, Logo, TypeMenu, YearMenu],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './search-page.html',
   styleUrl: './search-page.css',
@@ -68,8 +65,8 @@ export class SearchPage {
     this.store.theme() ? `theme:${this.store.theme()}` : `type:${this.store.type()}`,
   );
 
-  /** Every year from now back to FIRST_YEAR, newest first. Built once. */
-  protected readonly years = yearsSince(FIRST_YEAR);
+  /** Oldest year in the year menu. */
+  protected readonly firstYear = FIRST_YEAR;
 
   /** Skeleton cards only on the very first load, when there is nothing to show yet. */
   protected readonly showSkeletons = computed(() => this.store.loading() && !this.store.visible());

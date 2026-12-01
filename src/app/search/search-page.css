@@ -1,11 +1,20 @@
 /* ── hero ─────────────────────────────────────────────────── */
 .hero {
+  z-index: 1; /* above later content, so the filter menus are not covered */
   position: relative;
   isolation: isolate;
-  overflow: hidden;
   padding-block: 4.5rem 2.75rem;
   text-align: center;
   transition: padding 0.4s ease;
+}
+
+/* The decorative layers clip here instead of on .hero, so the menus can overflow. */
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
 }
 
 .hero.compact {
