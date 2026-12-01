@@ -51,11 +51,4 @@ export class MyListPage {
       ? items.sort((a, b) => b.stars - a.stars || a.title.localeCompare(b.title))
       : items.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   });
-
-  protected readonly averageStars = computed(() => {
-    const items = this.ratings.items();
-    if (items.length === 0) return null;
-    const avg = items.reduce((sum, r) => sum + r.stars, 0) / items.length;
-    return avg.toLocaleString('nl-BE', { maximumFractionDigits: 1 });
-  });
 }

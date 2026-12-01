@@ -4,17 +4,10 @@
       <h1>
         Favorieten <span class="count">{{ favorites.count() }}</span>
       </h1>
-      <p>Wat je bewaarde om te kijken.</p>
     } @else {
       <h1>
         Scores <span class="count">{{ ratings.count() }}</span>
       </h1>
-      <p>
-        Je eigen sterren, van 1 tot 5.
-        @if (averageStars(); as avg) {
-          Gemiddeld ★ {{ avg }}.
-        }
-      </p>
     }
   </header>
 
