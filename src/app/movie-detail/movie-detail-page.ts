@@ -9,19 +9,19 @@ import {
   resource,
 } from '@angular/core';
 import { Title } from '@angular/platform-browser';
-import { Location } from '@angular/common';
+import { Location, NgTemplateOutlet } from '@angular/common';
 import { Router } from '@angular/router';
 import { MovieApi } from '../api/movie-api';
 import { Icon } from '../brand/icon';
 import { FavoriteButton } from '../favorites/favorite-button';
 import { StarRating } from '../ratings/star-rating';
-import { formatDate, genreLabel, typeLabel } from '../api/labels';
+import { countryLabel, formatDate, genreLabel, languageLabel, typeLabel } from '../api/labels';
 import { ApiError, MovieDetail, MovieSummary } from '../api/movie.models';
 import { SearchStore } from '../search/search.store';
 
 @Component({
   selector: 'app-movie-detail-page',
-  imports: [Icon, FavoriteButton, StarRating],
+  imports: [Icon, FavoriteButton, StarRating, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './movie-detail-page.html',
   styleUrl: './movie-detail-page.css',
@@ -123,9 +123,11 @@ export class MovieDetailPage {
     if (!d) return [];
     return rows([
       ['Release', formatDate(d.released)],
+      ['Speelduur', formatRuntime(d.runtime)],
+      ['Leeftijd', d.rated],
       ['Seizoenen', d.totalSeasons?.toString()],
-      ['Taal', d.languages.join(', ')],
-      ['Land', d.countries.join(', ')],
+      [d.languages.length > 1 ? 'Talen' : 'Taal', translateList(d.languages, languageLabel)],
+      [d.countries.length > 1 ? 'Landen' : 'Land', translateList(d.countries, countryLabel)],
       ['Opbrengst', d.boxOffice],
       ['Prijzen', d.awards],
     ]);
@@ -157,4 +159,18 @@ function rows(pairs: [string, string | null | undefined][]): { label: string; va
   return pairs
     .filter((pair): pair is [string, string] => !!pair[1])
     .map(([label, value]) => ({ label, value }));
+}
+
+/** "148 min" → "2 u 28 min"; anything else is shown as it comes. */
+function formatRuntime(runtime: string | null): string | null {
+  const minutes = Number(/^(\d+)\s*min$/i.exec(runtime ?? '')?.[1]);
+  if (!minutes || minutes < 60) return runtime;
+  const rest = minutes % 60;
+  return `${Math.floor(minutes / 60)} u${rest ? ` ${rest} min` : ''}`;
+}
+
+/** Translates each name and drops the ones to hide ("None") and any duplicates. */
+function translateList(names: string[], label: (name: string) => string | null): string {
+  const out = names.map(label).filter((v): v is string => !!v);
+  return [...new Set(out)].join(', ');
 }

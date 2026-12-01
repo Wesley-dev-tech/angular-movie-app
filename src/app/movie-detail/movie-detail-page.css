@@ -103,8 +103,10 @@
   width: 100%;
 }
 
+/* A size container: the Makers/Weetjes panels pair up based on this column's width. */
 .info {
   min-width: 0;
+  container: info / inline-size;
   animation: fade-up 0.6s 0.1s ease both;
 }
 
@@ -153,40 +155,72 @@ h1 {
   font-size: 0.85rem;
 }
 
-/* ── scores ───────────────────────────────────────────────── */
-.scores {
+/* ── score bar ────────────────────────────────────────────── */
+/*
+ * One row of equal-height cells across the info column. Flex (not an auto-fit grid) so
+ * "Jouw score" can be twice as wide as a rating; a row that wraps still fills the width.
+ */
+.scorebar {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
-  margin: 1.5rem 0 0;
+  margin-top: 1.5rem;
 }
 
-.score {
+.rating {
+  flex: 1 1 11rem;
+}
+
+.mine {
+  flex: 2 1 16rem;
+}
+
+.cell {
   display: flex;
   align-items: center;
-  gap: 0.8rem;
-  min-height: 72px;
-  padding: 0.5rem 1.3rem 0.5rem 0.5rem;
+  gap: 0.9rem;
+  min-width: 0;
+  min-height: 5.5rem;
+  padding: 0.9rem 1.1rem;
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   background: rgb(9 17 40 / 0.55);
   backdrop-filter: blur(12px);
 }
 
-.score-text {
-  display: grid;
-  gap: 0.1rem;
-  min-width: 0;
-  line-height: 1.2;
+.cell.mine {
+  --star-size: 26px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.4rem;
 }
 
-.score strong {
+.caption {
+  margin: 0;
+  color: var(--text-dim);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.score-text {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.score-text strong {
   font-size: 0.95rem;
 }
 
-.score small {
+.score-text small {
   color: var(--text-muted);
   font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Ring and number share one grid cell, so the number is exactly centred. */
@@ -230,17 +264,17 @@ h1 {
   font-variant-numeric: tabular-nums;
 }
 
-.meta,
-.other {
+.badge {
   display: grid;
   flex: none;
   place-items: center;
   min-width: var(--badge, 56px);
   height: var(--badge, 56px);
   padding-inline: 0.5rem;
-  border-radius: 50%;
+  border-radius: 999px;
   font-weight: 800;
   font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .meta.good {
@@ -259,36 +293,17 @@ h1 {
 }
 
 .other {
-  border-radius: 999px;
   background: rgb(255 255 255 / 0.08);
   font-size: 0.95rem;
 }
 
-/* ── your own score ───────────────────────────────────────── */
-.my-score {
-  display: inline-flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  margin-top: 1.5rem;
-  padding: 0.85rem 1.25rem 0.75rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: rgb(9 17 40 / 0.55);
-  backdrop-filter: blur(12px);
-}
-
-.my-score .section-title {
-  margin: 0;
-}
-
-/* ── text ─────────────────────────────────────────────────── */
+/* ── plot ─────────────────────────────────────────────────── */
 .section {
   margin-top: 2.25rem;
-  max-width: 68ch;
 }
 
-.section-wide {
-  max-width: none;
+.story {
+  max-width: 68ch;
 }
 
 .section-title {
@@ -331,40 +346,58 @@ h1 {
   text-decoration: underline;
 }
 
-.credits {
+/* ── makers & weetjes ─────────────────────────────────────── */
+.panels {
   display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 0.55rem 1.5rem;
-  margin: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  margin-top: 2.25rem;
 }
 
-dt {
-  color: var(--text-dim);
-}
-
-dd {
-  margin: 0;
-  overflow-wrap: break-word;
-}
-
-.facts {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 1.1rem 1.5rem;
-  margin: 0;
-  padding: 1.25rem 1.5rem;
+.panel {
+  min-width: 0;
+  padding: 1.15rem 1.35rem 0.4rem;
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
   background: rgb(9 17 40 / 0.55);
   backdrop-filter: blur(12px);
 }
 
-.facts dt {
-  margin-bottom: 0.2rem;
-  font-size: 0.72rem;
+.panel .section-title {
+  margin-bottom: 0.3rem;
+}
+
+.rows {
+  margin: 0;
+}
+
+/* Label left, value right; a long value wraps under itself, never under the label. */
+.row {
+  display: grid;
+  grid-template-columns: var(--label-width, 7.5rem) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: baseline;
+  padding-block: 0.7rem;
+}
+
+.row + .row {
+  border-top: 1px solid var(--border);
+}
+
+dt {
+  color: var(--text-dim);
+  font-size: 0.8rem;
   font-weight: 600;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
+}
+
+dd {
+  margin: 0;
+  color: #d9deec;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  overflow-wrap: break-word;
 }
 
 /* ── states ───────────────────────────────────────────────── */
@@ -394,8 +427,19 @@ dd {
   color: var(--text-muted);
 }
 
+/* Skeleton: the same boxes as the real page, so nothing jumps when the details arrive. */
 .sk {
   border-radius: var(--radius-sm);
+}
+
+.sk-btn {
+  height: 44px;
+  border-radius: 999px;
+}
+
+.sk-kicker {
+  width: 30%;
+  height: 1rem;
 }
 
 .sk-title {
@@ -404,15 +448,23 @@ dd {
   margin-top: 0.8rem;
 }
 
-.sk-line {
-  width: 30%;
-  height: 1rem;
-  margin-top: 1rem;
+.sk-chips {
+  width: min(22rem, 70%);
+  height: 2rem;
+  margin-top: 1.1rem;
+  border-radius: 999px;
 }
 
-.sk-block {
-  height: 10rem;
-  margin-top: 2rem;
+.sk-cell {
+  min-height: 5.5rem;
+}
+
+.sk-text {
+  height: 8rem;
+}
+
+.sk-panel {
+  height: 13rem;
 }
 
 @keyframes fade-in {
@@ -429,8 +481,15 @@ dd {
 
 /*
  * ── responsive ──────────────────────────────────────────────
- * Kept after the base rules on purpose: same specificity, so the later rule wins.
+ * Kept after ALL base rules on purpose: same specificity, so the later rule wins.
  */
+
+/* Makers and Weetjes side by side once the info column is wide enough for both. */
+@container info (min-width: 680px) {
+  .panels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 
 /* Tablets: a slimmer poster column leaves the text room to breathe. */
 @media (max-width: 1024px) {
@@ -473,11 +532,6 @@ dd {
       0 0 40px -16px rgb(255 122 26 / 0.4);
   }
 
-  .detail > .poster {
-    width: clamp(5.5rem, 32%, 11rem);
-    border-radius: var(--radius-sm);
-  }
-
   .actions {
     flex: 1 0 auto;
     max-width: 20rem;
@@ -489,31 +543,46 @@ dd {
     font-size: 1rem;
   }
 
-  /* Score pills: equal halves, equal heights, smaller badges. */
-  .scores {
+  /* Score bar: two equal columns, "Jouw score" full width underneath. */
+  .scorebar {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.5rem;
     margin-top: 1.25rem;
   }
 
-  .score {
+  /* An odd rating out (the last one before "Jouw score") takes the full row too. */
+  .mine,
+  .rating:nth-child(odd):nth-last-child(2) {
+    grid-column: 1 / -1;
+  }
+
+  .cell {
     --badge: 46px;
-    gap: 0.55rem;
-    min-width: 0;
-    min-height: 0;
-    padding: 0.375rem 0.75rem 0.375rem 0.375rem;
+    gap: 0.6rem;
+    min-height: 4.5rem;
+    padding: 0.6rem 0.75rem;
+  }
+
+  /* Bigger stars for thumbs. */
+  .cell.mine {
+    --star-size: 34px;
+    padding: 0.75rem 0.9rem;
+  }
+
+  .sk-cell {
+    min-height: 4.5rem;
   }
 
   .score-text {
     overflow-wrap: anywhere;
   }
 
-  .score strong {
+  .score-text strong {
     font-size: 0.875rem;
   }
 
-  .score small {
+  .score-text small {
     font-size: 0.72rem;
   }
 
@@ -521,30 +590,17 @@ dd {
     font-size: 0.95rem;
   }
 
-  .meta {
+  .badge {
+    padding-inline: 0.4rem;
     font-size: 1.05rem;
   }
 
   .other {
-    padding-inline: 0.4rem;
     font-size: 0.85rem;
   }
 
-  /* Full-width card; bigger stars for thumbs (5 × 38px). */
-  .my-score {
-    --star-size: 38px;
-    display: flex;
-    gap: 0.4rem;
-    margin-top: 1rem;
-    padding: 0.85rem 1rem;
-  }
-
-  .my-score app-star-rating {
-    flex-wrap: wrap;
-    row-gap: 0.25rem;
-  }
-
-  .section {
+  .section,
+  .panels {
     margin-top: 2rem;
   }
 
@@ -553,20 +609,15 @@ dd {
     line-height: 1.65;
   }
 
-  /* Credits: label above value. */
-  .credits {
+  /* Overrides the container query above: always stacked on small screens. */
+  .panels {
     grid-template-columns: minmax(0, 1fr);
-    gap: 0.15rem;
+    gap: 0.75rem;
   }
 
-  .credits dd + dt {
-    margin-top: 0.75rem;
-  }
-
-  .facts {
-    gap: 1rem 1.25rem;
-    padding: 1.1rem 1.25rem;
-    border-radius: var(--radius-sm);
+  .panel {
+    --label-width: 6.5rem;
+    padding: 1rem 1.1rem 0.3rem;
   }
 }
 
@@ -596,8 +647,30 @@ dd {
     font-size: 0.8rem;
   }
 
-  .facts {
-    padding: 1rem;
+  .cell {
+    padding: 0.55rem 0.65rem;
+  }
+
+  .cell.mine {
+    padding: 0.7rem 0.8rem;
+  }
+
+  .panel {
+    --label-width: 5.75rem;
+    padding: 0.9rem 1rem 0.25rem;
+  }
+
+  .row {
+    gap: 0.75rem;
+    padding-block: 0.6rem;
+  }
+
+  dt {
+    font-size: 0.72rem;
+  }
+
+  dd {
+    font-size: 0.92rem;
   }
 
   .message {

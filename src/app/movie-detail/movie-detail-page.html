@@ -50,9 +50,10 @@
             </ul>
           }
 
-          <div class="scores">
+          <!-- Score bar: one row of equal-height cells, your own score last. -->
+          <div class="scorebar">
             @if (imdbScore(); as s) {
-              <div class="score">
+              <div class="cell rating">
                 <span class="ring-wrap">
                   <svg class="ring" viewBox="0 0 60 60" aria-hidden="true">
                     <defs>
@@ -74,17 +75,17 @@
                   <span class="ring-label">{{ s.value.toLocaleString('nl-BE') }}</span>
                 </span>
                 <span class="score-text">
-                  <strong>IMDb</strong>
-                  @if (d.imdbVotes) {
-                    <small>{{ d.imdbVotes.toLocaleString('nl-BE') }} stemmen</small>
-                  }
+                  <strong>IMDb<span class="visually-hidden"> (op 10)</span></strong>
+                  <small>{{
+                    d.imdbVotes ? d.imdbVotes.toLocaleString('nl-BE') + ' stemmen' : 'Publiek'
+                  }}</small>
                 </span>
               </div>
             }
 
             @if (d.metascore != null) {
-              <div class="score">
-                <span class="meta" [class]="metaTone()">{{ d.metascore }}</span>
+              <div class="cell rating">
+                <span class="badge meta" [class]="metaTone()">{{ d.metascore }}</span>
                 <span class="score-text">
                   <strong>Metascore</strong>
                   <small>Critici</small>
@@ -93,57 +94,68 @@
             }
 
             @for (r of otherRatings(); track r.source) {
-              <div class="score">
-                <span class="other">{{ r.value }}</span>
+              <div class="cell rating">
+                <span class="badge other">{{ r.value }}</span>
                 <span class="score-text">
                   <strong>{{ r.source }}</strong>
                   <small>Critici</small>
                 </span>
               </div>
             }
+
+            <section class="cell mine" aria-labelledby="my-score-title">
+              <h2 id="my-score-title" class="caption">Jouw score</h2>
+              <app-star-rating [movie]="d" />
+            </section>
           </div>
 
-          <section class="my-score" aria-labelledby="my-score-title">
-            <h2 id="my-score-title" class="section-title">Jouw score</h2>
-            <app-star-rating [movie]="d" />
-          </section>
-
           @if (d.plot) {
-            <section class="section">
-              <h2 class="section-title">Verhaal</h2>
+            <section class="section story" aria-labelledby="plot-title">
+              <h2 id="plot-title" class="section-title">Verhaal</h2>
               <p class="plot" [class.clamped]="plotIsLong() && !plotExpanded()">{{ d.plot }}</p>
               @if (plotIsLong()) {
-                <button type="button" class="link-btn" (click)="plotExpanded.set(!plotExpanded())">
+                <button
+                  type="button"
+                  class="link-btn"
+                  [attr.aria-expanded]="plotExpanded()"
+                  (click)="plotExpanded.set(!plotExpanded())"
+                >
                   {{ plotExpanded() ? 'Minder tonen' : 'Lees meer' }}
                 </button>
               }
             </section>
           }
 
-          @if (credits().length) {
-            <section class="section">
-              <h2 class="section-title">Makers</h2>
-              <dl class="credits">
-                @for (row of credits(); track row.label) {
-                  <dt>{{ row.label }}</dt>
-                  <dd>{{ row.value }}</dd>
-                }
-              </dl>
-            </section>
-          }
+          @if (credits().length || facts().length) {
+            <div class="panels">
+              @if (credits().length) {
+                <section class="panel" aria-labelledby="credits-title">
+                  <h2 id="credits-title" class="section-title">Makers</h2>
+                  <dl class="rows">
+                    @for (row of credits(); track row.label) {
+                      <div class="row">
+                        <dt>{{ row.label }}</dt>
+                        <dd>{{ row.value }}</dd>
+                      </div>
+                    }
+                  </dl>
+                </section>
+              }
 
-          @if (facts().length) {
-            <section class="section section-wide">
-              <h2 class="section-title">Weetjes</h2>
-              <dl class="facts">
-                @for (row of facts(); track row.label) {
-                  <div>
-                    <dt>{{ row.label }}</dt>
-                    <dd>{{ row.value }}</dd>
-                  </div>
-                }
-              </dl>
-            </section>
+              @if (facts().length) {
+                <section class="panel" aria-labelledby="facts-title">
+                  <h2 id="facts-title" class="section-title">Weetjes</h2>
+                  <dl class="rows">
+                    @for (row of facts(); track row.label) {
+                      <div class="row">
+                        <dt>{{ row.label }}</dt>
+                        <dd>{{ row.value }}</dd>
+                      </div>
+                    }
+                  </dl>
+                </section>
+              }
+            </div>
           }
         } @else if (errorMessage()) {
           <div class="inline-error" role="alert">
@@ -152,8 +164,7 @@
           </div>
         } @else {
           <div aria-busy="true" aria-label="Details laden">
-            <div class="sk sk-line shimmer"></div>
-            <div class="sk sk-block shimmer"></div>
+            <ng-container [ngTemplateOutlet]="bodySkeleton" />
           </div>
         }
       </div>
@@ -167,13 +178,35 @@
     </div>
   } @else {
     <div class="detail" aria-busy="true" aria-label="Details laden">
-      <div class="poster shimmer"></div>
+      <div class="poster-wrap">
+        <div class="poster shimmer"></div>
+        <div class="actions">
+          <div class="sk sk-btn shimmer"></div>
+          <div class="sk sk-btn shimmer"></div>
+        </div>
+      </div>
       <div class="info">
-        <div class="sk sk-line shimmer"></div>
+        <div class="sk sk-kicker shimmer"></div>
         <div class="sk sk-title shimmer"></div>
-        <div class="sk sk-line shimmer"></div>
-        <div class="sk sk-block shimmer"></div>
+        <ng-container [ngTemplateOutlet]="bodySkeleton" />
       </div>
     </div>
   }
 </div>
+
+<!-- Placeholder for everything below the title: chips, score bar, plot, two panels. -->
+<ng-template #bodySkeleton>
+  <div class="sk sk-chips shimmer"></div>
+  <div class="scorebar">
+    <div class="rating sk sk-cell shimmer"></div>
+    <div class="rating sk sk-cell shimmer"></div>
+    <div class="mine sk sk-cell shimmer"></div>
+  </div>
+  <div class="section story">
+    <div class="sk sk-text shimmer"></div>
+  </div>
+  <div class="panels">
+    <div class="sk sk-panel shimmer"></div>
+    <div class="sk sk-panel shimmer"></div>
+  </div>
+</ng-template>
