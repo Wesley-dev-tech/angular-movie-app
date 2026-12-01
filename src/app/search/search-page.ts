@@ -7,7 +7,14 @@ import {
   viewChild,
 } from '@angular/core';
 import { MediaType } from '../api/movie.models';
-import { COLLECTIONS } from '../showcase/collections';
+import {
+  COLLECTIONS,
+  MORE_COLLECTIONS,
+  QUICK_BROWSE,
+  QuickBrowse,
+  SPOTLIGHT_IDS,
+} from '../showcase/collections';
+import { Spotlight } from '../showcase/spotlight';
 import { FavoritesStore } from '../favorites/favorites.store';
 import { ScrollRow } from '../showcase/scroll-row';
 import { ShowcaseRow } from '../showcase/showcase-row';
@@ -23,7 +30,7 @@ interface TypeOption {
 
 @Component({
   selector: 'app-search-page',
-  imports: [MovieCard, ShowcaseRow, ScrollRow, Icon, Logo],
+  imports: [MovieCard, ShowcaseRow, ScrollRow, Spotlight, Icon, Logo],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './search-page.html',
   styleUrl: './search-page.css',
@@ -38,6 +45,9 @@ export class SearchPage {
   private readonly searchInput = viewChild.required<ElementRef<HTMLInputElement>>('searchInput');
 
   protected readonly collections = COLLECTIONS;
+  protected readonly moreCollections = MORE_COLLECTIONS;
+  protected readonly spotlightIds = SPOTLIGHT_IDS;
+  protected readonly quickBrowse = QUICK_BROWSE;
 
   protected readonly typeOptions: TypeOption[] = [
     { value: '', label: 'Alles' },
@@ -97,6 +107,14 @@ export class SearchPage {
   protected clear(): void {
     this.store.query.set('');
     this.searchInput().nativeElement.focus();
+  }
+
+  /** A "Snel bladeren" tile: set the filters (browses via /api/discover) and go up. */
+  protected browse(q: QuickBrowse): void {
+    this.store.query.set('');
+    this.store.type.set(q.type);
+    this.store.year.set(q.year);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   protected goToPage(page: number): void {

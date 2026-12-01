@@ -1,0 +1,154 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  input,
+  linkedSignal,
+  resource,
+  signal,
+} from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { genreLabel, typeLabel } from '../api/labels';
+import { MovieApi } from '../api/movie-api';
+import { MovieDetail } from '../api/movie.models';
+import { Icon } from '../brand/icon';
+import { FavoriteButton } from '../favorites/favorite-button';
+
+const ROTATE_MS = 8000;
+
+/**
+ * "In de kijker": a large banner that takes turns showing a few titles.
+ *
+ * - `index` (signal) picks the title; `current` (resource) loads its details
+ * - `upcoming` (resource) already loads the next one, so switching is instant
+ * - it turns every 8 s, but not while you hover or focus it, while the tab is
+ *   hidden, or when you asked your system for reduced motion
+ */
+@Component({
+  selector: 'app-spotlight',
+  imports: [RouterLink, Icon, FavoriteButton],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '(mouseenter)': 'paused.set(true)',
+    '(mouseleave)': 'paused.set(false)',
+    '(focusin)': 'paused.set(true)',
+    '(focusout)': 'paused.set(false)',
+  },
+  template: `
+    <section class="spotlight" aria-roledescription="carrousel" aria-label="In de kijker">
+      @if (detail(); as d) {
+        @if (d.poster) {
+          <div
+            class="bg"
+            aria-hidden="true"
+            [style.background-image]="'url(' + d.poster + ')'"
+          ></div>
+        }
+        <div class="inner" aria-live="polite">
+          @if (d.poster) {
+            <a class="poster" [routerLink]="['/title', d.imdbId]" tabindex="-1" aria-hidden="true">
+              <img [src]="d.poster" alt="" />
+            </a>
+          }
+          <div class="text">
+            <p class="kicker"><span class="dot"></span> In de kijker</p>
+            <h2>{{ d.title }}</h2>
+            <p class="meta">
+              <span>{{ d.year }}</span>
+              <span>{{ typeLabel(d.type) }}</span>
+              @if (d.genres.length) {
+                <span>{{ genres() }}</span>
+              }
+              @if (d.imdbRating) {
+                <span class="rating"><b>★</b> {{ d.imdbRating.toLocaleString('nl-BE') }}</span>
+              }
+            </p>
+            @if (d.plot) {
+              <p class="plot">{{ d.plot }}</p>
+            }
+            <div class="actions">
+              <a class="btn btn-primary" [routerLink]="['/title', d.imdbId]">
+                Meer info <app-icon name="arrow-right" />
+              </a>
+              <span class="fav"><app-favorite-button [movie]="d" variant="full" /></span>
+            </div>
+          </div>
+        </div>
+      } @else {
+        <div class="inner loading shimmer" aria-busy="true" aria-label="Laden"></div>
+      }
+
+      <div class="controls">
+        <button type="button" class="nav-btn" (click)="go(-1)" aria-label="Vorige titel">
+          <app-icon name="chevron-left" size="18px" />
+        </button>
+        <div class="dots">
+          @for (id of ids(); track id; let i = $index) {
+            <button
+              type="button"
+              class="dot-btn"
+              [class.active]="i === index()"
+              [attr.aria-label]="'Titel ' + (i + 1) + ' van ' + ids().length"
+              [attr.aria-current]="i === index()"
+              (click)="index.set(i)"
+            ></button>
+          }
+        </div>
+        <button type="button" class="nav-btn" (click)="go(1)" aria-label="Volgende titel">
+          <app-icon name="chevron-right" size="18px" />
+        </button>
+      </div>
+    </section>
+  `,
+  styleUrl: './spotlight.css',
+})
+export class Spotlight {
+  private readonly api = inject(MovieApi);
+
+  readonly ids = input.required<readonly string[]>();
+
+  protected readonly index = signal(0);
+  protected readonly paused = signal(false);
+  protected readonly typeLabel = typeLabel;
+
+  private readonly currentId = computed(() => this.ids()[this.index()]);
+  private readonly nextId = computed(() => this.ids()[(this.index() + 1) % this.ids().length]);
+
+  private readonly current = resource({
+    params: () => this.currentId(),
+    loader: ({ params }) => this.api.details(params),
+  });
+
+  /** Preloads the next title (MovieApi caches it), so the next turn is instant. */
+  private readonly upcoming = resource({
+    params: () => this.nextId(),
+    loader: ({ params }) => this.api.details(params),
+  });
+
+  /** Keeps showing the previous title while the next one loads. */
+  protected readonly detail = linkedSignal<MovieDetail | undefined, MovieDetail | undefined>({
+    source: () => (this.current.hasValue() ? this.current.value() : undefined),
+    computation: (loaded, previous) => loaded ?? previous?.value,
+  });
+
+  protected readonly genres = computed(() =>
+    (this.detail()?.genres ?? []).slice(0, 2).map(genreLabel).join(', '),
+  );
+
+  constructor() {
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reducedMotion) {
+      const timer = setInterval(() => {
+        if (!this.paused() && !document.hidden) this.go(1);
+      }, ROTATE_MS);
+      inject(DestroyRef).onDestroy(() => clearInterval(timer));
+    }
+  }
+
+  protected go(step: 1 | -1): void {
+    const n = this.ids().length;
+    this.index.update((i) => (i + step + n) % n);
+  }
+}

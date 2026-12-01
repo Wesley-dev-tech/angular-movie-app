@@ -85,6 +85,8 @@
 
 @if (isHome()) {
   <div class="container rows">
+    <app-spotlight [ids]="spotlightIds" />
+
     @if (favorites.count() > 0) {
       <app-scroll-row heading="❤️ Jouw favorieten" subtitle="Wat je bewaarde, klaar om te kijken">
         @for (fav of favorites.items(); track fav.imdbId; let i = $index) {
@@ -94,6 +96,28 @@
     }
     @for (collection of collections; track collection.id) {
       <app-showcase-row [collection]="collection" />
+    }
+
+    <section class="quick" aria-labelledby="quick-title">
+      <h2 id="quick-title">🧭 Snel bladeren</h2>
+      <p>Geen titel in gedachten? Kies een jaar en laat je verrassen.</p>
+      <div class="quick-grid">
+        @for (q of quickBrowse; track $index) {
+          <button type="button" class="quick-tile" (click)="browse(q)">
+            <span class="quick-label">{{ q.label }}</span>
+            <span class="quick-year">{{ q.year }}</span>
+          </button>
+        }
+      </div>
+    </section>
+
+    <!-- Rows further down load only when you scroll to them. -->
+    @for (collection of moreCollections; track collection.id) {
+      @defer (on viewport) {
+        <app-showcase-row [collection]="collection" />
+      } @placeholder {
+        <div class="row-placeholder" aria-hidden="true"></div>
+      }
     }
   </div>
 } @else {

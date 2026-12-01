@@ -433,3 +433,78 @@ h1 em {
     padding-inline: 0.85rem;
   }
 }
+
+/* ── quick browse ─────────────────────────────────────────── */
+.quick h2 {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.quick > p {
+  margin: 0.1rem 0 1rem;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+
+.quick-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(170px, 42vw), 1fr));
+  gap: 0.85rem;
+}
+
+.quick-tile {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  align-content: end;
+  gap: 0.1rem;
+  min-height: 116px;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgb(255 122 26 / 0.28), transparent 60%), var(--bg-raised);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1),
+    border-color 0.25s,
+    box-shadow 0.25s;
+}
+
+.quick-tile:nth-child(3n + 2) {
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgb(255 209 102 / 0.24), transparent 60%), var(--bg-raised);
+}
+
+.quick-tile:nth-child(3n + 3) {
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgb(64 110 255 / 0.3), transparent 60%), var(--bg-raised);
+}
+
+.quick-tile:hover,
+.quick-tile:focus-visible {
+  transform: translateY(-4px);
+  border-color: rgb(255 122 26 / 0.6);
+  box-shadow: var(--glow);
+}
+
+.quick-label {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.quick-year {
+  font-size: 2.1rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.row-placeholder {
+  min-height: 360px;
+}
