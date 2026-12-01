@@ -151,6 +151,44 @@ h2 {
   line-height: 1.6;
 }
 
+.plot-text {
+  margin: 0;
+}
+
+/* Details under the story: label left, value right, quiet. */
+.facts {
+  display: grid;
+  gap: 0.35rem;
+  margin: 1rem 0 0;
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+.plot-text + .facts {
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border);
+}
+
+.fact {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.fact dt {
+  color: var(--text-dim);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 1.95;
+  text-transform: uppercase;
+}
+
+.fact dd {
+  margin: 0;
+  color: var(--text-muted);
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;

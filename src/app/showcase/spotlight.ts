@@ -68,9 +68,25 @@ const ROTATE_MS = 8000;
                 </p>
               }
             </div>
-            @if (d.plot) {
-              <p class="plot">{{ d.plot }}</p>
-            }
+            <!--
+              Story plus a few details in one scroll area: a short story is followed by the
+              details, so the fixed frame never looks empty; a long one scrolls on to them.
+            -->
+            <div class="plot">
+              @if (d.plot) {
+                <p class="plot-text">{{ d.plot }}</p>
+              }
+              @if (facts().length) {
+                <dl class="facts">
+                  @for (f of facts(); track f.label) {
+                    <div class="fact">
+                      <dt>{{ f.label }}</dt>
+                      <dd>{{ f.value }}</dd>
+                    </div>
+                  }
+                </dl>
+              }
+            </div>
             <div class="actions">
               <a class="btn btn-glass" [routerLink]="['/title', d.imdbId]">
                 Meer info <app-icon name="arrow-right" />
@@ -145,6 +161,20 @@ export class Spotlight {
   protected readonly detail = linkedSignal<MovieDetail | undefined, MovieDetail | undefined>({
     source: () => (this.current.hasValue() ? this.current.value() : undefined),
     computation: (loaded, previous) => loaded ?? previous?.value,
+  });
+
+  /** Director, the first three actors and the runtime (or seasons for a series). */
+  protected readonly facts = computed(() => {
+    const d = this.detail();
+    if (!d) return [];
+    const rows: [string, string | null | undefined][] = [
+      ['Regie', d.directors.slice(0, 2).join(', ')],
+      ['Cast', d.actors.slice(0, 3).join(', ')],
+      d.totalSeasons ? ['Seizoenen', String(d.totalSeasons)] : ['Speelduur', d.runtime],
+    ];
+    return rows
+      .filter((r): r is [string, string] => !!r[1])
+      .map(([label, value]) => ({ label, value }));
   });
 
   protected readonly genres = computed(() =>
