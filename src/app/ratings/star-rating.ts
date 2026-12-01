@@ -98,6 +98,7 @@ import { RatingsStore, STAR_WORDS } from './ratings.store';
     }
     .label {
       min-width: 5.5em;
+      white-space: nowrap;
       color: var(--text-muted);
       font-size: 0.88rem;
       font-weight: 600;

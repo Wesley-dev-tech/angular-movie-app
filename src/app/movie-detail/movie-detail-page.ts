@@ -80,7 +80,7 @@ export class MovieDetailPage {
 
   protected readonly subtitle = computed(() => {
     const d = this.detail();
-    if (d) return [d.year, d.rated, d.runtime, typeLabel(d.type)].filter((v): v is string => !!v);
+    if (d) return [d.year, d.runtime, typeLabel(d.type)].filter((v): v is string => !!v);
     const h = this.head();
     return h ? [h.year, typeLabel(h.type)] : [];
   });
@@ -124,7 +124,6 @@ export class MovieDetailPage {
     return rows([
       ['Release', formatDate(d.released)],
       ['Speelduur', formatRuntime(d.runtime)],
-      ['Leeftijd', d.rated],
       ['Seizoenen', d.totalSeasons?.toString()],
       [d.languages.length > 1 ? 'Talen' : 'Taal', translateList(d.languages, languageLabel)],
       [d.countries.length > 1 ? 'Landen' : 'Land', translateList(d.countries, countryLabel)],
