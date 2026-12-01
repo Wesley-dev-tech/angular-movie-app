@@ -11,5 +11,10 @@ export const routes: Routes = [
     title: 'Filmkompas · Details',
     loadComponent: () => import('./movie-detail/movie-detail-page').then((m) => m.MovieDetailPage),
   },
+  {
+    path: 'mijn-lijst',
+    title: 'Filmkompas · Mijn lijst',
+    loadComponent: () => import('./my-list/my-list-page').then((m) => m.MyListPage),
+  },
   { path: '**', redirectTo: '' },
 ];

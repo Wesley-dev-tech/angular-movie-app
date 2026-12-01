@@ -8,6 +8,8 @@ import {
 } from '@angular/core';
 import { MediaType } from '../api/movie.models';
 import { COLLECTIONS } from '../showcase/collections';
+import { FavoritesStore } from '../favorites/favorites.store';
+import { ScrollRow } from '../showcase/scroll-row';
 import { ShowcaseRow } from '../showcase/showcase-row';
 import { Icon } from '../brand/icon';
 import { Logo } from '../brand/logo';
@@ -21,7 +23,7 @@ interface TypeOption {
 
 @Component({
   selector: 'app-search-page',
-  imports: [MovieCard, ShowcaseRow, Icon, Logo],
+  imports: [MovieCard, ShowcaseRow, ScrollRow, Icon, Logo],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './search-page.html',
   styleUrl: './search-page.css',
@@ -31,6 +33,7 @@ interface TypeOption {
 })
 export class SearchPage {
   protected readonly store = inject(SearchStore);
+  protected readonly favorites = inject(FavoritesStore);
 
   private readonly searchInput = viewChild.required<ElementRef<HTMLInputElement>>('searchInput');
 

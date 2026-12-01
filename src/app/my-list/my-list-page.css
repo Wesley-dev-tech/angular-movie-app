@@ -1,0 +1,230 @@
+.page {
+  padding-block: 2.5rem 1rem;
+}
+
+.head h1 {
+  margin: 0;
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.head p {
+  margin: 0.4rem 0 0;
+  color: var(--text-muted);
+}
+
+/* ── tabs ─────────────────────────────────────────────────── */
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+  margin: 2rem 0 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: -1px;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--text-muted);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tabs button:hover {
+  color: var(--text);
+}
+
+.tabs button.active {
+  border-bottom-color: var(--orange);
+  color: var(--text);
+}
+
+.count {
+  min-width: 1.6rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  background: var(--bg-raised);
+  font-size: 0.78rem;
+  text-align: center;
+}
+
+.tabs button.active .count {
+  background: var(--orange);
+  color: var(--accent-ink);
+}
+
+/* ── toolbar ──────────────────────────────────────────────── */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.segmented {
+  display: inline-flex;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-raised);
+}
+
+.segmented button {
+  padding: 0.4rem 0.95rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.segmented button.active {
+  background: var(--text);
+  color: var(--midnight);
+  font-weight: 600;
+}
+
+.summary,
+.muted {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+/* ── grid ─────────────────────────────────────────────────── */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(175px, 42vw), 1fr));
+  gap: 1.75rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  gap: 0.6rem;
+  align-content: start;
+}
+
+.panel {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.panel.stars {
+  justify-items: center;
+  --star-size: 26px;
+}
+
+.watched {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-raised);
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.check {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--border-strong);
+  border-radius: 6px;
+}
+
+.watched.on {
+  border-color: rgb(61 220 132 / 0.5);
+  color: var(--good);
+}
+
+.watched.on .check {
+  border-color: var(--good);
+  background: var(--good);
+}
+
+.watched.on .check::after {
+  content: '';
+  width: 5px;
+  height: 9px;
+  margin-top: -2px;
+  border: solid #062b14;
+  border-width: 0 2px 2px 0;
+  rotate: 45deg;
+}
+
+textarea {
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-raised);
+  font-size: 0.85rem;
+  resize: vertical;
+}
+
+textarea:focus {
+  outline: none;
+  border-color: var(--orange);
+}
+
+textarea::placeholder {
+  color: var(--text-dim);
+}
+
+/* ── states ───────────────────────────────────────────────── */
+.empty {
+  max-width: 440px;
+  margin: 3rem auto;
+  padding: 2.5rem 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.empty h2 {
+  margin: 0.5rem 0 0.35rem;
+  color: var(--text);
+  font-size: 1.3rem;
+}
+
+.empty p {
+  margin: 0 0 1.5rem;
+}
+
+.empty-icon {
+  font-size: 2.6rem;
+  color: var(--orange);
+}
+
+.empty-inline {
+  grid-column: 1 / -1;
+  color: var(--text-muted);
+}
+
+.toast {
+  margin: 0 0 1.25rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid rgb(255 107 107 / 0.4);
+  border-radius: var(--radius-sm);
+  background: rgb(255 107 107 / 0.1);
+  color: #ffc9c9;
+}

@@ -85,6 +85,13 @@
 
 @if (isHome()) {
   <div class="container rows">
+    @if (favorites.count() > 0) {
+      <app-scroll-row heading="❤️ Jouw favorieten" subtitle="Wat je bewaarde, klaar om te kijken">
+        @for (fav of favorites.items(); track fav.imdbId; let i = $index) {
+          <app-movie-card [movie]="fav" [index]="i" />
+        }
+      </app-scroll-row>
+    }
     @for (collection of collections; track collection.id) {
       <app-showcase-row [collection]="collection" />
     }

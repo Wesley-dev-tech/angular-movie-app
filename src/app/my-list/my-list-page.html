@@ -1,0 +1,150 @@
+<div class="container page">
+  <header class="head">
+    <h1>Mijn lijst</h1>
+    <p>Alles wat je bewaarde en een score gaf, op één plek.</p>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Mijn lijst">
+    <button
+      type="button"
+      role="tab"
+      id="tab-favorites"
+      aria-controls="panel"
+      [attr.aria-selected]="tab() === 'favorites'"
+      [class.active]="tab() === 'favorites'"
+      (click)="tab.set('favorites')"
+    >
+      Favorieten <span class="count">{{ favorites.count() }}</span>
+    </button>
+    <button
+      type="button"
+      role="tab"
+      id="tab-ratings"
+      aria-controls="panel"
+      [attr.aria-selected]="tab() === 'ratings'"
+      [class.active]="tab() === 'ratings'"
+      (click)="tab.set('ratings')"
+    >
+      Mijn scores <span class="count">{{ ratings.count() }}</span>
+    </button>
+  </div>
+
+  @if (favorites.error() || ratings.error(); as message) {
+    <p class="toast" role="alert">{{ message }}</p>
+  }
+
+  <section id="panel" role="tabpanel" [attr.aria-labelledby]="'tab-' + tab()">
+    @if (tab() === 'favorites') {
+      @if (favorites.count() > 0) {
+        <div class="toolbar">
+          <div class="segmented" role="radiogroup" aria-label="Filter">
+            @for (f of watchFilters; track f.value) {
+              <button
+                type="button"
+                role="radio"
+                [attr.aria-checked]="watchFilter() === f.value"
+                [class.active]="watchFilter() === f.value"
+                (click)="watchFilter.set(f.value)"
+              >
+                {{ f.label }}
+              </button>
+            }
+          </div>
+          <span class="summary">{{ seenCount() }} van {{ favorites.count() }} gezien</span>
+        </div>
+
+        <ul class="grid">
+          @for (fav of shownFavorites(); track fav.imdbId; let i = $index) {
+            <li class="item">
+              <app-movie-card [movie]="fav" [index]="i" />
+              <div class="panel">
+                <button
+                  type="button"
+                  class="watched"
+                  [class.on]="fav.watched"
+                  [attr.aria-pressed]="fav.watched"
+                  (click)="toggleWatched(fav)"
+                >
+                  <span class="check" aria-hidden="true"></span>
+                  {{ fav.watched ? 'Gezien' : 'Nog te zien' }}
+                </button>
+                <label class="visually-hidden" [for]="'note-' + fav.imdbId">
+                  Notitie bij {{ fav.title }}
+                </label>
+                <textarea
+                  #note
+                  rows="2"
+                  maxlength="500"
+                  placeholder="Notitie, bv. 'tip van Sarah'"
+                  [id]="'note-' + fav.imdbId"
+                  [value]="fav.note"
+                  (blur)="saveNote(fav, note.value)"
+                  (keydown.enter)="$event.preventDefault(); note.blur()"
+                ></textarea>
+              </div>
+            </li>
+          } @empty {
+            <li class="empty-inline">Niets in deze selectie.</li>
+          }
+        </ul>
+      } @else if (favorites.loading()) {
+        <p class="muted">Laden…</p>
+      } @else {
+        <div class="empty">
+          <span class="empty-icon" aria-hidden="true">♡</span>
+          <h2>Nog geen favorieten</h2>
+          <p>Tik op het hartje bij een film of serie om ze hier te bewaren.</p>
+          <a routerLink="/" class="btn btn-primary">Ontdek titels</a>
+        </div>
+      }
+    } @else {
+      @if (ratings.count() > 0) {
+        <div class="toolbar">
+          <div class="segmented" role="radiogroup" aria-label="Sorteren">
+            <button
+              type="button"
+              role="radio"
+              [attr.aria-checked]="ratingSort() === 'stars'"
+              [class.active]="ratingSort() === 'stars'"
+              (click)="ratingSort.set('stars')"
+            >
+              Hoogste score
+            </button>
+            <button
+              type="button"
+              role="radio"
+              [attr.aria-checked]="ratingSort() === 'recent'"
+              [class.active]="ratingSort() === 'recent'"
+              (click)="ratingSort.set('recent')"
+            >
+              Recentst
+            </button>
+          </div>
+          @if (averageStars(); as avg) {
+            <span class="summary">Gemiddeld ★ {{ avg }}</span>
+          }
+        </div>
+
+        <ul class="grid">
+          @for (r of shownRatings(); track r.imdbId; let i = $index) {
+            <li class="item">
+              <app-movie-card [movie]="r" [index]="i" />
+              <div class="panel stars">
+                <app-star-rating [movie]="r" [showLabel]="false" />
+              </div>
+            </li>
+          }
+        </ul>
+      } @else if (ratings.loading()) {
+        <p class="muted">Laden…</p>
+      } @else {
+        <div class="empty">
+          <span class="empty-icon" aria-hidden="true">☆</span>
+          <h2>Nog geen scores</h2>
+          <p>Geef een film of serie sterren op de detailpagina, dan verschijnt ze hier.</p>
+          <a routerLink="/" class="btn btn-primary">Ontdek titels</a>
+        </div>
+      }
+    }
+  </section>
+</div>

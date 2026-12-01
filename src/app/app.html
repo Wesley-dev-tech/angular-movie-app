@@ -14,6 +14,12 @@
       >
         Ontdekken
       </a>
+      <a routerLink="/mijn-lijst" routerLinkActive="active">
+        Mijn lijst
+        @if (favorites.count() + ratings.count(); as n) {
+          <span class="badge" [attr.aria-label]="n + ' bewaard'">{{ n }}</span>
+        }
+      </a>
     </nav>
   </div>
 </header>
