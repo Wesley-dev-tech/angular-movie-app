@@ -56,17 +56,20 @@ import { RatingsStore } from '../ratings/ratings.store';
               <span>Geen poster</span>
             </div>
           }
+          <span class="chip type" aria-hidden="true">{{ typeLabel() }}</span>
           @if (myStars(); as mine) {
-            <span class="mine" aria-hidden="true">Jij ★ {{ mine }}</span>
+            <span class="chip mine" aria-hidden="true">Jij ★ {{ mine }}</span>
           }
         </div>
 
         <div class="body">
           <h3 class="title" [title]="m.title">{{ m.title }}</h3>
           <p class="meta">
-            <span class="facts">{{ m.year }} · {{ typeLabel() }}</span>
+            <span class="year">{{ m.year }}</span>
             @if (rating(); as r) {
-              <span class="imdb" aria-hidden="true">★ {{ r.toLocaleString('nl-BE') }}</span>
+              <span class="imdb" aria-hidden="true">
+                <span class="star">★</span>{{ r.toLocaleString('nl-BE') }}
+              </span>
             }
           </p>
         </div>
@@ -156,32 +159,51 @@ import { RatingsStore } from '../ratings/ratings.store';
       letter-spacing: 0.08em;
       text-transform: uppercase;
     }
-    .mine {
+    /* Chips on the poster: type top-left (opposite the heart), your score bottom-left. */
+    .chip {
       position: absolute;
-      left: 0.55rem;
-      bottom: 0.55rem;
-      padding: 0.15rem 0.55rem;
+      left: 0.6rem;
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 0.6rem;
       border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: 0.04em;
+    }
+    .type {
+      top: 0.6rem;
+      border: 1px solid rgb(255 255 255 / 0.14);
+      background: rgb(7 14 34 / 0.62);
+      backdrop-filter: blur(8px);
+      color: var(--text);
+      text-transform: uppercase;
+    }
+    .mine {
+      bottom: 0.6rem;
       background: var(--orange);
       color: var(--accent-ink);
-      font-size: 0.72rem;
-      font-weight: 800;
       box-shadow: 0 4px 12px -4px rgb(0 0 0 / 0.6);
     }
 
-    /* ── info area: fixed structure ── */
-    /* Compact info area: one line title + one meta line, same height on every card. */
+    /*
+     * Info area with a fixed rhythm: title (one line), then one meta row with the year on
+     * the left and the IMDb score as a pill on the right. Same height on every card.
+     */
     .body {
       display: grid;
-      gap: 0.2rem;
-      padding: 0.6rem 0.75rem 0.7rem;
+      gap: 0.45rem;
+      padding: 0.8rem 0.9rem 0.85rem;
     }
     .title {
       margin: 0;
       overflow: hidden;
-      font-size: 0.92rem;
+      font-size: 1rem;
       font-weight: 700;
-      line-height: 1.3;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
       white-space: nowrap;
       text-overflow: ellipsis;
     }
@@ -190,26 +212,38 @@ import { RatingsStore } from '../ratings/ratings.store';
       align-items: center;
       justify-content: space-between;
       gap: 0.5rem;
+      min-height: 22px; /* same height with or without a score pill */
       margin: 0;
       color: var(--text-muted);
-      font-size: 0.8rem;
-      line-height: 1.2;
+      font-size: 0.82rem;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
     }
-    .facts {
+    .year {
       overflow: hidden;
       white-space: nowrap;
       text-overflow: ellipsis;
     }
     .imdb {
+      display: inline-flex;
       flex: none;
+      align-items: center;
+      gap: 0.25rem;
+      height: 22px;
+      padding: 0 0.5rem;
+      border-radius: 999px;
+      background: rgb(255 209 102 / 0.12);
       color: var(--sun);
       font-weight: 700;
+    }
+    .star {
+      font-size: 0.85em;
     }
 
     .actions {
       position: absolute;
-      top: 0.55rem;
-      right: 0.55rem;
+      top: 0.6rem;
+      right: 0.6rem;
     }
   `,
 })

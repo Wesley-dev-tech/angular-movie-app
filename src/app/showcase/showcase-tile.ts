@@ -48,7 +48,7 @@ import { MovieCard } from '../search/movie-card';
     .skeleton::after {
       content: '';
       flex: 1;
-      min-height: 3.75rem;
+      min-height: 4.75rem; /* same as the card info area */
       border-top: 1px solid var(--border);
     }
   `,

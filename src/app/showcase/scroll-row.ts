@@ -228,7 +228,8 @@ const DRAG_THRESHOLD = 6;
       display: grid;
       grid-auto-flow: column;
       /* Wide screens: exactly 6 cards fill the container; narrower ones show a peek of the next. */
-      grid-auto-columns: clamp(150px, (100cqi - 5 * var(--gap)) / 6, 210px);
+      /* 5 cards fill the width on desktop; never smaller than 170px (tablets show ~4). */
+      grid-auto-columns: clamp(170px, (100cqi - 4 * var(--gap)) / 5, 280px);
       gap: var(--gap);
       /* Bleed to the screen edge, so posters scroll in from the side. */
       margin-inline: calc(-1 * var(--gutter));
@@ -282,7 +283,7 @@ const DRAG_THRESHOLD = 6;
       scroll-snap-type: none;
       user-select: none;
     }
-    /* Phones: about 2.3 cards in view (the cut-off one invites a swipe). */
+    /* Phones: about 2 cards in view, the edge of the next one invites a swipe. */
     @media (max-width: 560px) {
       :host {
         --gap: 0.75rem;
@@ -297,7 +298,7 @@ const DRAG_THRESHOLD = 6;
         font-size: 0.85rem;
       }
       .track {
-        grid-auto-columns: calc((100cqi + var(--gutter) - 2 * var(--gap)) / 2.3);
+        grid-auto-columns: calc((100cqi + var(--gutter) - 2 * var(--gap)) / 2.15);
         padding-block: 0.6rem 1rem;
       }
     }
