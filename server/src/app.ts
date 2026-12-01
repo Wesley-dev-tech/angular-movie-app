@@ -66,7 +66,8 @@ export function createApp({
   api.get('/movies/:imdbId', async (req, res) => {
     const id = v.imdbId(req.params['imdbId']);
     const movie = await movies.details(id, abortOnClose(req, res));
-    res.set('Cache-Control', 'public, max-age=3600').json(await localizer.localize(movie));
+    // no-cache: the text can change (e.g. once a DeepL key is added); the server cache is fast anyway.
+    res.set('Cache-Control', 'no-cache').json(await localizer.localize(movie));
   });
 
   // ── favorites (CRUD) ─────────────────────────────────────────
