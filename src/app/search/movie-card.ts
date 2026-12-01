@@ -12,7 +12,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { typeLabel } from '../api/labels';
+import { typeLabel, yearLabel } from '../api/labels';
 import { MovieSummary } from '../api/movie.models';
 import { PrefetchStore } from '../api/prefetch.store';
 import { PosterImage } from '../brand/poster-image';
@@ -71,7 +71,7 @@ import { RatingsStore } from '../ratings/ratings.store';
               <span #titleText class="title-text">{{ m.title }}</span>
             </h3>
             <p class="meta">
-              <span class="year">{{ m.year }}</span>
+              <span class="year">{{ yearLabel(m.year) }}</span>
               <span class="pills" aria-hidden="true">
                 @if (rating(); as r) {
                   <span class="pill imdb"
@@ -363,6 +363,7 @@ export class MovieCard {
   protected readonly posterUrl = computed(() => (this.posterFailed() ? null : this.movie().poster));
 
   protected readonly typeLabel = computed(() => typeLabel(this.movie().type));
+  protected readonly yearLabel = yearLabel;
 
   private readonly destroyRef = inject(DestroyRef);
   private readonly titleText = viewChild.required<ElementRef<HTMLElement>>('titleText');
@@ -390,7 +391,7 @@ export class MovieCard {
   /** Everything a screen reader needs in one sentence, since the badges are hidden. */
   protected readonly label = computed(() => {
     const m = this.movie();
-    const parts = [`${m.title}, ${this.typeLabel().toLowerCase()} uit ${m.year}`];
+    const parts = [`${m.title}, ${this.typeLabel().toLowerCase()} uit ${yearLabel(m.year)}`];
     const r = this.rating();
     if (r) parts.push(`IMDb ${r.toLocaleString('nl-BE')}`);
     if (this.myStars()) parts.push(`jouw score ${this.myStars()} van 5`);

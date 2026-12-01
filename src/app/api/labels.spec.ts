@@ -1,4 +1,4 @@
-import { formatDate, genreLabel, typeLabel } from './labels';
+import { formatDate, genreLabel, typeLabel, yearLabel } from './labels';
 
 describe('Dutch labels', () => {
   it('translates media types', () => {
@@ -17,6 +17,8 @@ describe('Dutch labels', () => {
   it('formats OMDb dates in Dutch', () => {
     expect(formatDate('31 Mar 1999')).toBe('31/03/1999');
     expect(formatDate(null)).toBeNull();
+    expect(yearLabel('2022-')).toBe('sinds 2022');
+    expect(yearLabel('2008-2013')).toBe('2008-2013');
     expect(formatDate('not a date')).toBe('not a date');
   });
 });

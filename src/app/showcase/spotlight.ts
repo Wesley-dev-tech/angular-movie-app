@@ -10,7 +10,7 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { genreLabel, typeLabel } from '../api/labels';
+import { genreLabel, typeLabel, yearLabel } from '../api/labels';
 import { MovieApi } from '../api/movie-api';
 import { MovieDetail } from '../api/movie.models';
 import { Icon } from '../brand/icon';
@@ -61,7 +61,7 @@ const ROTATE_MS = 8000;
               <p class="kicker"><span class="dot"></span> In de kijker</p>
               <h2>{{ d.title }}</h2>
               <p class="meta">
-                <span>{{ d.year }}</span>
+                <span>{{ yearLabel(d.year) }}</span>
                 <span>{{ typeLabel(d.type) }}</span>
                 @if (d.genres.length) {
                   <span>{{ genres() }}</span>
@@ -120,6 +120,7 @@ export class Spotlight {
   protected readonly index = signal(0);
   protected readonly paused = signal(false);
   protected readonly typeLabel = typeLabel;
+  protected readonly yearLabel = yearLabel;
 
   private readonly currentId = computed(() => this.ids()[this.index()]);
   private readonly nextId = computed(() => this.ids()[(this.index() + 1) % this.ids().length]);

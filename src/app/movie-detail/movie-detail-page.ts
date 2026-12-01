@@ -16,7 +16,14 @@ import { Icon } from '../brand/icon';
 import { PosterImage } from '../brand/poster-image';
 import { FavoriteButton } from '../favorites/favorite-button';
 import { StarRating } from '../ratings/star-rating';
-import { countryLabel, formatDate, genreLabel, languageLabel, typeLabel } from '../api/labels';
+import {
+  countryLabel,
+  formatDate,
+  genreLabel,
+  languageLabel,
+  typeLabel,
+  yearLabel,
+} from '../api/labels';
 import { ApiError, MovieDetail, MovieSummary } from '../api/movie.models';
 import { SearchStore } from '../search/search.store';
 
@@ -81,9 +88,9 @@ export class MovieDetailPage {
 
   protected readonly subtitle = computed(() => {
     const d = this.detail();
-    if (d) return [d.year, d.runtime, typeLabel(d.type)].filter((v): v is string => !!v);
+    if (d) return [yearLabel(d.year), d.runtime, typeLabel(d.type)].filter((v): v is string => !!v);
     const h = this.head();
-    return h ? [h.year, typeLabel(h.type)] : [];
+    return h ? [yearLabel(h.year), typeLabel(h.type)] : [];
   });
 
   /** IMDb score as 0..1, drives the SVG ring. */

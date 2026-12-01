@@ -1,5 +1,6 @@
 import { HttpError, notFound } from './errors.ts';
 import type { MediaType, MovieDetail, MovieSummary, SearchResult } from './types.ts';
+import { noDashes } from './text.ts';
 
 const BASE_URL = 'https://www.omdbapi.com/';
 const PAGE_SIZE = 10;
@@ -181,8 +182,8 @@ const num = (v: string | undefined): number | null => {
 function toSummary(raw: RawSummary): MovieSummary {
   return {
     imdbId: raw.imdbID,
-    title: raw.Title,
-    year: raw.Year,
+    title: noDashes(raw.Title),
+    year: noDashes(raw.Year),
     type: raw.Type,
     poster: known(raw.Poster),
   };
@@ -198,10 +199,10 @@ function toDetail(raw: RawDetail): MovieDetail {
     directors: list(raw.Director),
     writers: list(raw.Writer),
     actors: list(raw.Actors),
-    plot: known(raw.Plot),
+    plot: noDashes(known(raw.Plot)),
     languages: list(raw.Language),
     countries: list(raw.Country),
-    awards: known(raw.Awards),
+    awards: noDashes(known(raw.Awards)),
     ratings: (raw.Ratings ?? []).map((r) => ({ source: r.Source, value: r.Value })),
     metascore: num(raw.Metascore),
     imdbRating: num(raw.imdbRating),

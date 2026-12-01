@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { JsonCollection } from './json-collection.ts';
 import type { LocalizedMovieDetail, MovieDetail } from './types.ts';
+import { noDashes } from './text.ts';
 
 /** Translates English text to Dutch. */
 export interface Translator {
@@ -74,7 +75,7 @@ export class MovieLocalizer {
 
     try {
       const dutch = await this.translateAll(sources);
-      const nl = (text: string | null) => (text ? (dutch.get(text) ?? text) : null);
+      const nl = (text: string | null) => (text ? noDashes(dutch.get(text) ?? text) : null);
       return {
         ...movie,
         plot: nl(movie.plot),
