@@ -4,6 +4,7 @@
 
 .spotlight {
   position: relative;
+  touch-action: pan-y; /* vertical swipes scroll the page, sideways ones change the title */
   isolation: isolate;
   overflow: hidden;
   border: 1px solid var(--border);
@@ -102,6 +103,12 @@ h2 {
   margin: 0.7rem 0 0;
   color: var(--text-muted);
   font-size: 0.92rem;
+}
+
+.meta span + span::before {
+  content: '·';
+  margin-right: 0.9rem;
+  color: var(--text-dim);
 }
 
 .rating b {
@@ -210,6 +217,25 @@ h2 {
   .plot,
   .actions {
     grid-column: 1 / -1;
+  }
+  .meta {
+    gap: 0.2rem 0.5rem;
+    font-size: 0.85rem;
+  }
+  .meta span + span::before {
+    margin-right: 0.5rem;
+  }
+  .actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+  .actions .btn {
+    padding-inline: 0.75rem;
+  }
+  .fav {
+    display: block;
   }
   .controls {
     left: 1.25rem;

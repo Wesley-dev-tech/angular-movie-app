@@ -35,6 +35,9 @@ const ROTATE_MS = 8000;
     '(mouseleave)': 'paused.set(false)',
     '(focusin)': 'paused.set(true)',
     '(focusout)': 'paused.set(false)',
+    '(pointerdown)': 'swipeStart($event)',
+    '(pointerup)': 'swipeEnd($event)',
+    '(pointercancel)': 'swipeX = null',
   },
   template: `
     <section class="spotlight" aria-roledescription="carrousel" aria-label="In de kijker">
@@ -145,6 +148,20 @@ export class Spotlight {
       }, ROTATE_MS);
       inject(DestroyRef).onDestroy(() => clearInterval(timer));
     }
+  }
+
+  /** Swipe left/right on a touch screen to change the title. */
+  protected swipeX: number | null = null;
+
+  protected swipeStart(event: PointerEvent): void {
+    if (event.pointerType === 'touch') this.swipeX = event.clientX;
+  }
+
+  protected swipeEnd(event: PointerEvent): void {
+    if (this.swipeX === null) return;
+    const dx = event.clientX - this.swipeX;
+    this.swipeX = null;
+    if (Math.abs(dx) > 50) this.go(dx < 0 ? 1 : -1);
   }
 
   protected go(step: 1 | -1): void {

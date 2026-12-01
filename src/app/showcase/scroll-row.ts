@@ -18,8 +18,9 @@ const DRAG_THRESHOLD = 6;
 /**
  * A titled, horizontally scrolling row. Put the items inside it as content.
  *
- * Scrolls with: the arrow buttons, the mouse wheel (vertical wheel scrolls the row
- * until its end, then the page carries on), click-and-drag, touch and the scrollbar.
+ * Scrolls with: the arrow buttons, click-and-drag, swiping on touch screens, a
+ * trackpad's sideways swipe and the scrollbar. The mouse wheel is left alone on
+ * purpose, so it always scrolls the page.
  * The scroll position lives in signals, so the arrows know when to switch off.
  */
 @Component({
@@ -64,7 +65,6 @@ const DRAG_THRESHOLD = 6;
         [class.fade-start]="canPrev()"
         [class.fade-end]="canNext()"
         (scroll)="measure()"
-        (wheel)="onWheel($event)"
         (pointerdown)="onPointerDown($event)"
         (pointermove)="onPointerMove($event)"
         (pointerup)="endDrag()"
@@ -137,6 +137,8 @@ const DRAG_THRESHOLD = 6;
       padding: 0.75rem var(--gutter) 1.25rem;
       overflow-x: auto;
       overscroll-behavior-x: contain;
+      touch-action: pan-x pan-y; /* fingers scroll sideways (row) and up/down (page) */
+      -webkit-overflow-scrolling: touch;
       scroll-snap-type: x proximity;
       scroll-padding-inline: var(--gutter);
       scrollbar-width: thin;
@@ -157,6 +159,16 @@ const DRAG_THRESHOLD = 6;
     }
     .track.fade-end {
       --fade-end: 3rem;
+    }
+    /* Touch screens: you swipe, so no arrows and no grab cursor; snap per poster. */
+    @media (hover: none) {
+      .arrows {
+        display: none;
+      }
+      .track {
+        cursor: auto;
+        scroll-snap-type: x mandatory;
+      }
     }
     .track.dragging {
       cursor: grabbing;
@@ -216,18 +228,6 @@ export class ScrollRow {
   protected page(direction: 1 | -1): void {
     const el = this.track().nativeElement;
     el.scrollBy({ left: direction * el.clientWidth * 0.85, behavior: 'smooth' });
-  }
-
-  /** Vertical wheel scrolls the row sideways, until its end; then the page scrolls on. */
-  protected onWheel(event: WheelEvent): void {
-    if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return; // trackpad: native
-    const el = this.track().nativeElement;
-    const max = el.scrollWidth - el.clientWidth;
-    const atStart = el.scrollLeft <= 0 && event.deltaY < 0;
-    const atEnd = el.scrollLeft >= max - 1 && event.deltaY > 0;
-    if (max <= 0 || atStart || atEnd) return;
-    event.preventDefault();
-    el.scrollLeft += event.deltaY;
   }
 
   protected onPointerDown(event: PointerEvent): void {
