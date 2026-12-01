@@ -116,28 +116,20 @@ export class MovieDetailPage {
   /** Circumference of the score ring (r = 26). */
   protected readonly ringLength = 2 * Math.PI * 26;
 
-  /** Makers, cast, languages, countries and awards: values of any length, as label | value rows. */
-  protected readonly people = computed(() => {
-    const d = this.detail();
-    if (!d) return [];
-    return rows([
-      [d.directors.length > 1 ? 'Regisseurs' : 'Regie', d.directors.join(', ')],
-      [d.writers.length > 1 ? 'Scenaristen' : 'Scenario', d.writers.join(', ')],
-      ['Cast', d.actors.join(', ')],
-      [d.languages.length > 1 ? 'Talen' : 'Taal', translateList(d.languages, languageLabel)],
-      [d.countries.length > 1 ? 'Landen' : 'Land', translateList(d.countries, countryLabel)],
-      ['Prijzen', d.awards],
-    ]);
-  });
-
-  /** Short single values (date, duration, seasons): equal tiles in one row. */
-  protected readonly facts = computed(() => {
+  /** Every fact on its own row: release, runtime and seasons first, then makers and the rest. */
+  protected readonly details = computed(() => {
     const d = this.detail();
     if (!d) return [];
     return rows([
       ['Release', formatDate(d.released)],
       ['Speelduur', formatRuntime(d.runtime)],
       ['Seizoenen', d.totalSeasons?.toString()],
+      [d.directors.length > 1 ? 'Regisseurs' : 'Regie', d.directors.join(', ')],
+      [d.writers.length > 1 ? 'Scenaristen' : 'Scenario', d.writers.join(', ')],
+      ['Cast', d.actors.join(', ')],
+      [d.languages.length > 1 ? 'Talen' : 'Taal', translateList(d.languages, languageLabel)],
+      [d.countries.length > 1 ? 'Landen' : 'Land', translateList(d.countries, countryLabel)],
+      ['Prijzen', d.awards],
     ]);
   });
 
