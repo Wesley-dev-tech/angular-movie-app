@@ -10,6 +10,9 @@ const STORAGE_KEY = 'omdb.apikey';
 export class ApiKeyStore {
   readonly key = signal(readStoredKey());
   readonly hasKey = computed(() => this.key().length > 0);
+  /** True while the user is changing an existing key. */
+  readonly editing = signal(false);
+  readonly showSetup = computed(() => !this.hasKey() || this.editing());
 
   constructor() {
     effect(() => {
@@ -25,10 +28,15 @@ export class ApiKeyStore {
 
   set(key: string): void {
     this.key.set(key.trim());
+    this.editing.set(false);
   }
 
-  clear(): void {
-    this.key.set('');
+  edit(): void {
+    this.editing.set(true);
+  }
+
+  cancelEdit(): void {
+    this.editing.set(false);
   }
 }
 

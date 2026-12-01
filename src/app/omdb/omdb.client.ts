@@ -47,9 +47,18 @@ export class OmdbClient {
     return this.get<MovieDetail>({ i: imdbId, plot: 'full' }, signal);
   }
 
-  private async get<T>(params: Record<string, string>, signal?: AbortSignal): Promise<T> {
+  /** Checks a key with one cheap lookup before it is saved. Throws OmdbApiError when invalid. */
+  async verifyKey(key: string): Promise<void> {
+    await this.get({ i: 'tt0111161' }, undefined, key);
+  }
+
+  private async get<T>(
+    params: Record<string, string>,
+    signal?: AbortSignal,
+    key = this.apiKey.key(),
+  ): Promise<T> {
     const url = new URL(BASE_URL);
-    url.searchParams.set('apikey', this.apiKey.key());
+    url.searchParams.set('apikey', key);
     for (const [name, value] of Object.entries(params)) {
       if (value) url.searchParams.set(name, value);
     }
