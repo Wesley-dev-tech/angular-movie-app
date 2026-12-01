@@ -40,7 +40,9 @@ export class SearchStore {
     return q.length > 0 && q.length < MIN_QUERY_LENGTH;
   });
 
-  readonly hasFilters = computed(() => !!this.type() || !!this.validYear() || !!this.theme());
+  readonly hasFilters = computed(
+    () => !!this.type() || !!this.validYear() || !!this.themeCollection(),
+  );
 
   /**
    * - `theme`: a theme is chosen: its titles, narrowed by what you type and the year
