@@ -21,7 +21,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  height: 68px;
+  height: 64px; /* the same header on every screen: 64px bar, 34px logo, 1.2rem name, 44px pill */
 }
 
 .brand {
@@ -34,7 +34,7 @@
 }
 
 .wordmark {
-  font-size: 1.35rem;
+  font-size: 1.2rem;
   font-weight: 800;
   letter-spacing: -0.035em;
 }
@@ -50,13 +50,12 @@
  *   item   = --item-h tall, --item-pad left and right, --item-gap between its parts
  *            (icon → label → count), so the space after the last part is always --item-pad
  *   corner = concentric: item radius = pill radius − border − --nav-pad
- * Desktop: pill 50px tall (1 + 4 + 40 + 4 + 1) in the 68px bar → 9px above and below.
+ * Pill 44px tall (1 + 4 + 34 + 4 + 1) in the 64px bar → 10px above and below, everywhere.
  */
 .nav {
-  /* Desktop: a 40px pill (1 + 4 + 30 + 4 + 1), the same height as logo and name beside it. */
   --nav-pad: 4px;
   --nav-radius: calc(var(--item-h) / 2 + var(--nav-pad) + 1px); /* fully round */
-  --item-h: 30px;
+  --item-h: 34px;
   --item-pad: 12px;
   --item-gap: 7px;
   /*
@@ -200,19 +199,17 @@ main:focus {
 
 /* ── phones: logo only; menu items as icon above a short label ─ */
 @media (max-width: 560px) {
-  .topbar-inner {
-    height: 60px;
-  }
-  /* The name stays next to the logo, as on desktop, a little smaller to leave room for the menu. */
-  .wordmark {
-    font-size: 1.1rem;
-  }
-  /* Pill 44px tall (1 + 4 + 34 + 4 + 1): in proportion with the 34px logo and the name. */
+  /*
+   * Same bar, logo, name and pill height as desktop; the items stack a 15px icon over the
+   * label with 3px between them, so the label touches neither the icon nor the pill edge.
+   */
   .nav {
-    --nav-radius: var(--radius-sm); /* 14px → items 14 − 1 − 4 = 9px */
-    --item-h: 34px;
     --item-pad: 10px;
-    --item-gap: 1px;
+    --item-gap: 3px;
+  }
+  .nav app-icon {
+    --size: 15px !important; /* beats the size set on the element */
+    height: 15px;
   }
   .nav a {
     flex-direction: column;
@@ -246,9 +243,6 @@ main:focus {
   .brand {
     gap: 0.45rem;
   }
-  .wordmark {
-    font-size: 1rem;
-  }
   .nav {
     --item-pad: 7px;
   }
@@ -257,7 +251,7 @@ main:focus {
 /* Very narrow screens: icons only (the label stays for screen readers). */
 @media (max-width: 359.98px) {
   .nav a {
-    width: 44px;
+    width: 38px;
     padding: 0;
   }
   .nav .label {
