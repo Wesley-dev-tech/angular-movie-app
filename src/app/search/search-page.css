@@ -184,8 +184,7 @@ h1 em {
 
 @media (hover: hover) {
   .clear:hover {
-    background: var(--bg-hover);
-    color: var(--text);
+    color: var(--orange);
   }
 }
 
@@ -242,11 +241,6 @@ h1 em {
 
 .field-select:focus-within {
   background: var(--bg-hover);
-}
-@media (hover: hover) {
-  .field-select:hover {
-    background: var(--bg-hover);
-  }
 }
 
 .field-select:focus-within .chevron {
@@ -308,11 +302,10 @@ h1 em {
   transform: translateY(-3px);
   border-color: color-mix(in srgb, var(--tint-a) 75%, transparent);
 }
-/* Mouse: a highlight, never a frame (lift, glow, the poster zooms and brightens). */
+/* Mouse: a highlight without frame or background colour (lift, the poster zooms and brightens). */
 @media (hover: hover) {
   .theme-tile:hover {
     transform: translateY(-3px);
-    box-shadow: 0 18px 40px -14px color-mix(in srgb, var(--tint-a) 55%, transparent);
   }
 }
 
@@ -534,7 +527,6 @@ h1 em {
 @media (hover: hover) {
   .pager-btn:hover:not(:disabled, .current) {
     border-color: var(--border-strong);
-    background: var(--bg-hover);
     color: var(--text);
   }
 }

@@ -245,12 +245,14 @@ h2 {
   background: rgb(232 236 247 / 0.3);
   transition:
     width 0.3s,
-    background 0.3s;
+    background 0.3s,
+    transform 0.2s;
 }
 
 @media (hover: hover) {
-  .dot-btn:hover::before {
-    background: rgb(232 236 247 / 0.6);
+  /* The dot grows a little: a highlight without changing a colour. */
+  .dot-btn:hover:not(.active)::before {
+    transform: scale(1.35);
   }
 }
 

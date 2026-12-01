@@ -168,9 +168,8 @@ const DRAG_THRESHOLD = 6;
     }
     @media (hover: hover) {
       .arrow:hover:not(:disabled) {
-        background: var(--accent);
         border-color: var(--accent);
-        color: var(--accent-ink);
+        color: var(--accent);
       }
     }
     .arrow:disabled {

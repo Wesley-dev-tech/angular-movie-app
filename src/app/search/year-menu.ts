@@ -250,8 +250,7 @@ let nextId = 0;
     @media (hover: hover) {
       .option:hover,
       .year:hover {
-        background: var(--bg-hover);
-        color: var(--text);
+        color: var(--orange);
       }
     }
     .option:focus-visible,
@@ -388,8 +387,7 @@ let nextId = 0;
     }
     @media (hover: hover) {
       .clear:hover {
-        background: var(--orange);
-        color: var(--accent-ink);
+        color: var(--orange);
       }
     }
     @media (max-width: 760px) {

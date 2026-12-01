@@ -139,12 +139,7 @@ import { RatingsStore } from '../ratings/ratings.store';
       border-color: rgb(255 122 26 / 0.55);
       box-shadow: var(--glow);
     }
-    /* Mouse: a highlight, never a frame: a soft glow under the card, no border or ring. */
-    @media (hover: hover) {
-      .frame:hover .card {
-        box-shadow: 0 22px 50px -14px rgb(255 122 26 / 0.45);
-      }
-    }
+    /* Mouse: no frame, ring or glow; the highlight is the lift and the poster brightening. */
 
     /* ── poster: the whole 2:3 poster, nothing cropped ── */
     .poster {

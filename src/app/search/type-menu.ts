@@ -358,7 +358,7 @@ let nextId = 0;
     }
     @media (hover: hover) {
       .option:hover {
-        background: var(--bg-hover);
+        color: var(--orange);
       }
     }
 
@@ -373,11 +373,6 @@ let nextId = 0;
       font-weight: 700;
     }
 
-    @media (hover: hover) {
-      .option.selected:hover {
-        background: rgb(255 122 26 / 0.18);
-      }
-    }
 
     .label {
       flex: 1;
@@ -501,8 +496,7 @@ let nextId = 0;
     }
     @media (hover: hover) {
       .clear:hover {
-        background: var(--orange);
-        color: var(--accent-ink);
+        color: var(--orange);
       }
     }
     @media (max-width: 760px) {

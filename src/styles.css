@@ -155,9 +155,10 @@ textarea {
 }
 
 @media (hover: hover) {
+  /* Highlight without a background colour: a stronger edge and brighter text. */
   .btn:hover:not(:disabled) {
-    background: var(--bg-hover);
     border-color: var(--border-strong);
+    color: var(--text);
   }
 }
 
@@ -180,7 +181,6 @@ textarea {
 
 @media (hover: hover) {
   .btn-primary:hover:not(:disabled) {
-    background: var(--gradient);
     filter: brightness(1.1);
   }
 }
