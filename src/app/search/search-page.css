@@ -282,6 +282,10 @@ h1 em {
 /* ── home rows ────────────────────────────────────────────── */
 .rows {
   display: grid;
+  grid-template-columns: minmax(
+    0,
+    1fr
+  ); /* lets rows shrink, so they scroll instead of overflowing */
   gap: 2.5rem;
   padding-top: 1rem;
 }

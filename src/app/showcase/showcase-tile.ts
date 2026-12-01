@@ -25,6 +25,7 @@ import { MovieCard } from '../search/movie-card';
   styles: `
     :host {
       display: block;
+      scroll-snap-align: start;
     }
     .skeleton {
       aspect-ratio: 2 / 3;
