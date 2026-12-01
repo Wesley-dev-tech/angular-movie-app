@@ -189,6 +189,14 @@ h2 {
   color: var(--text-muted);
 }
 
+/* Small phones: a narrower label column, so the full cast fits on at most two lines. */
+@media (width < 380px) {
+  .fact {
+    grid-template-columns: 4rem minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;
