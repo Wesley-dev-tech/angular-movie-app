@@ -57,8 +57,22 @@ let nextId = 0;
         <span class="sizer" aria-hidden="true">Alle jaren</span>
         <span class="text">{{ label() }}</span>
       </span>
+      @if (selected() !== null) {
+        <span class="clear-slot" aria-hidden="true"></span>
+      }
       <app-icon class="chevron" name="chevron-right" size="16px" />
     </button>
+    @if (selected() !== null) {
+      <button
+        type="button"
+        class="clear"
+        aria-label="Jaar-filter wissen"
+        title="Filter wissen"
+        (click)="clear()"
+      >
+        <app-icon name="close" size="12px" />
+      </button>
+    }
 
     @if (open()) {
       <div class="panel" [id]="panelId" role="dialog" aria-label="Jaar kiezen" tabindex="-1">
@@ -322,6 +336,55 @@ let nextId = 0;
         width: calc(100vw - 2 * var(--gutter));
       }
     }
+    /*
+     * Clear button (x): sits on a reserved slot just before the chevron, so it never
+     * covers the text. It is a sibling of the trigger (no button inside a button).
+     */
+    :host {
+      --pad-r: 1.1rem;
+      --gap: 0.6rem;
+    }
+    .clear-slot {
+      flex: none;
+      width: 26px;
+    }
+    .clear {
+      position: absolute;
+      top: 50%;
+      right: calc(var(--pad-r) + 16px + var(--gap));
+      z-index: 1;
+      display: grid;
+      place-items: center;
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: rgb(232 236 247 / 0.1);
+      color: var(--text-muted);
+      translate: 0 -50%;
+      cursor: pointer;
+      transition:
+        background 0.15s,
+        color 0.15s;
+    }
+    .clear:hover,
+    .clear:focus-visible {
+      background: var(--orange);
+      color: var(--accent-ink);
+    }
+    @media (max-width: 760px) {
+      :host {
+        --pad-r: 0.9rem;
+        --gap: 0.55rem;
+      }
+    }
+    @media (max-width: 640px) {
+      :host {
+        --pad-r: 0.8rem;
+        --gap: 0.5rem;
+      }
+    }
   `,
 })
 export class YearMenu {
@@ -383,6 +446,12 @@ export class YearMenu {
   private close(returnFocus: boolean): void {
     this.open.set(false);
     if (returnFocus) this.trigger().nativeElement.focus();
+  }
+
+  /** The x: back to "Alle jaren"; focus goes to the trigger. */
+  protected clear(): void {
+    this.changed.emit('');
+    this.close(true);
   }
 
   protected pick(value: string): void {
