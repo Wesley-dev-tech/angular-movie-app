@@ -74,7 +74,10 @@ let nextId = 0;
       (click)="toggle()"
       (keydown)="onTriggerKey($event)"
     >
-      <app-icon class="lead" name="filter" size="18px" />
+      <!-- One symbol in front: the funnel, or the theme's own symbol when a theme is chosen. -->
+      @if (!current.tint) {
+        <app-icon class="lead" name="filter" size="18px" />
+      }
       <span class="current">
         @if (current.tint) {
           <span class="mini" aria-hidden="true">
@@ -250,6 +253,7 @@ let nextId = 0;
       display: inline-grid;
       flex: none;
       place-items: center;
+      width: 18px;
       font-family: var(--font-emoji);
       font-size: 1rem;
       line-height: 1;
@@ -325,9 +329,10 @@ let nextId = 0;
       border-top: 1px solid var(--border);
     }
 
+    /* Starts exactly where the badges start (option border + padding). */
     .heading {
       display: block;
-      margin: 0.25rem 0.5rem 0.5rem;
+      margin: 0.25rem calc(0.65rem + 1px) 0.5rem;
       color: var(--text-dim);
       font-size: 0.7rem;
       font-weight: 700;
@@ -475,7 +480,7 @@ let nextId = 0;
     /* Desktop: a steady width, so the bar does not jump when the choice changes. */
     @media (min-width: 640.02px) {
       .trigger {
-        width: clamp(11rem, 26vw, 14rem);
+        width: clamp(12rem, 26vw, 15rem);
       }
     }
 
