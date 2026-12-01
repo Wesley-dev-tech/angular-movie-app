@@ -35,6 +35,13 @@
   --shadow: 0 20px 45px -20px rgb(0 0 0 / 0.85);
 
   /*
+   * Button sizes, taken from the header menu: pill-shaped buttons and button groups are
+   * --btn-h tall, round icon buttons and the options inside a group --icon-btn.
+   */
+  --btn-h: 44px;
+  --icon-btn: 34px;
+
+  /*
    * Liquid glass: THE highlight of the app (selected and hovered items), like iOS. A
    * translucent frosted surface with a thin light edge and a brighter top line; never a
    * colour. Use the four lines together: background, box-shadow, backdrop-filter (+ -webkit-).
@@ -126,13 +133,13 @@ textarea {
   color: var(--orange);
 }
 
-/* One standard height for every button (44px: a comfortable touch target). */
+/* Every pill-shaped button is --btn-h tall (like the header menu). */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-  min-height: 44px;
+  min-height: var(--btn-h);
   padding: 0 1.1rem;
   line-height: 1.2;
   white-space: nowrap;

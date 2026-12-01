@@ -144,8 +144,8 @@ h1 em {
 .clear {
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: var(--icon-btn);
+  height: var(--icon-btn);
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -440,7 +440,7 @@ h1 em {
 }
 
 .btn-sm {
-  min-height: 36px;
+  min-height: var(--btn-h);
   padding: 0 0.95rem;
   font-size: 0.82rem;
 }
@@ -473,7 +473,7 @@ h1 em {
 /* [Vorige]  Pagina 2 / 9  [Volgende]: the label stays centred, buttons are equally tall. */
 /* Pager: one centred row of equal round buttons; the current page in orange. */
 .pager {
-  --size: 44px;
+  --size: var(--icon-btn);
   display: flex;
   justify-content: center;
   gap: 0.5rem;
@@ -663,7 +663,6 @@ h1 em {
   }
 
   .pager {
-    --size: 40px;
     gap: 0.35rem;
     margin-top: 2.25rem;
   }

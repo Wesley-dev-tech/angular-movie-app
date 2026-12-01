@@ -53,7 +53,7 @@
 }
 
 .segmented button {
-  min-height: 30px;
+  min-height: var(--icon-btn);
   padding: 0.25rem 0.9rem;
   border: 0;
   border-radius: 999px;
@@ -235,11 +235,10 @@
   /* Room inside the pill: the items never touch its edge. */
   .segmented {
     gap: 2px;
-    padding: 5px;
   }
 
   .segmented button {
-    min-height: 30px;
+    min-height: var(--icon-btn);
     padding: 0.25rem 0.8rem;
     font-size: 0.8rem;
   }

@@ -38,10 +38,10 @@ const SHOW_AFTER_PX = 400;
       z-index: 40;
       display: grid;
       place-items: center;
-      /* In proportion with the rest of the buttons: 40px, the arrow 16px (36px / 14px on phones). */
-      width: 40px;
-      height: 40px;
-      font-size: 16px;
+      /* A round icon button like every other one: --icon-btn, the arrow 15px. */
+      width: var(--icon-btn);
+      height: var(--icon-btn);
+      font-size: 15px;
       padding: 0;
       border: 0;
       border-radius: 50%;
@@ -88,9 +88,6 @@ const SHOW_AFTER_PX = 400;
       .to-top {
         right: max(0.875rem, env(safe-area-inset-right));
         bottom: max(0.875rem, calc(env(safe-area-inset-bottom) + 0.5rem));
-        width: 36px;
-        height: 36px;
-        font-size: 14px;
       }
     }
     @media (prefers-reduced-motion: reduce) {

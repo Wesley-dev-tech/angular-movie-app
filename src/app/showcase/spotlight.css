@@ -160,7 +160,7 @@ h2 {
 
 /* Quiet glass buttons: a little smaller, the arrow keeps the accent colour. */
 .actions .btn {
-  min-height: 40px;
+  min-height: var(--btn-h);
   padding-inline: 1rem;
   font-size: 0.9rem;
 }
@@ -176,11 +176,14 @@ h2 {
 }
 
 /* ── controls: prev · dots · next ─────────────────────────── */
+/* Arrows and dots: centred at the bottom of the frame. */
 .controls {
   position: absolute;
-  right: 1.25rem;
+  right: 0;
   bottom: 0.875rem;
+  left: 0;
   display: flex;
+  justify-content: center;
   align-items: center;
   gap: 0.35rem;
 }
@@ -189,9 +192,9 @@ h2 {
   display: grid;
   flex: none;
   place-items: center;
-  width: 40px;
-  height: 40px;
-  font-size: 18px; /* the chevron's size */
+  width: var(--icon-btn);
+  height: var(--icon-btn);
+  font-size: 15px; /* the chevron's size */
   padding: 0;
   border: 1px solid transparent;
   border-radius: 50%;
@@ -225,7 +228,7 @@ h2 {
   display: grid;
   place-items: center;
   width: 18px;
-  height: 40px;
+  height: var(--icon-btn); /* as tall as the arrows */
   padding: 0;
   border: 0;
   background: none;
@@ -381,25 +384,16 @@ h2 {
     margin-top: 0;
   }
   .actions .btn {
-    min-height: 40px;
+    min-height: var(--btn-h);
     padding-inline: 0.75rem;
   }
   .fav {
     display: grid;
   }
-  .nav-btn {
-    width: 34px;
-    height: 34px;
-    font-size: 15px;
-  }
   .controls {
     position: static;
     justify-content: space-between;
     padding: 1.25rem calc(1.25rem - 1px) calc(1.25rem - 1px);
-  }
-  /* Same height as the arrows, so the row is exactly as tall as they are. */
-  .dot-btn {
-    height: 34px;
   }
 }
 

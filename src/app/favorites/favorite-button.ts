@@ -73,8 +73,8 @@ import { FavoritesStore } from './favorites.store';
       }
     }
     .icon {
-      width: 36px;
-      height: 36px;
+      width: var(--icon-btn);
+      height: var(--icon-btn);
       padding: 0;
       border-radius: 50%;
     }
@@ -96,7 +96,7 @@ import { FavoritesStore } from './favorites.store';
       backdrop-filter: var(--glass-blur);
       width: 100%;
       min-width: 0;
-      min-height: 44px;
+      min-height: var(--btn-h);
       padding: 0.6rem 1.1rem;
       border-radius: 999px;
       font-weight: 600;
