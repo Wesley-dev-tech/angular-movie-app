@@ -109,16 +109,21 @@ export class MovieDetailPage {
   /** Circumference of the score ring (r = 26). */
   protected readonly ringLength = 2 * Math.PI * 26;
 
-  protected readonly credits = computed(() => {
+  /** Makers, cast, languages, countries and awards: values of any length, as label | value rows. */
+  protected readonly people = computed(() => {
     const d = this.detail();
     if (!d) return [];
     return rows([
       [d.directors.length > 1 ? 'Regisseurs' : 'Regie', d.directors.join(', ')],
       [d.writers.length > 1 ? 'Scenaristen' : 'Scenario', d.writers.join(', ')],
       ['Cast', d.actors.join(', ')],
+      [d.languages.length > 1 ? 'Talen' : 'Taal', translateList(d.languages, languageLabel)],
+      [d.countries.length > 1 ? 'Landen' : 'Land', translateList(d.countries, countryLabel)],
+      ['Prijzen', d.awards],
     ]);
   });
 
+  /** Short single values (date, duration, seasons, takings): equal tiles in one row. */
   protected readonly facts = computed(() => {
     const d = this.detail();
     if (!d) return [];
@@ -126,15 +131,9 @@ export class MovieDetailPage {
       ['Release', formatDate(d.released)],
       ['Speelduur', formatRuntime(d.runtime)],
       ['Seizoenen', d.totalSeasons?.toString()],
-      [d.languages.length > 1 ? 'Talen' : 'Taal', translateList(d.languages, languageLabel)],
-      [d.countries.length > 1 ? 'Landen' : 'Land', translateList(d.countries, countryLabel)],
       ['Opbrengst', d.boxOffice],
-      ['Prijzen', d.awards],
     ]);
   });
-
-  /** Makers first, then the facts: one panel, laid out in two balanced columns on wide screens. */
-  protected readonly details = computed(() => [...this.credits(), ...this.facts()]);
 
   /**
    * "Terug" goes back in history when you came from inside the app, so the router restores

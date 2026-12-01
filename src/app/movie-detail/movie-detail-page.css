@@ -68,7 +68,8 @@
     'scores scores'
     'details details';
   gap: 2.5rem clamp(2rem, 4vw, 3.5rem);
-  align-items: center;
+  /* The block beside the poster sits on the poster's bottom edge: both end on one line. */
+  align-items: end;
 }
 
 .poster {
@@ -374,7 +375,11 @@ h1 {
 }
 
 /* ── details ──────────────────────────────────────────────── */
-/* One panel (makers + facts). Wide: two columns of equal height (CSS columns balance them). */
+/*
+ * One panel: the short facts as equal tiles (one row when wide, else two columns with an
+ * odd last tile spanning both, so there is never a hole), then makers, cast and awards as
+ * label | value rows over the full width. Lines only between tiles and between rows.
+ */
 .panel {
   min-width: 0;
   padding: 1.15rem 1.35rem 0.4rem;
@@ -388,9 +393,39 @@ h1 {
   margin-bottom: 0.3rem;
 }
 
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0.6rem 0 0;
+  overflow: hidden; /* clips the dividers on the outer edges (see .tile) */
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: rgb(255 255 255 / 0.02);
+}
+
+.tile {
+  display: grid;
+  align-content: start;
+  gap: 0.4rem;
+  margin: -1px 0 0 -1px;
+  padding: 0.85rem 1rem;
+  border-top: 1px solid var(--border);
+  border-left: 1px solid var(--border);
+}
+
+.tile:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.tile dd {
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
 .rows {
-  margin: 0;
-  column-gap: 2.5rem;
+  margin: 0.75rem 0 0;
 }
 
 /* Label left, value right; a long value wraps under itself, never under the label. */
@@ -399,9 +434,11 @@ h1 {
   grid-template-columns: var(--label-width, 7.5rem) minmax(0, 1fr);
   gap: 1rem;
   align-items: baseline;
-  padding-block: 0.7rem;
+  padding-block: 0.8rem;
+}
+
+.row + .row {
   border-top: 1px solid var(--border);
-  break-inside: avoid;
 }
 
 dt {
@@ -532,10 +569,15 @@ dd {
     grid-column: auto;
   }
 }
-/* Details: two balanced columns when there is room for both. */
+/* Details: all fact tiles in one row, equal width, when there is room. */
 @container detail (min-width: 720px) {
-  .rows {
-    columns: 2;
+  .tiles {
+    grid-template-columns: none;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+  }
+  .tile:last-child:nth-child(odd) {
+    grid-column: auto;
   }
 }
 @container detail (min-width: 820px) {
@@ -593,8 +635,10 @@ dd {
     display: contents;
   }
 
+  /* The title block ends where the poster ends: the tags sit on its bottom edge. */
   .head {
     grid-area: head;
+    align-self: end;
   }
 
   .story {

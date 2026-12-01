@@ -14,7 +14,7 @@
     <!--
       One grid, same parts everywhere (see the CSS for the areas):
         desktop/tablet: poster | title, genres, story, buttons (centred beside the poster)
-                        score strip (full width) · details panel (full width, two columns)
+                        score strip (full width) · details panel (fact tiles, then rows)
         phone:          poster | title, genres  ·  story · buttons · scores · details
     -->
     <article class="detail">
@@ -142,17 +142,30 @@
           </section>
         </div>
 
-        @if (details().length) {
+        @if (facts().length || people().length) {
+          <!-- Short facts as equal tiles in one row; people and awards as rows below. -->
           <section class="panel details" aria-labelledby="details-title">
             <h2 id="details-title" class="section-title">Details</h2>
-            <dl class="rows">
-              @for (row of details(); track row.label) {
-                <div class="row">
-                  <dt>{{ row.label }}</dt>
-                  <dd>{{ row.value }}</dd>
-                </div>
-              }
-            </dl>
+            @if (facts().length) {
+              <dl class="tiles">
+                @for (fact of facts(); track fact.label) {
+                  <div class="tile">
+                    <dt>{{ fact.label }}</dt>
+                    <dd>{{ fact.value }}</dd>
+                  </div>
+                }
+              </dl>
+            }
+            @if (people().length) {
+              <dl class="rows">
+                @for (row of people(); track row.label) {
+                  <div class="row">
+                    <dt>{{ row.label }}</dt>
+                    <dd>{{ row.value }}</dd>
+                  </div>
+                }
+              </dl>
+            }
           </section>
         }
       } @else if (errorMessage()) {
