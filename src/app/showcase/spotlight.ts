@@ -9,7 +9,7 @@ import {
   resource,
   signal,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { genreLabel, scoreLabel, typeLabel, yearLabel } from '../api/labels';
 import { MovieApi } from '../api/movie-api';
 import { MovieDetail } from '../api/movie.models';
@@ -41,7 +41,12 @@ const ROTATE_MS = 8000;
     '(pointercancel)': 'swipeX = null',
   },
   template: `
-    <section class="spotlight" aria-roledescription="carrousel" aria-label="In de kijker">
+    <section
+      class="spotlight"
+      aria-roledescription="carrousel"
+      aria-label="In de kijker"
+      (click)="openFromFrame($event)"
+    >
       @if (detail(); as d) {
         <div class="inner" [class.no-poster]="!d.poster" aria-live="polite">
           @if (d.poster) {
@@ -134,6 +139,7 @@ const ROTATE_MS = 8000;
 })
 export class Spotlight {
   private readonly api = inject(MovieApi);
+  private readonly router = inject(Router);
 
   readonly ids = input.required<readonly string[]>();
 
@@ -202,7 +208,26 @@ export class Spotlight {
     if (this.swipeX === null) return;
     const dx = event.clientX - this.swipeX;
     this.swipeX = null;
+    this.swiped = Math.abs(dx) > 10;
     if (Math.abs(dx) > 50) this.go(dx < 0 ? 1 : -1);
+  }
+
+  /** A finger moved sideways: the click that follows is part of the swipe, not a tap. */
+  private swiped = false;
+
+  /**
+   * A click anywhere on the frame opens the title. Buttons and links keep their own action
+   * (Meer info, Bewaren, arrows, dots); a swipe or selecting text does not open anything.
+   * Keyboard users have the Meer info link.
+   */
+  protected openFromFrame(event: MouseEvent): void {
+    const swiped = this.swiped;
+    this.swiped = false;
+    const id = this.detail()?.imdbId;
+    if (!id || swiped) return;
+    if ((event.target as Element).closest('a, button')) return;
+    if (window.getSelection()?.toString()) return;
+    void this.router.navigate(['/title', id]);
   }
 
   protected go(step: 1 | -1): void {

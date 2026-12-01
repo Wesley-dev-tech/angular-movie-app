@@ -9,6 +9,7 @@
   isolation: isolate;
   overflow: hidden;
   border-radius: calc(var(--radius) + 6px);
+  cursor: pointer; /* the whole frame opens the title */
   /* No fill at rest, only a hairline edge; liquid glass when you move over it. */
   background: transparent;
   box-shadow: var(--glass-rest-shadow);
