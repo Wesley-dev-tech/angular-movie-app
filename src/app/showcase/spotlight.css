@@ -60,6 +60,17 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
+/* Could not load: the same frame, with a short message in the middle. */
+.inner.unavailable {
+  --icon-tone: var(--text-dim);
+  grid-template-columns: minmax(0, 1fr);
+  place-content: center;
+  justify-items: center;
+  gap: 0.75rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
 .poster {
   display: block;
   aspect-ratio: 2 / 3;

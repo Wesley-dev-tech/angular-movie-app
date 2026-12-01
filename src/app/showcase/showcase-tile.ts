@@ -8,17 +8,24 @@ import {
 } from '@angular/core';
 import { MovieApi } from '../api/movie-api';
 import { MovieDetail } from '../api/movie.models';
+import { Icon } from '../brand/icon';
 import { MovieCard } from '../search/movie-card';
 
 /** Loads one title by id with its own resource, so a row fills in tile by tile. */
 @Component({
   selector: 'app-showcase-tile',
-  imports: [MovieCard],
+  imports: [MovieCard, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (detail(); as d) {
       <app-movie-card [movie]="d" [rating]="d.imdbRating" [index]="index()" />
-    } @else if (!movie.error()) {
+    } @else if (movie.error()) {
+      <!-- Same shape as a card, so a row never collapses when a title cannot be loaded. -->
+      <div class="skeleton unavailable" role="note">
+        <app-icon name="ph-film-strip" size="2rem" />
+        <span>Even niet beschikbaar</span>
+      </div>
+    } @else {
       <div class="skeleton shimmer" aria-hidden="true"></div>
     }
   `,
@@ -41,6 +48,18 @@ import { MovieCard } from '../search/movie-card';
       aspect-ratio: 2 / 3;
       border: 1px solid var(--border);
       border-radius: var(--radius);
+    }
+    .unavailable {
+      --icon-tone: var(--text-dim);
+      display: grid;
+      place-content: center;
+      justify-items: center;
+      gap: 0.6rem;
+      padding: 1rem;
+      background: var(--bg-raised);
+      color: var(--text-dim);
+      font-size: 0.85rem;
+      text-align: center;
     }
   `,
 })

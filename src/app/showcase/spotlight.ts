@@ -85,7 +85,14 @@ const ROTATE_MS = 8000;
           </div>
         </div>
       } @else {
-        <div class="inner loading shimmer" aria-busy="true" aria-label="Laden"></div>
+        @if (current.error()) {
+          <div class="inner unavailable" role="note">
+            <app-icon name="ph-film-strip" size="2.5rem" />
+            <span>In de kijker is even niet beschikbaar. Probeer het straks opnieuw.</span>
+          </div>
+        } @else {
+          <div class="inner loading shimmer" aria-busy="true" aria-label="Laden"></div>
+        }
       }
 
       <div class="controls">
@@ -125,7 +132,7 @@ export class Spotlight {
   private readonly currentId = computed(() => this.ids()[this.index()]);
   private readonly nextId = computed(() => this.ids()[(this.index() + 1) % this.ids().length]);
 
-  private readonly current = resource({
+  protected readonly current = resource({
     params: () => this.currentId(),
     loader: ({ params }) => this.api.details(params),
   });
