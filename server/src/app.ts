@@ -46,7 +46,7 @@ export function createApp({
       page: v.page(req.query['page']),
     };
     const result = await movies.search(query, abortOnClose(req, res));
-    res.set('Cache-Control', 'public, max-age=300').json(result);
+    res.set('Cache-Control', 'no-cache').json(result);
   });
 
   /** Browse by type and/or year without a title (OMDb cannot do that by itself). */
@@ -60,7 +60,7 @@ export function createApp({
       throw badRequest('Geef minstens een "type" of een "year" op om te ontdekken.');
     }
     const result = await discover(movies, query, abortOnClose(req, res));
-    res.set('Cache-Control', 'public, max-age=300').json(result);
+    res.set('Cache-Control', 'no-cache').json(result);
   });
 
   api.get('/movies/:imdbId', async (req, res) => {
