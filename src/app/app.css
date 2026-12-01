@@ -192,10 +192,6 @@ main:focus {
   padding-block: 1.75rem max(1.75rem, env(safe-area-inset-bottom));
 }
 
-.footer a {
-  color: var(--text-muted);
-}
-
 .footer-brand {
   display: inline-flex;
   align-items: center;
