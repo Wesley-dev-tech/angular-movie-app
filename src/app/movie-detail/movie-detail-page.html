@@ -1,0 +1,93 @@
+@let d = detail();
+
+@if (poster(); as backdrop) {
+  <div class="backdrop" aria-hidden="true" [style.background-image]="'url(' + backdrop + ')'"></div>
+}
+
+<div class="container page">
+  <a routerLink="/" class="back">← Back to search</a>
+
+  @if (d) {
+    <article class="detail">
+      <div class="poster">
+        @if (poster(); as src) {
+          <img [src]="src" [alt]="'Poster of ' + d.Title" (error)="posterFailed.set(true)" />
+        } @else {
+          <div class="placeholder" aria-hidden="true">🎬</div>
+        }
+      </div>
+
+      <div class="info">
+        <h1>{{ d.Title }}</h1>
+        <p class="subtitle">
+          @for (part of subtitle(); track $index) {
+            <span>{{ part }}</span>
+          }
+        </p>
+
+        @if (genres().length) {
+          <ul class="genres">
+            @for (genre of genres(); track genre) {
+              <li>{{ genre }}</li>
+            }
+          </ul>
+        }
+
+        @if (ratings().length) {
+          <ul class="ratings">
+            @for (r of ratings(); track r.source) {
+              <li>
+                <strong>{{ r.value }}</strong>
+                <span>{{ r.source }}</span>
+                @if (r.source === 'IMDb' && imdbVotes()) {
+                  <small>{{ imdbVotes() }} votes</small>
+                }
+              </li>
+            }
+          </ul>
+        }
+
+        @if (d.Plot !== 'N/A') {
+          <p class="plot">{{ d.Plot }}</p>
+        }
+
+        <dl class="credits">
+          @for (row of credits(); track row.label) {
+            <dt>{{ row.label }}</dt>
+            <dd>{{ row.value }}</dd>
+          }
+        </dl>
+
+        @if (facts().length) {
+          <dl class="facts">
+            @for (row of facts(); track row.label) {
+              <div>
+                <dt>{{ row.label }}</dt>
+                <dd>{{ row.value }}</dd>
+              </div>
+            }
+          </dl>
+        }
+
+        <a class="btn" [href]="'https://www.imdb.com/title/' + d.imdbID + '/'" target="_blank" rel="noopener">
+          View on IMDb ↗
+        </a>
+      </div>
+    </article>
+  } @else if (errorMessage()) {
+    <div class="message" role="alert">
+      <h1>Oops</h1>
+      <p>{{ errorMessage() }}</p>
+      <button type="button" class="btn" (click)="movie.reload()">Try again</button>
+    </div>
+  } @else {
+    <div class="detail loading" aria-busy="true" aria-label="Loading details">
+      <div class="poster sk"></div>
+      <div class="info">
+        <div class="sk sk-title"></div>
+        <div class="sk sk-line"></div>
+        <div class="sk sk-block"></div>
+      </div>
+    </div>
+  }
+</div>
