@@ -1,18 +1,20 @@
 import express, { type ErrorRequestHandler, type Request, type Response } from 'express';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { HttpError } from './errors.ts';
+import type { FavoriteRepository } from './favorites.ts';
+import { HttpError, badRequest, conflict, notFound } from './errors.ts';
 import type { MovieSource } from './omdb.ts';
 import type { ApiErrorBody } from './types.ts';
 import * as v from './validate.ts';
 
 export interface AppDeps {
   movies: MovieSource;
+  favorites: FavoriteRepository;
   /** Optional folder with the built Angular app, served for every non-API route. */
   staticDir?: string;
 }
 
-export function createApp({ movies, staticDir }: AppDeps): express.Express {
+export function createApp({ movies, favorites, staticDir }: AppDeps): express.Express {
   const app = express();
   app.disable('x-powered-by');
   app.use(express.json({ limit: '10kb' }));
@@ -39,6 +41,55 @@ export function createApp({ movies, staticDir }: AppDeps): express.Express {
     const id = v.imdbId(req.params['imdbId']);
     const movie = await movies.details(id, abortOnClose(req, res));
     res.set('Cache-Control', 'public, max-age=3600').json(movie);
+  });
+
+  // ── favorites (CRUD) ─────────────────────────────────────────
+  api.get('/favorites', async (_req, res) => {
+    res.json(await favorites.list());
+  });
+
+  api.get('/favorites/:imdbId', async (req, res) => {
+    const id = v.imdbId(req.params['imdbId']);
+    const favorite = await favorites.get(id);
+    if (!favorite) throw notFound(`${id} is not a favorite.`);
+    res.json(favorite);
+  });
+
+  api.post('/favorites', async (req, res) => {
+    const body = v.object(req.body);
+    const id = v.imdbId(body['imdbId']);
+    const note = v.optionalNote(body['note']);
+    if (await favorites.get(id)) throw conflict(`${id} is already a favorite.`);
+
+    // Look the title up, so we store real data (and unknown ids give a 404).
+    const movie = await movies.details(id);
+    const created = await favorites.add(
+      { imdbId: movie.imdbId, title: movie.title, year: movie.year, type: movie.type, poster: movie.poster },
+      note,
+    );
+    if (!created) throw conflict(`${id} is already a favorite.`);
+    res.status(201).location(`/api/favorites/${id}`).json(created);
+  });
+
+  api.patch('/favorites/:imdbId', async (req, res) => {
+    const id = v.imdbId(req.params['imdbId']);
+    const body = v.object(req.body);
+    const patch = {
+      note: v.optionalNote(body['note']),
+      watched: v.optionalBoolean(body['watched'], 'watched'),
+    };
+    if (patch.note === undefined && patch.watched === undefined) {
+      throw badRequest('Send at least one of "note" or "watched".');
+    }
+    const updated = await favorites.update(id, patch);
+    if (!updated) throw notFound(`${id} is not a favorite.`);
+    res.json(updated);
+  });
+
+  api.delete('/favorites/:imdbId', async (req, res) => {
+    const id = v.imdbId(req.params['imdbId']);
+    if (!(await favorites.remove(id))) throw notFound(`${id} is not a favorite.`);
+    res.status(204).end();
   });
 
   api.use((req, _res, next) => {
@@ -69,8 +120,10 @@ function abortOnClose(_req: Request, res: Response): AbortSignal {
   return controller.signal;
 }
 
-const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
-  if (res.headersSent || req.destroyed) return;
+const errorHandler: ErrorRequestHandler = (err, _req, res, next) => {
+  if (res.headersSent) return next(err);
+  // Client went away (e.g. an aborted search): nobody to answer.
+  if (res.destroyed) return;
 
   let status = 500;
   let body: ApiErrorBody = { error: { code: 'INTERNAL', message: 'Something went wrong.' } };
