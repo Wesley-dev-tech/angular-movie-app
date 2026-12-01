@@ -33,7 +33,14 @@ const DRAG_THRESHOLD = 6;
         <div class="titles">
           <h2>
             @if (icon(); as name) {
-              <app-icon class="heading-icon" [name]="name" size="1.1em" />
+              <span
+                class="heading-badge"
+                aria-hidden="true"
+                [style.--tint-a]="tint()?.[0]"
+                [style.--tint-b]="tint()?.[1]"
+              >
+                <app-icon [name]="name" size="17px" />
+              </span>
             }
             <span>{{ heading() }}</span>
           </h2>
@@ -113,8 +120,19 @@ const DRAG_THRESHOLD = 6;
       line-height: 1.2;
       letter-spacing: -0.02em;
     }
-    .heading-icon {
-      color: var(--orange);
+    /* Same badge as the theme tiles, smaller: theme colour, white icon. */
+    .heading-badge {
+      display: inline-grid;
+      flex: none;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background:
+        linear-gradient(180deg, rgb(255 255 255 / 0.22), transparent 55%),
+        linear-gradient(135deg, var(--tint-a, var(--orange)), var(--tint-b, var(--sun)));
+      color: #fff;
+      box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35);
     }
     p {
       margin: 0.2rem 0 0;
@@ -238,6 +256,8 @@ export class ScrollRow {
   readonly heading = input.required<string>();
   /** Optional icon, shown in orange before the heading. */
   readonly icon = input<IconName | undefined>(undefined);
+  /** Badge colours for the icon (gradient from → to); orange → sun when not set. */
+  readonly tint = input<readonly [string, string] | undefined>(undefined);
   readonly subtitle = input('');
   readonly prevLabel = input('Naar links scrollen');
   readonly nextLabel = input('Naar rechts scrollen');

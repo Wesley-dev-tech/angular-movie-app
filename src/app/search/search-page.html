@@ -96,8 +96,16 @@
       <ul class="theme-grid">
         @for (theme of themes; track theme.id) {
           <li>
-            <button type="button" class="theme-tile" (click)="goToTheme(theme.id)">
-              <span class="theme-icon"><app-icon [name]="theme.icon" size="22px" /></span>
+            <button
+              type="button"
+              class="theme-tile"
+              [style.--tint-a]="theme.tint[0]"
+              [style.--tint-b]="theme.tint[1]"
+              (click)="goToTheme(theme.id)"
+            >
+              <span class="theme-icon" aria-hidden="true"
+                ><app-icon [name]="theme.icon" size="24px"
+              /></span>
               <span class="theme-name">{{ theme.short }}</span>
               <span class="theme-count">{{ theme.ids.length }} titels</span>
             </button>
