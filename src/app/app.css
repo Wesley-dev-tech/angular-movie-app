@@ -187,6 +187,11 @@ main:focus {
   color: var(--text);
 }
 
+/* Same colours as the wordmark in the header: Film in cream, kompas in copper. */
+.footer-brand strong span {
+  color: var(--orange);
+}
+
 /* ── tablets ──────────────────────────────────────────────── */
 @media (max-width: 760px) {
   /* Fits next to logo + wordmark down to 561px, even with a three-digit count. */
