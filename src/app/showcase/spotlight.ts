@@ -14,6 +14,7 @@ import { genreLabel, typeLabel } from '../api/labels';
 import { MovieApi } from '../api/movie-api';
 import { MovieDetail } from '../api/movie.models';
 import { Icon } from '../brand/icon';
+import { PosterImage } from '../brand/poster-image';
 import { FavoriteButton } from '../favorites/favorite-button';
 
 const ROTATE_MS = 8000;
@@ -28,7 +29,7 @@ const ROTATE_MS = 8000;
  */
 @Component({
   selector: 'app-spotlight',
-  imports: [RouterLink, Icon, FavoriteButton],
+  imports: [RouterLink, Icon, FavoriteButton, PosterImage],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '(mouseenter)': 'paused.set(true)',
@@ -52,7 +53,7 @@ const ROTATE_MS = 8000;
         <div class="inner" [class.no-poster]="!d.poster" aria-live="polite">
           @if (d.poster) {
             <a class="poster" [routerLink]="['/title', d.imdbId]" tabindex="-1" aria-hidden="true">
-              <img [src]="d.poster" alt="" />
+              <app-poster-image [src]="d.poster" loading="eager" />
             </a>
           }
           <div class="text">

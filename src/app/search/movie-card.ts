@@ -15,6 +15,7 @@ import { RouterLink } from '@angular/router';
 import { typeLabel } from '../api/labels';
 import { MovieSummary } from '../api/movie.models';
 import { PrefetchStore } from '../api/prefetch.store';
+import { PosterImage } from '../brand/poster-image';
 import { FavoriteButton } from '../favorites/favorite-button';
 import { RatingsStore } from '../ratings/ratings.store';
 
@@ -33,7 +34,7 @@ import { RatingsStore } from '../ratings/ratings.store';
  */
 @Component({
   selector: 'app-movie-card',
-  imports: [RouterLink, FavoriteButton],
+  imports: [RouterLink, FavoriteButton, PosterImage],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[style.--i]': 'index()',
@@ -47,13 +48,7 @@ import { RatingsStore } from '../ratings/ratings.store';
       <a class="card" [routerLink]="['/title', m.imdbId]" [attr.aria-label]="label()">
         <div class="poster">
           @if (posterUrl(); as src) {
-            <img
-              [src]="src"
-              alt=""
-              loading="lazy"
-              decoding="async"
-              (error)="posterFailed.set(true)"
-            />
+            <app-poster-image [src]="src" (failed)="posterFailed.set(true)" />
           } @else {
             <div class="placeholder" aria-hidden="true">
               <svg viewBox="0 0 24 24">
@@ -148,15 +143,11 @@ import { RatingsStore } from '../ratings/ratings.store';
       aspect-ratio: 2 / 3;
       overflow: hidden;
     }
-    img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center;
+    app-poster-image {
       transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
     }
     /* Only the image zooms; the info band is a sibling and stays put. */
-    .frame:hover img {
+    .frame:hover app-poster-image {
       transform: scale(1.05);
     }
     /* No poster: icon and label centred in the part between the chips and the info band. */
