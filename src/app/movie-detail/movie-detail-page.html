@@ -15,7 +15,7 @@
       <div class="poster-wrap">
         <div class="poster">
           @if (poster(); as src) {
-            <img [src]="src" [alt]="'Poster of ' + h.title" (error)="posterFailed.set(true)" />
+            <img [src]="src" [alt]="'Poster van ' + h.title" (error)="posterFailed.set(true)" />
           } @else {
             <div class="placeholder display" aria-hidden="true">{{ h.title }}</div>
           }
@@ -42,7 +42,7 @@
           @if (d.genres.length) {
             <ul class="genres">
               @for (genre of d.genres; track genre) {
-                <li>{{ genre }}</li>
+                <li>{{ genreLabel(genre) }}</li>
               }
             </ul>
           }
@@ -50,75 +50,105 @@
           <div class="scores">
             @if (imdbScore(); as s) {
               <div class="score">
-                <svg class="ring" viewBox="0 0 60 60" aria-hidden="true">
-                  <defs>
-                    <linearGradient id="ring-gradient" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0%" stop-color="#ff7a1a" />
-                      <stop offset="100%" stop-color="#ffd166" />
-                    </linearGradient>
-                  </defs>
-                  <circle class="ring-track" cx="30" cy="30" r="26" />
-                  <circle
-                    class="ring-value"
-                    cx="30"
-                    cy="30"
-                    r="26"
-                    [attr.stroke-dasharray]="ringLength"
-                    [attr.stroke-dashoffset]="ringLength * (1 - s.fraction)"
-                  />
-                </svg>
-                <span class="ring-label">{{ s.value.toFixed(1) }}</span>
-                <div>
+                <span class="ring-wrap">
+                  <svg class="ring" viewBox="0 0 60 60" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="ring-gradient" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#ff7a1a" />
+                        <stop offset="100%" stop-color="#ffd166" />
+                      </linearGradient>
+                    </defs>
+                    <circle class="ring-track" cx="30" cy="30" r="26" />
+                    <circle
+                      class="ring-value"
+                      cx="30"
+                      cy="30"
+                      r="26"
+                      [attr.stroke-dasharray]="ringLength"
+                      [attr.stroke-dashoffset]="ringLength * (1 - s.fraction)"
+                    />
+                  </svg>
+                  <span class="ring-label">{{ s.value.toLocaleString('nl-BE') }}</span>
+                </span>
+                <span class="score-text">
                   <strong>IMDb</strong>
                   @if (d.imdbVotes) {
                     <small>{{ d.imdbVotes.toLocaleString('nl-BE') }} stemmen</small>
                   }
-                </div>
+                </span>
               </div>
             }
 
             @if (d.metascore != null) {
               <div class="score">
                 <span class="meta" [class]="metaTone()">{{ d.metascore }}</span>
-                <div>
+                <span class="score-text">
                   <strong>Metascore</strong>
                   <small>Critici</small>
-                </div>
+                </span>
               </div>
             }
 
             @for (r of otherRatings(); track r.source) {
               <div class="score">
                 <span class="other">{{ r.value }}</span>
-                <div>
+                <span class="score-text">
                   <strong>{{ r.source }}</strong>
-                </div>
+                  <small>Critici</small>
+                </span>
               </div>
             }
           </div>
 
           @if (d.plot) {
-            <p class="plot">{{ d.plot }}</p>
+            <section class="section">
+              <h2 class="section-title">Verhaal</h2>
+              <p class="plot" [class.clamped]="plotIsLong() && !plotExpanded()">{{ d.plot }}</p>
+              <div class="plot-foot">
+                @if (plotIsLong()) {
+                  <button
+                    type="button"
+                    class="link-btn"
+                    (click)="plotExpanded.set(!plotExpanded())"
+                  >
+                    {{ plotExpanded() ? 'Minder tonen' : 'Lees meer' }}
+                  </button>
+                }
+                <small class="source-note">
+                  {{
+                    d.translatedBy
+                      ? 'Vertaald door ' + d.translatedBy
+                      : 'Originele Engelse beschrijving'
+                  }}
+                </small>
+              </div>
+            </section>
           }
 
           @if (credits().length) {
-            <dl class="credits">
-              @for (row of credits(); track row.label) {
-                <dt>{{ row.label }}</dt>
-                <dd>{{ row.value }}</dd>
-              }
-            </dl>
+            <section class="section">
+              <h2 class="section-title">Makers</h2>
+              <dl class="credits">
+                @for (row of credits(); track row.label) {
+                  <dt>{{ row.label }}</dt>
+                  <dd>{{ row.value }}</dd>
+                }
+              </dl>
+            </section>
           }
 
           @if (facts().length) {
-            <dl class="facts">
-              @for (row of facts(); track row.label) {
-                <div>
-                  <dt>{{ row.label }}</dt>
-                  <dd>{{ row.value }}</dd>
-                </div>
-              }
-            </dl>
+            <section class="section section-wide">
+              <h2 class="section-title">Weetjes</h2>
+              <dl class="facts">
+                @for (row of facts(); track row.label) {
+                  <div>
+                    <dt>{{ row.label }}</dt>
+                    <dd>{{ row.value }}</dd>
+                  </div>
+                }
+              </dl>
+            </section>
           }
         } @else if (errorMessage()) {
           <div class="inline-error" role="alert">

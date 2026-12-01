@@ -12,7 +12,7 @@ import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { MovieApi } from '../api/movie-api';
 import { Icon } from '../brand/icon';
-import { formatDate, typeLabel } from '../api/labels';
+import { formatDate, genreLabel, typeLabel } from '../api/labels';
 import { ApiError, MovieDetail, MovieSummary } from '../api/movie.models';
 import { SearchStore } from '../search/search.store';
 
@@ -52,6 +52,11 @@ export class MovieDetailPage {
     return this.search.visible()?.items.find((m) => m.imdbId === id);
   });
 
+  protected readonly genreLabel = genreLabel;
+
+  /** Long plots are clamped to a few lines; "Lees meer" opens them. Resets per title. */
+  protected readonly plotExpanded = linkedSignal({ source: this.imdbId, computation: () => false });
+  protected readonly plotIsLong = computed(() => (this.detail()?.plot?.length ?? 0) > 360);
   protected readonly errorMessage = computed(() => {
     const err = this.movie.error();
     if (!err) return '';

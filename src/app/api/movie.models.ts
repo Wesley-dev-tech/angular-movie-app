@@ -46,6 +46,10 @@ export interface MovieDetail extends MovieSummary {
   imdbVotes: number | null;
   boxOffice: string | null;
   totalSeasons: number | null;
+  /** English OMDb plot when `plot` holds a Dutch translation. */
+  plotOriginal: string | null;
+  /** Who translated plot and awards, or null when they are the English originals. */
+  translatedBy: 'DeepL' | null;
 }
 
 export interface Favorite extends MovieSummary {
