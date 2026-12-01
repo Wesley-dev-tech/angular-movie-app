@@ -1,6 +1,6 @@
 # Filmkompas
 
-Your compass for films and series. Filmkompas is a film and series database as an installable web app (PWA): search while you type, browse by theme and year, keep favourites and give your own star ratings. It is built in Angular 22 with signals only (no RxJS). The app consumes its own REST API in Node and Express, and that API in turn consumes the [OMDb API](https://www.omdbapi.com) (and DeepL for the Dutch plots).
+Your compass for films and series. Filmkompas is a film and series database as an installable web app (PWA): search while you type, browse by theme and year, keep favourites and give your own star ratings. It is built in Angular 22 with signals only (no RxJS). The app consumes its own REST API in Node and Express, and that API in turn consumes two external APIs: the [OMDb API](https://www.omdbapi.com) for the film data and the [DeepL API](https://www.deepl.com/pro-api) to translate plots and awards into Dutch.
 
 The interface is in Dutch (nl-BE). A Dutch version of this README is in [docs/README.nl.md](docs/README.nl.md).
 
@@ -17,7 +17,7 @@ The interface is in Dutch (nl-BE). A Dutch version of this README is in [docs/RE
 - **My lists:** separate pages for favourites and ratings, plus a back-to-top button.
 - **Installable:** add it to the home screen of an iPhone or Android phone and it opens like an app.
 
-Filmkompas is responsive and has its own house style: a night-blue "map" with one orange compass needle, see [docs/huisstijl.md](docs/huisstijl.md) (in Dutch).
+Filmkompas is responsive and has its own house style, see [docs/huisstijl.md](docs/huisstijl.md) (in Dutch). The colour palette comes from [Coolors](https://coolors.co/palette/606c38-283618-fefae0-dda15e-bc6c25): olive, forest green, cream, caramel and copper, and no colour outside it.
 
 ## Built with
 
@@ -27,6 +27,7 @@ Filmkompas is responsive and has its own house style: a night-blue "map" with on
 - [DeepL API](https://www.deepl.com/pro-api) for the Dutch plots (optional)
 - [Phosphor Icons](https://phosphoricons.com) (duotone), only the icons that are used
 - Plus Jakarta Sans via Google Fonts
+- Colour palette from [Coolors](https://coolors.co)
 - Angular service worker for the PWA
 - [Vitest](https://vitest.dev/) for the app and the Node test runner for the API
 - [Vercel](https://vercel.com/) for hosting, with esbuild to bundle the API
@@ -97,10 +98,11 @@ All answers are JSON. Errors always have the shape `{ "error": { "code", "messag
 | `PUT` | `/api/ratings/:imdbId` | `{ stars: 1-5 }` gives `201` the first time, `200` after that |
 | `DELETE` | `/api/ratings/:imdbId` | `204` |
 
-The Angular app never calls OMDb directly: it only consumes these endpoints (`src/app/api/movie-api.ts`). Why an API of its own between the app and OMDb?
+The Angular app never calls OMDb or DeepL directly: it only consumes these endpoints (`src/app/api/movie-api.ts`). Why an API of its own between the app and OMDb and DeepL?
 
-- The **keys** stay on the server.
+- The **keys** of OMDb and DeepL stay on the server.
 - OMDb is slow (0.3 to 7 s per request). The server **caches** answers for 6 hours, so the second time takes about 1 ms.
+- DeepL translations are **cached** too (`server/src/translate.ts`), so the same text is translated only once.
 - OMDb fields are **cleaned up**: camelCase, `null` instead of `"N/A"`, lists instead of text.
 - OMDb cannot search without a title. `/api/discover` solves that by combining a few common title words with your filters.
 
