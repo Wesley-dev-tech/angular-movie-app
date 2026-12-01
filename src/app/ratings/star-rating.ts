@@ -5,10 +5,14 @@ import { RatingsStore, STAR_WORDS } from './ratings.store';
 /**
  * Five stars to give your own score. Hovering previews a score; clicking saves it;
  * clicking the current score again removes it. Works with the keyboard (radio group).
+ *
+ * Size the stars with the CSS variable `--star-size` (default 30px). Each star button
+ * adds padding around the star, so the touch target is bigger than the star itself.
  */
 @Component({
   selector: 'app-star-rating',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[class.stretch]': 'stretch()' },
   template: `
     <div
       class="stars"
@@ -49,30 +53,37 @@ import { RatingsStore, STAR_WORDS } from './ratings.store';
   `,
   styles: `
     :host {
+      --_size: var(--star-size, 30px);
+      --_pad: 3px;
       display: inline-flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 0.6rem;
+      gap: 0.25rem 0.6rem;
     }
     .stars {
       display: inline-flex;
-      gap: 0.1rem;
+      /* The padding is touch area only: line the visible stars up with the content edge. */
+      margin-inline: calc(-1 * var(--_pad));
     }
     .star {
       display: grid;
       place-items: center;
-      width: var(--star-size, 30px);
-      height: var(--star-size, 30px);
-      padding: 0;
+      flex: none;
+      width: calc(var(--_size) + 2 * var(--_pad));
+      height: calc(var(--_size) + 2 * var(--_pad));
+      padding: var(--_pad);
       border: 0;
+      border-radius: 10px;
       background: none;
       color: rgb(232 236 247 / 0.28);
       cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
       transition:
         color 0.15s,
         transform 0.15s;
     }
-    .star:hover {
-      transform: scale(1.15);
+    .star:focus-visible {
+      outline-offset: 0;
     }
     .star svg {
       width: 100%;
@@ -90,6 +101,40 @@ import { RatingsStore, STAR_WORDS } from './ratings.store';
       color: var(--text-muted);
       font-size: 0.88rem;
       font-weight: 600;
+      line-height: 1.2;
+    }
+    @media (hover: hover) {
+      .star:hover {
+        transform: scale(1.15);
+      }
+    }
+    /* Fingers need bigger targets than a mouse pointer. */
+    @media (pointer: coarse) {
+      :host {
+        --_pad: 5px;
+      }
+    }
+
+    /* Stretch: the five stars share the full width (e.g. under a card). */
+    :host(.stretch) {
+      display: flex;
+      width: 100%;
+    }
+    :host(.stretch) .stars {
+      display: grid;
+      flex: 1;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      margin-inline: 0;
+    }
+    :host(.stretch) .star {
+      width: 100%;
+      height: max(40px, calc(var(--_size) + 2 * var(--_pad)));
+      padding: 0;
+    }
+    :host(.stretch) .star svg {
+      width: min(100%, var(--_size));
+      height: auto;
+      aspect-ratio: 1;
     }
   `,
 })
@@ -98,6 +143,8 @@ export class StarRating {
 
   readonly movie = input.required<MovieSummary>();
   readonly showLabel = input(true);
+  /** Spread the stars over the full width, with tall touch targets. */
+  readonly stretch = input(false);
 
   protected readonly words = STAR_WORDS;
   protected readonly hover = signal(0);

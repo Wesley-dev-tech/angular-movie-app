@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Favorite } from '../api/movie.models';
 import { FavoritesStore } from '../favorites/favorites.store';
@@ -10,7 +10,10 @@ type Tab = 'favorites' | 'ratings';
 type WatchFilter = 'all' | 'todo' | 'seen';
 type RatingSort = 'stars' | 'recent';
 
-/** "Mijn lijst": your favorites (with watched + note) and your own scores. */
+/**
+ * "Favorieten" (with watched + note) or "Scores" (your own stars): two routes, one component.
+ * The route data picks the list through the `tab` input.
+ */
 @Component({
   selector: 'app-my-list-page',
   imports: [RouterLink, MovieCard, StarRating],
@@ -22,7 +25,8 @@ export class MyListPage {
   protected readonly favorites = inject(FavoritesStore);
   protected readonly ratings = inject(RatingsStore);
 
-  protected readonly tab = signal<Tab>('favorites');
+  /** Which list to show; set from the route data (`favorieten` or `scores`). */
+  readonly tab = input<Tab>('favorites');
   protected readonly watchFilter = signal<WatchFilter>('all');
   protected readonly ratingSort = signal<RatingSort>('stars');
 

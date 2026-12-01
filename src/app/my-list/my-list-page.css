@@ -1,62 +1,41 @@
 .page {
-  padding-block: 2.5rem 1rem;
+  padding-block: 2.5rem 3rem;
+}
+
+/* ── heading ──────────────────────────────────────────────── */
+.head {
+  margin-bottom: 1.75rem;
 }
 
 .head h1 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.75rem;
   margin: 0;
   font-size: clamp(2rem, 5vw, 3rem);
   font-weight: 800;
+  line-height: 1.1;
   letter-spacing: -0.04em;
 }
 
 .head p {
-  margin: 0.4rem 0 0;
+  margin: 0.5rem 0 0;
   color: var(--text-muted);
-}
-
-/* ── tabs ─────────────────────────────────────────────────── */
-.tabs {
-  display: flex;
-  gap: 0.25rem;
-  margin: 2rem 0 1.5rem;
-  border-bottom: 1px solid var(--border);
-}
-
-.tabs button {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-bottom: -1px;
-  padding: 0.75rem 1rem;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  background: none;
-  color: var(--text-muted);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.tabs button:hover {
-  color: var(--text);
-}
-
-.tabs button.active {
-  border-bottom-color: var(--orange);
-  color: var(--text);
 }
 
 .count {
-  min-width: 1.6rem;
-  padding: 0.05rem 0.45rem;
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.2rem;
+  height: 2.2rem;
+  padding: 0 0.7rem;
   border-radius: 999px;
-  background: var(--bg-raised);
-  font-size: 0.78rem;
-  text-align: center;
-}
-
-.tabs button.active .count {
   background: var(--orange);
   color: var(--accent-ink);
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0;
 }
 
 /* ── toolbar ──────────────────────────────────────────────── */
@@ -65,12 +44,13 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: 0.75rem 1rem;
   margin-bottom: 1.5rem;
 }
 
 .segmented {
   display: inline-flex;
+  max-width: 100%;
   padding: 4px;
   border: 1px solid var(--border);
   border-radius: 999px;
@@ -78,14 +58,24 @@
 }
 
 .segmented button {
-  padding: 0.4rem 0.95rem;
+  min-height: 40px;
+  padding: 0.4rem 1rem;
   border: 0;
   border-radius: 999px;
   background: none;
   color: var(--text-muted);
   font-size: 0.9rem;
   font-weight: 500;
+  white-space: nowrap;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+
+.segmented button:hover {
+  color: var(--text);
 }
 
 .segmented button.active {
@@ -100,11 +90,15 @@
   font-size: 0.9rem;
 }
 
+.summary {
+  white-space: nowrap;
+}
+
 /* ── grid ─────────────────────────────────────────────────── */
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(175px, 42vw), 1fr));
-  gap: 1.75rem 1.25rem;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 2rem 1.25rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -112,36 +106,56 @@
 
 .item {
   display: grid;
+  grid-template-rows: auto 1fr;
   gap: 0.6rem;
-  align-content: start;
+  min-width: 0;
 }
 
 .panel {
   display: grid;
   gap: 0.5rem;
+  align-content: start;
 }
 
+/* Your score: a pill like the "Gezien" toggle, the stars spread over the width. */
 .panel.stars {
-  justify-items: center;
-  --star-size: 26px;
+  --star-size: 28px;
+  padding-inline: 0.25rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-raised);
 }
 
 .watched {
-  display: inline-flex;
+  display: flex;
   align-items: center;
+  justify-content: center;
   gap: 0.5rem;
-  padding: 0.45rem 0.8rem;
+  width: 100%;
+  min-height: 40px;
+  padding: 0.4rem 0.8rem;
   border: 1px solid var(--border);
   border-radius: 999px;
   background: var(--bg-raised);
   color: var(--text-muted);
   font-size: 0.85rem;
   font-weight: 600;
+  line-height: 1.2;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    border-color 0.2s,
+    color 0.2s;
+}
+
+.watched:hover {
+  border-color: var(--border-strong);
+  color: var(--text);
 }
 
 .check {
   display: grid;
+  flex: none;
   place-items: center;
   width: 18px;
   height: 18px;
@@ -170,12 +184,15 @@
 }
 
 textarea {
+  display: block;
   width: 100%;
+  min-height: 4.25rem;
   padding: 0.55rem 0.75rem;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   background: var(--bg-raised);
   font-size: 0.85rem;
+  line-height: 1.4;
   resize: vertical;
 }
 
@@ -186,6 +203,13 @@ textarea:focus {
 
 textarea::placeholder {
   color: var(--text-dim);
+}
+
+/* Phones zoom in on fields with text smaller than 16px; avoid that jump. */
+@media (pointer: coarse) {
+  textarea {
+    font-size: 1rem;
+  }
 }
 
 /* ── states ───────────────────────────────────────────────── */
@@ -211,13 +235,19 @@ textarea::placeholder {
 }
 
 .empty-icon {
+  display: block;
   font-size: 2.6rem;
+  line-height: 1;
   color: var(--orange);
 }
 
 .empty-inline {
   grid-column: 1 / -1;
+  padding: 2rem 1rem;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
   color: var(--text-muted);
+  text-align: center;
 }
 
 .toast {
@@ -227,4 +257,69 @@ textarea::placeholder {
   border-radius: var(--radius-sm);
   background: rgb(255 107 107 / 0.1);
   color: #ffc9c9;
+}
+
+/* ── phones ───────────────────────────────────────────────── */
+@media (max-width: 560px) {
+  .page {
+    padding-block: 1.5rem 2rem;
+  }
+
+  .head {
+    margin-bottom: 1.25rem;
+  }
+
+  .count {
+    min-width: 1.9rem;
+    height: 1.9rem;
+    padding: 0 0.55rem;
+    font-size: 0.9rem;
+  }
+
+  /* The control takes the full width with equal segments; the summary goes below it. */
+  .toolbar {
+    gap: 0.6rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .segmented {
+    display: flex;
+    flex: 1 1 100%;
+  }
+
+  .segmented button {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-inline: 0.5rem;
+    font-size: 0.875rem;
+  }
+
+  .summary {
+    padding-inline: 0.25rem;
+    font-size: 0.85rem;
+  }
+
+  /* Always two columns, also on 360px wide screens. */
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem 0.75rem;
+  }
+
+  .panel.stars {
+    --star-size: 24px;
+    padding-inline: 0.125rem;
+  }
+
+  .watched {
+    padding-inline: 0.5rem;
+  }
+
+  textarea {
+    padding: 0.5rem 0.65rem;
+  }
+
+  .empty {
+    margin: 1.5rem auto;
+    padding: 2rem 1.25rem;
+  }
 }

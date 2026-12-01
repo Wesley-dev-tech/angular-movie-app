@@ -31,6 +31,7 @@ import { FavoritesStore } from './favorites.store';
       display: contents;
     }
     button {
+      position: relative;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -40,6 +41,7 @@ import { FavoritesStore } from './favorites.store';
       backdrop-filter: blur(8px);
       color: var(--text);
       cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
       transition:
         transform 0.2s,
         background 0.2s,
@@ -48,23 +50,44 @@ import { FavoritesStore } from './favorites.store';
     button:hover {
       border-color: rgb(255 122 26 / 0.7);
     }
-    button:active {
-      transform: scale(0.9);
-    }
     .icon {
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
+      padding: 0;
       border-radius: 50%;
+    }
+    /* A 44px touch area around the smaller round icon. */
+    .icon::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+    }
+    .icon:active {
+      transform: scale(0.9);
     }
     .full {
       width: 100%;
-      white-space: nowrap;
+      min-width: 0;
+      min-height: 44px;
       padding: 0.6rem 1.1rem;
       border-radius: 999px;
       font-weight: 600;
+      line-height: 1.2;
+      text-align: center;
+    }
+    .full:active {
+      transform: scale(0.97);
+    }
+    /* In a narrow column the label may wrap rather than overflow the pill. */
+    .full span {
+      min-width: 0;
+      text-wrap: balance;
     }
     svg {
+      flex: none;
       width: 18px;
+      height: 18px;
       fill: none;
       stroke: currentColor;
       stroke-width: 2;

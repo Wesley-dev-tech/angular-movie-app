@@ -1,39 +1,23 @@
 <div class="container page">
   <header class="head">
-    <h1>Mijn lijst</h1>
-    <p>Alles wat je bewaarde en een score gaf, op één plek.</p>
+    @if (tab() === 'favorites') {
+      <h1>
+        Favorieten <span class="count">{{ favorites.count() }}</span>
+      </h1>
+      <p>Wat je bewaarde om te kijken.</p>
+    } @else {
+      <h1>
+        Scores <span class="count">{{ ratings.count() }}</span>
+      </h1>
+      <p>Je eigen sterren, van 1 tot 5.</p>
+    }
   </header>
-
-  <div class="tabs" role="tablist" aria-label="Mijn lijst">
-    <button
-      type="button"
-      role="tab"
-      id="tab-favorites"
-      aria-controls="panel"
-      [attr.aria-selected]="tab() === 'favorites'"
-      [class.active]="tab() === 'favorites'"
-      (click)="tab.set('favorites')"
-    >
-      Favorieten <span class="count">{{ favorites.count() }}</span>
-    </button>
-    <button
-      type="button"
-      role="tab"
-      id="tab-ratings"
-      aria-controls="panel"
-      [attr.aria-selected]="tab() === 'ratings'"
-      [class.active]="tab() === 'ratings'"
-      (click)="tab.set('ratings')"
-    >
-      Mijn scores <span class="count">{{ ratings.count() }}</span>
-    </button>
-  </div>
 
   @if (favorites.error() || ratings.error(); as message) {
     <p class="toast" role="alert">{{ message }}</p>
   }
 
-  <section id="panel" role="tabpanel" [attr.aria-labelledby]="'tab-' + tab()">
+  <section class="content">
     @if (tab() === 'favorites') {
       @if (favorites.count() > 0) {
         <div class="toolbar">
@@ -66,7 +50,7 @@
                   (click)="toggleWatched(fav)"
                 >
                   <span class="check" aria-hidden="true"></span>
-                  {{ fav.watched ? 'Gezien' : 'Nog te zien' }}
+                  <span class="watched-text">{{ fav.watched ? 'Gezien' : 'Nog te zien' }}</span>
                 </button>
                 <label class="visually-hidden" [for]="'note-' + fav.imdbId">
                   Notitie bij {{ fav.title }}
@@ -130,7 +114,7 @@
             <li class="item">
               <app-movie-card [movie]="r" [index]="i" />
               <div class="panel stars">
-                <app-star-rating [movie]="r" [showLabel]="false" />
+                <app-star-rating [movie]="r" [showLabel]="false" [stretch]="true" />
               </div>
             </li>
           }
