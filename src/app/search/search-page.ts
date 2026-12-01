@@ -141,6 +141,15 @@ export class SearchPage {
     document.getElementById(`thema-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
+  /** Up to five page numbers around the current page (a sliding window, no "…"). */
+  protected readonly pagerPages = computed(() => {
+    const p = this.store.visible();
+    if (!p || p.totalPages <= 1) return [];
+    const size = Math.min(5, p.totalPages);
+    const start = Math.max(1, Math.min(p.page - 2, p.totalPages - size + 1));
+    return Array.from({ length: size }, (_, i) => start + i);
+  });
+
   protected goToPage(page: number): void {
     this.store.goToPage(page);
     window.scrollTo({ top: 0, behavior: 'smooth' });

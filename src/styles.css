@@ -129,12 +129,16 @@ textarea {
   color: transparent;
 }
 
+/* One standard height for every button (44px: a comfortable touch target). */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-  padding: 0.6rem 1.1rem;
+  min-height: 44px;
+  padding: 0 1.1rem;
+  line-height: 1.2;
+  white-space: nowrap;
   border: 1px solid var(--border);
   border-radius: 999px;
   background: var(--bg-raised);

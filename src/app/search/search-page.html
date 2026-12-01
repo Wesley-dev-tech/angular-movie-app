@@ -237,28 +237,37 @@
       </ul>
 
       @if (page.totalPages > 1) {
+        <!-- Previous · up to five page numbers around the current one · next: equal round buttons. -->
         <nav class="pager" aria-label="Paginering">
           <button
             type="button"
-            class="btn"
+            class="pager-btn"
+            aria-label="Vorige pagina"
             [disabled]="page.page <= 1"
             (click)="goToPage(page.page - 1)"
           >
-            <app-icon name="arrow-left" /> Vorige
+            <app-icon name="chevron-left" size="16px" />
           </button>
-          <span class="pager-info">
-            <span class="pager-word">Pagina </span>{{ page.page }}
-            @if (page.total !== null) {
-              <span class="dim">/ {{ page.totalPages }}</span>
-            }
-          </span>
+          @for (n of pagerPages(); track n) {
+            <button
+              type="button"
+              class="pager-btn"
+              [class.current]="n === page.page"
+              [attr.aria-current]="n === page.page ? 'page' : null"
+              [attr.aria-label]="'Pagina ' + n"
+              (click)="goToPage(n)"
+            >
+              {{ n }}
+            </button>
+          }
           <button
             type="button"
-            class="btn"
+            class="pager-btn"
+            aria-label="Volgende pagina"
             [disabled]="page.page >= page.totalPages"
             (click)="goToPage(page.page + 1)"
           >
-            Volgende <app-icon name="arrow-right" />
+            <app-icon name="chevron-right" size="16px" />
           </button>
         </nav>
       }
