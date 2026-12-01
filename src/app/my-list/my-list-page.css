@@ -216,33 +216,31 @@
     font-size: 0.9rem;
   }
 
-  /* Filter and sort each take the full width, with equal segments. */
+  /* Compact controls on phones: natural width, smaller pills, filter above sort. */
   .toolbar {
     flex-direction: column;
-    align-items: stretch;
-    gap: 0.6rem;
+    align-items: flex-start;
+    gap: 0.5rem;
     margin-bottom: 1.25rem;
   }
 
-  .filter button {
-    min-width: 0;
-    padding-inline: 0;
-  }
-
-  .sort .segmented {
-    flex: 1 1 auto;
-  }
-
   .segmented {
-    display: flex;
-    flex: 1 1 100%;
+    padding: 3px;
   }
 
   .segmented button {
-    flex: 1 1 0;
-    min-width: 0;
+    min-height: 32px;
+    padding: 0.25rem 0.7rem;
+    font-size: 0.8rem;
+  }
+
+  .filter button {
+    min-width: 2.6rem;
     padding-inline: 0.5rem;
-    font-size: 0.875rem;
+  }
+
+  .sort-label {
+    font-size: 0.7rem;
   }
 
   .summary {

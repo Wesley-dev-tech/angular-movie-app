@@ -225,16 +225,16 @@ main:focus {
   .wordmark {
     font-size: 1.1rem;
   }
-  /* Pill 48px tall (1 + 4 + 38 + 4 + 1): in proportion with the logo and the name. */
+  /* Pill 44px tall (1 + 4 + 34 + 4 + 1): in proportion with the 34px logo and the name. */
   .nav {
     --nav-radius: var(--radius-sm); /* 14px → items 14 − 1 − 4 = 9px */
-    --item-h: 38px;
+    --item-h: 34px;
     --item-pad: 8px;
-    --item-gap: 2px;
+    --item-gap: 1px;
   }
   .nav a {
     flex-direction: column;
-    font-size: 0.66rem;
+    font-size: 0.64rem;
     font-weight: 600;
     letter-spacing: 0.01em;
   }
