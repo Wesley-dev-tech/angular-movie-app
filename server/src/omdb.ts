@@ -1,5 +1,6 @@
 import { HttpError, notFound } from './errors.ts';
 import type { MediaType, MovieDetail, MovieSummary, SearchResult } from './types.ts';
+import { JsonCollection } from './json-collection.ts';
 import { noDashes } from './text.ts';
 
 const BASE_URL = 'https://www.omdbapi.com/';
@@ -51,6 +52,7 @@ interface RawDetail extends RawSummary {
 type RawResponse<T> = (T & { Response: 'True' }) | { Response: 'False'; Error: string };
 
 interface CacheEntry {
+  key: string;
   expires: number;
   value: unknown;
 }
@@ -59,23 +61,30 @@ export interface OmdbOptions {
   apiKey: string;
   /** How long a response is cached, in ms. Saves the 1,000 requests/day quota. */
   ttlMs?: number;
-  maxEntries?: number;
+  /**
+   * JSON file for the cache, so a server restart does not fetch everything again (and burn
+   * the daily quota). Without it the cache lives in memory only (tests).
+   */
+  cacheFile?: string;
   fetchFn?: typeof fetch;
 }
 
-/** OMDb client with an in-memory TTL cache and normalised responses. */
+/**
+ * OMDb client with a TTL cache (kept on disk when cacheFile is given) and normalised
+ * responses. When OMDb is out of quota or unreachable, an expired cached answer is served
+ * instead of an error: titles that were seen before keep working.
+ */
 export class OmdbClient implements MovieSource {
   private readonly apiKey: string;
   private readonly ttlMs: number;
-  private readonly maxEntries: number;
   private readonly fetchFn: typeof fetch;
-  private readonly cache = new Map<string, CacheEntry>();
+  private readonly cache: JsonCollection<CacheEntry>;
 
   constructor(options: OmdbOptions) {
     if (!options.apiKey) throw new Error('OMDB_API_KEY is not set');
     this.apiKey = options.apiKey;
-    this.ttlMs = options.ttlMs ?? 6 * 60 * 60_000; // titles rarely change
-    this.maxEntries = options.maxEntries ?? 500;
+    this.ttlMs = options.ttlMs ?? 3 * 24 * 60 * 60_000; // titles rarely change
+    this.cache = new JsonCollection<CacheEntry>((e) => e.key, options.cacheFile);
     this.fetchFn = options.fetchFn ?? fetch;
   }
 
@@ -113,9 +122,22 @@ export class OmdbClient implements MovieSource {
     const cacheKey = url.search; // without the key
     url.searchParams.set('apikey', this.apiKey);
 
-    const hit = this.cache.get(cacheKey);
+    const hit = await this.cache.get(cacheKey);
     if (hit && hit.expires > Date.now()) return hit.value as T;
 
+    try {
+      const body = await this.fetchFromOmdb<T>(url, signal);
+      await this.cache.set({ key: cacheKey, expires: Date.now() + this.ttlMs, value: body });
+      return body;
+    } catch (err) {
+      // Out of quota or unreachable: an older answer beats an error page.
+      const stale = err instanceof HttpError && err.status >= 500 && hit;
+      if (stale && !signal?.aborted) return hit.value as T;
+      throw err;
+    }
+  }
+
+  private async fetchFromOmdb<T>(url: URL, signal?: AbortSignal): Promise<T> {
     let res: Response;
     try {
       res = await this.fetchFn(url, { signal });
@@ -128,18 +150,7 @@ export class OmdbClient implements MovieSource {
     if (!body)
       throw new HttpError(502, 'UPSTREAM_ERROR', `OMDb antwoordde met HTTP ${res.status}.`);
     if (body.Response === 'False') throw mapOmdbError(body.Error);
-
-    this.remember(cacheKey, body);
     return body;
-  }
-
-  private remember(key: string, value: unknown): void {
-    if (this.cache.size >= this.maxEntries) {
-      // Map keeps insertion order: drop the oldest entry.
-      const oldest = this.cache.keys().next().value;
-      if (oldest !== undefined) this.cache.delete(oldest);
-    }
-    this.cache.set(key, { expires: Date.now() + this.ttlMs, value });
   }
 }
 
