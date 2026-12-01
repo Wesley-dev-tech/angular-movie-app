@@ -102,6 +102,7 @@
 
 .main {
   grid-area: main;
+  container: main / inline-size;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -600,6 +601,15 @@ dd {
   .detail {
     grid-template-columns: 300px minmax(0, 1fr);
   }
+
+  /* A narrower text column: a slightly smaller title keeps the block as tall as the poster. */
+  h1 {
+    font-size: clamp(2rem, 4.2vw, 2.75rem);
+  }
+
+  .main {
+    gap: 1rem;
+  }
 }
 
 /*
@@ -719,6 +729,11 @@ dd {
 
 /* Too narrow for two buttons with their full label on one line: one under the other. */
 @container detail (max-width: 439px) {
+  .actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container main (max-width: 439px) {
   .actions {
     grid-template-columns: minmax(0, 1fr);
   }
