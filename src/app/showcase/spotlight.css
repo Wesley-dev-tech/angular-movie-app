@@ -38,13 +38,22 @@
  * Poster left, text right. The bottom padding keeps the text clear of the
  * controls, which sit in the bottom-right corner.
  */
+/*
+ * A fixed frame: every title gets exactly the same height, so nothing below moves when
+ * the slides change. The text column fills it: title block on top, the buttons on the
+ * bottom edge, the whole story in between; a longer story scrolls inside its own area.
+ */
 .inner {
+  --frame-h: 420px;
+  --pad-t: 2rem;
+  --pad-b: 4rem; /* room for the controls */
   display: grid;
-  grid-template-columns: 180px minmax(0, 1fr);
+  /* The poster fills the frame height exactly, in 2:3: as tall as the text column. */
+  grid-template-columns: calc((var(--frame-h) - var(--pad-t) - var(--pad-b)) * 2 / 3) minmax(0, 1fr);
   align-items: center;
   gap: 2rem;
-  min-height: 340px;
-  padding: 2rem 2.25rem 4rem;
+  height: var(--frame-h);
+  padding: var(--pad-t) 2.25rem var(--pad-b);
 }
 
 .inner.no-poster {
@@ -63,7 +72,11 @@
 }
 
 .text {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
   min-width: 0;
+  min-height: 0;
   max-width: 62ch;
   animation: fade-up 0.6s 0.08s ease both;
 }
@@ -119,15 +132,18 @@ h2 {
   font-weight: 400;
 }
 
-/* Three lines, the last one fading out (no "…"; the full plot is on the detail page). */
+/* The whole story, readable right here: it takes the free height and scrolls when longer. */
 .plot {
-  --lines: 3;
-  max-height: calc(var(--lines) * 1.6em);
-  overflow: hidden;
+  flex: 1 1 auto;
+  min-height: 0;
   margin: 1rem 0 0;
+  padding-right: 0.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(232 236 247 / 0.25) transparent;
   color: #d9deec;
   line-height: 1.6;
-  mask-image: linear-gradient(to bottom, #000 calc(100% - 1.6em), transparent);
 }
 
 .actions {
@@ -217,10 +233,11 @@ h2 {
 /* ── tablets ──────────────────────────────────────────────── */
 @media (max-width: 900px) {
   .inner {
-    grid-template-columns: 150px minmax(0, 1fr);
+    grid-template-columns: calc((var(--frame-h) - var(--pad-t) - var(--pad-b)) * 2 / 3) minmax(0, 1fr);
     gap: 1.5rem;
-    min-height: 300px;
-    padding: 1.75rem 1.75rem 4rem;
+    --frame-h: 400px;
+    --pad-t: 1.75rem;
+    padding: var(--pad-t) 1.75rem var(--pad-b);
   }
   .inner.no-poster {
     grid-template-columns: minmax(0, 1fr);
@@ -257,17 +274,15 @@ h2 {
       'poster head'
       'plot plot'
       'actions actions';
+    grid-template-rows: auto minmax(0, 1fr) auto;
     align-items: start;
     gap: 0 1rem;
-    min-height: 0;
+    --frame-h: 460px;
     padding: 1.25rem 1.25rem 0.75rem;
   }
   .inner.no-poster {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: 'head' 'plot' 'actions';
-  }
-  .inner.loading {
-    min-height: 23rem;
   }
   .text {
     display: contents; /* let the plot and buttons use the full width */
@@ -305,9 +320,7 @@ h2 {
   }
   .plot {
     grid-area: plot;
-    --lines: 4;
-    max-height: calc(var(--lines) * 1.55em);
-    mask-image: linear-gradient(to bottom, #000 calc(100% - 1.55em), transparent);
+    align-self: stretch;
     margin-top: 1rem;
     font-size: 0.92rem;
     line-height: 1.55;
