@@ -405,7 +405,7 @@ let nextId = 0;
 
     .check {
       flex: none;
-      color: var(--orange);
+      color: var(--text);
     }
 
     /* 28px chip: the same icon tile as everywhere else. */
@@ -590,12 +590,15 @@ let nextId = 0;
         --gap: 0.45rem;
       }
 
-      /* Phones: the x takes the chevron's place, so the chosen text keeps more room. */
-      :host(.is-set) .chevron {
+      /*
+       * Phones: the trigger is a round icon button; the x would land on top of it, so it is
+       * hidden (here, after the base .clear rule, so it wins). The copper dot shows a filter
+       * is set; "Alle types" in the panel clears it.
+       */
+      .chevron,
+      .clear-slot,
+      .clear {
         display: none;
-      }
-      :host(.is-set) .clear {
-        right: calc(var(--pad-r) - 5px);
       }
     }
   `,

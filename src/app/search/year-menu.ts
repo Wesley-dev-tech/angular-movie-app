@@ -304,7 +304,7 @@ let nextId = 0;
       font-weight: 600;
     }
     .check {
-      color: var(--orange);
+      color: var(--text);
     }
 
     /* ── year grid: 3 columns, newest first, scrolls inside the panel ── */
@@ -486,12 +486,15 @@ let nextId = 0;
         --gap: 0.5rem;
       }
 
-      /* Phones: the x takes the chevron's place, so the chosen text keeps more room. */
-      .trigger.is-set .chevron {
-        display: none;
-      }
+      /*
+       * Phones: the trigger is a round icon button; the x would land on top of it, so it is
+       * hidden (here, after the base .clear rule, so it wins). The copper dot shows a year
+       * is set; "Alle jaren" in the panel clears it.
+       */
+      .chevron,
+      .clear-slot,
       .clear {
-        right: calc(var(--pad-r) - 5px);
+        display: none;
       }
     }
   `,
