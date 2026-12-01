@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Logo } from './brand/logo';
 import { FavoritesStore } from './favorites/favorites.store';
-import { RatingsStore } from './ratings/ratings.store';
 import { SearchStore } from './search/search.store';
 
 @Component({
@@ -15,7 +14,6 @@ import { SearchStore } from './search/search.store';
 export class App {
   private readonly search = inject(SearchStore);
   protected readonly favorites = inject(FavoritesStore);
-  protected readonly ratings = inject(RatingsStore);
 
   /**
    * "Ontdekken" and the logo: the search state lives in a root store, so linking to "/"
