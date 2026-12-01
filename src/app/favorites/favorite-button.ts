@@ -22,7 +22,7 @@ import { FavoritesStore } from './favorites.store';
         />
       </svg>
       @if (variant() === 'full') {
-        <span>{{ active() ? 'In je favorieten' : 'Toevoegen aan favorieten' }}</span>
+        <span>{{ active() ? 'Bewaard als favoriet' : 'Bewaar als favoriet' }}</span>
       }
     </button>
   `,
@@ -58,6 +58,7 @@ import { FavoritesStore } from './favorites.store';
     }
     .full {
       width: 100%;
+      white-space: nowrap;
       padding: 0.6rem 1.1rem;
       border-radius: 999px;
       font-weight: 600;

@@ -311,7 +311,7 @@ h1 em {
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(175px, 40vw), 1fr));
   gap: 1.75rem 1.25rem;
   margin: 0;
   padding: 0;
@@ -402,4 +402,34 @@ h1 em {
 .btn-sm {
   padding: 0.3rem 0.8rem;
   font-size: 0.82rem;
+}
+
+/* ── small screens ────────────────────────────────────────── */
+@media (max-width: 560px) {
+  .hero {
+    padding-block: 2.5rem 2rem;
+  }
+  .hero.compact {
+    padding-block: 1.25rem 1.25rem;
+  }
+  .tagline {
+    margin-bottom: 1.75rem;
+    font-size: 1rem;
+  }
+  .search input {
+    padding-block: 1rem;
+    font-size: 1rem;
+  }
+  .segmented button {
+    padding-inline: 0.75rem;
+  }
+  .grid {
+    gap: 1.25rem 0.85rem;
+  }
+  .pager {
+    gap: 0.6rem;
+  }
+  .pager .btn {
+    padding-inline: 0.85rem;
+  }
 }

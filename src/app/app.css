@@ -116,3 +116,26 @@ main {
   line-height: 1.35rem;
   text-align: center;
 }
+
+.nav a {
+  white-space: nowrap;
+}
+
+/* ── small screens ────────────────────────────────────────── */
+@media (max-width: 560px) {
+  .topbar-inner {
+    height: 60px;
+  }
+  /* Logo only: the compass mark is recognisable on its own. */
+  .wordmark {
+    display: none;
+  }
+  .nav a {
+    padding: 0.4rem 0.75rem;
+    font-size: 0.88rem;
+  }
+  .footer-inner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

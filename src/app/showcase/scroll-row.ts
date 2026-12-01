@@ -130,14 +130,15 @@ const DRAG_THRESHOLD = 6;
     .track {
       display: grid;
       grid-auto-flow: column;
-      grid-auto-columns: clamp(150px, 17vw, 200px);
+      grid-auto-columns: clamp(140px, 17vw, 200px);
       gap: 1.1rem;
-      margin: 0 -1.25rem;
-      padding: 0.75rem 1.25rem 1.25rem;
+      /* Bleed to the screen edge, so posters scroll in from the side. */
+      margin: 0 calc(-1 * var(--gutter));
+      padding: 0.75rem var(--gutter) 1.25rem;
       overflow-x: auto;
       overscroll-behavior-x: contain;
       scroll-snap-type: x proximity;
-      scroll-padding-inline: 1.25rem;
+      scroll-padding-inline: var(--gutter);
       scrollbar-width: thin;
       scrollbar-color: rgb(255 255 255 / 0.18) transparent;
       cursor: grab;

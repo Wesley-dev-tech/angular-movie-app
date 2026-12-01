@@ -36,6 +36,8 @@
   --shadow: 0 20px 45px -20px rgb(2 6 20 / 0.9);
   --glow: 0 0 0 2px rgb(255 122 26 / 0.55), 0 22px 50px -14px rgb(255 122 26 / 0.45);
   --content-width: 1240px;
+  /* Space between the content and the screen edge. */
+  --gutter: 1.25rem;
 
   --font-sans:
     'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
@@ -57,6 +59,7 @@
 
 body {
   margin: 0;
+  overflow-x: clip; /* safety net; clip (not hidden) keeps position: sticky working */
   min-height: 100dvh;
   background:
     radial-gradient(1100px 600px at 85% -10%, rgb(255 122 26 / 0.12), transparent 60%),
@@ -107,7 +110,7 @@ textarea {
 }
 
 .container {
-  width: min(100% - 2.5rem, var(--content-width));
+  width: min(100% - 2 * var(--gutter), var(--content-width));
   margin-inline: auto;
 }
 
@@ -222,5 +225,11 @@ textarea {
   ::view-transition-new(root) {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+@media (max-width: 560px) {
+  :root {
+    --gutter: 0.875rem;
   }
 }

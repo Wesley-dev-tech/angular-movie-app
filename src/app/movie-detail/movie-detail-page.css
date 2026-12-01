@@ -66,10 +66,28 @@
   }
   .poster-wrap {
     position: static;
+    grid-template-columns: minmax(110px, 34%) 1fr;
+    align-items: end;
+    gap: 0.6rem 1rem;
   }
-  .poster-wrap,
+  .poster-wrap .poster {
+    grid-row: span 2;
+  }
   .detail > .poster {
-    max-width: 260px;
+    max-width: 200px;
+  }
+  .page {
+    padding-top: 1rem;
+  }
+  .back {
+    margin-bottom: 1.25rem;
+  }
+  .scores {
+    gap: 0.5rem;
+  }
+  .score {
+    min-height: 64px;
+    padding-right: 1rem;
   }
 }
 
