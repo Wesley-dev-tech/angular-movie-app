@@ -117,99 +117,13 @@
   align-content: start;
 }
 
-/* Your score: a pill like the "Gezien" toggle, the stars spread over the width. */
+/* Your score: a pill under the card, the stars spread over the width. */
 .panel.stars {
   --star-size: 28px;
   padding-inline: 0.25rem;
   border: 1px solid var(--border);
   border-radius: 999px;
   background: var(--bg-raised);
-}
-
-.watched {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  width: 100%;
-  min-height: 40px;
-  padding: 0.4rem 0.8rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--bg-raised);
-  color: var(--text-muted);
-  font-size: 0.85rem;
-  font-weight: 600;
-  line-height: 1.2;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition:
-    border-color 0.2s,
-    color 0.2s;
-}
-
-.watched:hover {
-  border-color: var(--border-strong);
-  color: var(--text);
-}
-
-.check {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 18px;
-  height: 18px;
-  border: 2px solid var(--border-strong);
-  border-radius: 6px;
-}
-
-.watched.on {
-  border-color: rgb(61 220 132 / 0.5);
-  color: var(--good);
-}
-
-.watched.on .check {
-  border-color: var(--good);
-  background: var(--good);
-}
-
-.watched.on .check::after {
-  content: '';
-  width: 5px;
-  height: 9px;
-  margin-top: -2px;
-  border: solid #062b14;
-  border-width: 0 2px 2px 0;
-  rotate: 45deg;
-}
-
-textarea {
-  display: block;
-  width: 100%;
-  min-height: 4.25rem;
-  padding: 0.55rem 0.75rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--bg-raised);
-  font-size: 0.85rem;
-  line-height: 1.4;
-  resize: vertical;
-}
-
-textarea:focus {
-  outline: none;
-  border-color: var(--orange);
-}
-
-textarea::placeholder {
-  color: var(--text-dim);
-}
-
-/* Phones zoom in on fields with text smaller than 16px; avoid that jump. */
-@media (pointer: coarse) {
-  textarea {
-    font-size: 1rem;
-  }
 }
 
 /* ── states ───────────────────────────────────────────────── */
@@ -239,15 +153,6 @@ textarea::placeholder {
   font-size: 2.6rem;
   line-height: 1;
   color: var(--orange);
-}
-
-.empty-inline {
-  grid-column: 1 / -1;
-  padding: 2rem 1rem;
-  border: 1px dashed var(--border-strong);
-  border-radius: var(--radius);
-  color: var(--text-muted);
-  text-align: center;
 }
 
 .toast {
@@ -308,14 +213,6 @@ textarea::placeholder {
   .panel.stars {
     --star-size: 24px;
     padding-inline: 0.125rem;
-  }
-
-  .watched {
-    padding-inline: 0.5rem;
-  }
-
-  textarea {
-    padding: 0.5rem 0.65rem;
   }
 
   .empty {

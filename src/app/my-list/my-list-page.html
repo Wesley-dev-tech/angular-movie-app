@@ -20,55 +20,11 @@
   <section class="content">
     @if (tab() === 'favorites') {
       @if (favorites.count() > 0) {
-        <div class="toolbar">
-          <div class="segmented" role="radiogroup" aria-label="Filter">
-            @for (f of watchFilters; track f.value) {
-              <button
-                type="button"
-                role="radio"
-                [attr.aria-checked]="watchFilter() === f.value"
-                [class.active]="watchFilter() === f.value"
-                (click)="watchFilter.set(f.value)"
-              >
-                {{ f.label }}
-              </button>
-            }
-          </div>
-          <span class="summary">{{ seenCount() }} van {{ favorites.count() }} gezien</span>
-        </div>
-
         <ul class="grid">
-          @for (fav of shownFavorites(); track fav.imdbId; let i = $index) {
+          @for (fav of favorites.items(); track fav.imdbId; let i = $index) {
             <li class="item">
               <app-movie-card [movie]="fav" [index]="i" />
-              <div class="panel">
-                <button
-                  type="button"
-                  class="watched"
-                  [class.on]="fav.watched"
-                  [attr.aria-pressed]="fav.watched"
-                  (click)="toggleWatched(fav)"
-                >
-                  <span class="check" aria-hidden="true"></span>
-                  <span class="watched-text">{{ fav.watched ? 'Gezien' : 'Nog te zien' }}</span>
-                </button>
-                <label class="visually-hidden" [for]="'note-' + fav.imdbId">
-                  Notitie bij {{ fav.title }}
-                </label>
-                <textarea
-                  #note
-                  rows="2"
-                  maxlength="500"
-                  placeholder="Notitie, bv. 'tip van Sarah'"
-                  [id]="'note-' + fav.imdbId"
-                  [value]="fav.note"
-                  (blur)="saveNote(fav, note.value)"
-                  (keydown.enter)="$event.preventDefault(); note.blur()"
-                ></textarea>
-              </div>
             </li>
-          } @empty {
-            <li class="empty-inline">Niets in deze selectie.</li>
           }
         </ul>
       } @else if (favorites.loading()) {
