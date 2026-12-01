@@ -12,7 +12,7 @@ import { ShowcaseTile } from './showcase-tile';
     @let c = collection();
     <app-scroll-row
       [emoji]="c.emoji"
-      [flag]="c.flag"
+      [flags]="c.flags"
       [tint]="c.tint"
       [heading]="c.title"
       [subtitle]="c.subtitle"

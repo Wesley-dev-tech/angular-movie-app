@@ -2,16 +2,18 @@
 /** The Belgian flag: three vertical bands, black, yellow, red (official colours). */
 const BELGIAN_FLAG =
   'linear-gradient(90deg, #000 0 33.4%, #fdda24 33.4% 66.6%, #ef3340 66.6% 100%)';
+/** The Dutch flag: three horizontal bands, red, white, blue (official colours). */
+const DUTCH_FLAG = 'linear-gradient(180deg, #ae1c28 0 33.4%, #fff 33.4% 66.6%, #21468b 66.6% 100%)';
 
 export interface Collection {
   id: string;
   /** Emoji that sums up the theme, shown in a badge in the theme colour. */
   emoji: string;
   /**
-   * Optional flag drawn in CSS instead of the emoji (a CSS background). Flag emoji do not
-   * show on Windows (it renders "BE" as letters), so we paint the stripes ourselves.
+   * Optional flags drawn in CSS instead of the emoji (CSS backgrounds, back to front).
+   * Flag emoji do not show on Windows (it renders "BE" as letters), so we paint them.
    */
-  flag?: string;
+  flags?: readonly string[];
   title: string;
   /** Short name for the theme tiles (fits on a phone). */
   short: string;
@@ -88,8 +90,8 @@ export const MORE_COLLECTIONS: readonly Collection[] = [
   },
   {
     id: 'lowlands',
-    emoji: '🇧🇪',
-    flag: BELGIAN_FLAG,
+    emoji: '🇧🇪🇳🇱',
+    flags: [BELGIAN_FLAG, DUTCH_FLAG], // both (BE on top, NL below): Belgian and Dutch titles
     title: 'Talent uit de Lage Landen',
     short: 'Lage Landen',
     tint: ['#e6a100', '#ffd166'],

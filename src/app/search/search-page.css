@@ -337,11 +337,34 @@ h1 em {
   transition: transform 0.25s cubic-bezier(0.3, 1.5, 0.5, 1);
 }
 
-/* A flag drawn in CSS (see collections.ts), with a soft sheen like a real emoji flag. */
+/* Flags drawn in CSS (see collections.ts): a pair overlaps, back one up-left, front one
+   down-right, each with a soft sheen like a real emoji flag. */
+.flags {
+  position: relative;
+  width: 32px;
+  height: 25px;
+}
+
+.flags .flag {
+  position: absolute;
+}
+
+.flags .flag:first-child {
+  top: 0;
+  left: 0;
+  rotate: -6deg;
+}
+
+.flags .flag:last-child {
+  right: 0;
+  bottom: 0;
+  rotate: 4deg;
+}
+
 .flag {
   position: relative;
-  width: 28px;
-  height: 19px;
+  width: 22px;
+  height: 15px;
   overflow: hidden;
   border-radius: 4px;
   box-shadow:

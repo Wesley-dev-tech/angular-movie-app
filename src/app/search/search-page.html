@@ -104,8 +104,12 @@
               (click)="goToTheme(theme.id)"
             >
               <span class="theme-icon" aria-hidden="true">
-                @if (theme.flag; as flag) {
-                  <span class="flag" [style.background]="flag"></span>
+                @if (theme.flags; as flags) {
+                  <span class="flags">
+                    @for (f of flags; track $index) {
+                      <span class="flag" [style.background]="f"></span>
+                    }
+                  </span>
                 } @else {
                   {{ theme.emoji }}
                 }

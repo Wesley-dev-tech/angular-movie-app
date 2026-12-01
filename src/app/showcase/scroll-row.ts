@@ -39,8 +39,12 @@ const DRAG_THRESHOLD = 6;
                 [style.--tint-a]="tint()?.[0]"
                 [style.--tint-b]="tint()?.[1]"
               >
-                @if (flag(); as f) {
-                  <span class="flag" [style.background]="f"></span>
+                @if (flags(); as fs) {
+                  <span class="flags">
+                    @for (f of fs; track $index) {
+                      <span class="flag" [style.background]="f"></span>
+                    }
+                  </span>
                 } @else {
                   {{ e }}
                 }
@@ -142,10 +146,28 @@ const DRAG_THRESHOLD = 6;
       font-size: 18px;
       line-height: 1;
     }
+    .flags {
+      position: relative;
+      width: 24px;
+      height: 19px;
+    }
+    .flags .flag {
+      position: absolute;
+    }
+    .flags .flag:first-child {
+      top: 0;
+      left: 0;
+      rotate: -6deg;
+    }
+    .flags .flag:last-child {
+      right: 0;
+      bottom: 0;
+      rotate: 4deg;
+    }
     .flag {
       position: relative;
-      width: 20px;
-      height: 14px;
+      width: 16px;
+      height: 11px;
       overflow: hidden;
       border-radius: 3px;
       box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
@@ -283,8 +305,8 @@ export class ScrollRow {
   readonly heading = input.required<string>();
   /** Optional emoji, shown in a badge in the theme colour before the heading. */
   readonly emoji = input<string | undefined>(undefined);
-  /** Optional CSS-drawn flag shown instead of the emoji (flag emoji don't render on Windows). */
-  readonly flag = input<string | undefined>(undefined);
+  /** Optional CSS-drawn flags shown instead of the emoji (flag emoji don't render on Windows). */
+  readonly flags = input<readonly string[] | undefined>(undefined);
   /** Badge colours for the icon (gradient from → to); orange → sun when not set. */
   readonly tint = input<readonly [string, string] | undefined>(undefined);
   readonly subtitle = input('');
