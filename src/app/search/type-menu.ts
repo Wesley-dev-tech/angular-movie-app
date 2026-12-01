@@ -75,12 +75,12 @@ let nextId = 0;
     >
       <!-- One symbol in front: the funnel, or the theme's own symbol when a theme is chosen. -->
       @if (!current.tint) {
-        <app-icon class="lead" name="filter" size="18px" />
+        <app-icon class="lead" name="filter" size="16px" />
       }
       <span class="current">
         @if (current.tint) {
           <span class="mini" aria-hidden="true">
-            <app-icon [name]="current.icon" size="18px" />
+            <app-icon [name]="current.icon" size="16px" />
           </span>
         }
         <span class="text">{{ current.short }}</span>
@@ -219,7 +219,7 @@ let nextId = 0;
       box-sizing: border-box;
       width: var(--icon-btn);
       height: var(--icon-btn);
-      padding: 8px;
+      padding: 9px; /* 16px symbol in the 34px circle: 9px air on every side */
       border-radius: 50%;
       background: var(--glass-rest);
       box-shadow: var(--glass-rest-shadow);
@@ -263,7 +263,6 @@ let nextId = 0;
       display: inline-grid;
       flex: none;
       place-items: center;
-      width: 18px;
       color: var(--tint-b, var(--orange));
       line-height: 1;
     }

@@ -139,7 +139,7 @@ h1 em {
   box-sizing: border-box;
   width: var(--icon-btn);
   height: var(--icon-btn);
-  padding: 7px;
+  padding: 9px; /* 16px magnifier in the 34px circle: 9px air on every side */
   border-radius: 50%;
   background: var(--glass-rest);
   box-shadow: var(--glass-rest-shadow);

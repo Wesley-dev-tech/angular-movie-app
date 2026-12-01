@@ -52,7 +52,7 @@ let nextId = 0;
       (click)="toggle()"
       (keydown)="onTriggerKey($event)"
     >
-      <app-icon class="lead" name="calendar" size="18px" />
+      <app-icon class="lead" name="calendar" size="16px" />
       <!-- The hidden "Alle jaren" keeps the width steady when a year is shown. -->
       <span class="label">
         <span class="sizer" aria-hidden="true">Alle jaren</span>
@@ -162,7 +162,7 @@ let nextId = 0;
       box-sizing: border-box;
       width: var(--icon-btn);
       height: var(--icon-btn);
-      padding: 8px;
+      padding: 9px;
       border-radius: 50%;
       background: var(--glass-rest);
       box-shadow: var(--glass-rest-shadow);
