@@ -489,6 +489,27 @@ dd {
   }
 }
 
+/*
+ * Wide info column: the scores are ONE row (IMDb · Metascore · … · Jouw score), never
+ * wrapping into an uneven second row. "Jouw score" gets a bit more room for its stars;
+ * texts in a rating cell may wrap inside the cell instead of pushing it out.
+ */
+@container info (min-width: 600px) {
+  .scorebar {
+    flex-wrap: nowrap;
+  }
+  .rating {
+    flex: 1 1 0;
+  }
+  .mine {
+    flex: 1.4 1 0;
+  }
+  .cell {
+    gap: 0.75rem;
+    padding-inline: 1rem;
+  }
+}
+
 /* Tablets: a slimmer poster column leaves the text room to breathe. */
 @media (max-width: 1024px) {
   .detail {
