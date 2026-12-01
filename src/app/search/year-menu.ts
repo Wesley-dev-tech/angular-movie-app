@@ -17,7 +17,7 @@ import { Icon } from '../brand/icon';
 import { makeRoomBelow } from './panel-space';
 
 /** Columns in the year grid (also the step for ArrowUp/ArrowDown). */
-const COLUMNS = 4;
+const COLUMNS = 3;
 
 let nextId = 0;
 
@@ -189,15 +189,20 @@ let nextId = 0;
       color: var(--text);
     }
 
-    /* ── panel: same look as the type menu ── */
+    /*
+     * ── panel: same look as the type menu ──
+     * One left edge for everything: the text of "Alle jaren", the heading and every year
+     * start --in from the inside of their row (the 1px is the option border).
+     */
     .panel {
+      --in: calc(0.85rem + 1px);
       position: absolute;
       top: calc(100% + 10px);
       right: 0;
       z-index: 60;
       display: grid;
       gap: 0.6rem;
-      width: 320px;
+      width: 272px;
       max-width: calc(100vw - 2 * var(--gutter));
       padding: 0.75rem;
       border: 1px solid var(--border-strong);
@@ -217,7 +222,7 @@ let nextId = 0;
       outline: none;
     }
     .heading {
-      margin: 0.15rem 0.4rem -0.1rem;
+      margin: 0.15rem var(--in) -0.1rem;
       color: var(--text-dim);
       font-size: 0.7rem;
       font-weight: 700;
@@ -268,15 +273,13 @@ let nextId = 0;
       color: var(--orange);
     }
 
-    /* ── year grid: 4 columns, newest first, scrolls inside the panel ── */
+    /* ── year grid: 3 columns, newest first, scrolls inside the panel ── */
     .years {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr)); /* = COLUMNS */
+      grid-template-columns: repeat(3, minmax(0, 1fr)); /* = COLUMNS */
       gap: 0.3rem;
       /* Five rows, or less when the screen is short: the panel always fits on screen. */
       max-height: min(calc(5 * 44px + 4 * 0.3rem), calc(var(--space, 400px) - 118px));
-      margin-inline: -0.25rem;
-      padding: 0 0.25rem;
       overflow-y: auto;
       overscroll-behavior: contain;
       scrollbar-width: thin;
@@ -285,8 +288,9 @@ let nextId = 0;
     .year {
       position: relative;
       min-height: 44px;
-      padding: 0;
+      padding: 0 0 0 calc(var(--in) - 1px);
       color: var(--text-muted);
+      text-align: left;
       font-weight: 600;
       font-variant-numeric: tabular-nums;
     }
@@ -301,7 +305,7 @@ let nextId = 0;
       content: '';
       position: absolute;
       bottom: 6px;
-      left: 50%;
+      left: calc(var(--in) - 1px + 2ch); /* under the middle of the four digits */
       width: 4px;
       height: 4px;
       margin-left: -2px;
@@ -390,6 +394,14 @@ let nextId = 0;
       :host {
         --pad-r: 0.8rem;
         --gap: 0.5rem;
+      }
+
+      /* Phones: the x takes the chevron's place, so the chosen text keeps more room. */
+      .trigger.is-set .chevron {
+        display: none;
+      }
+      .clear {
+        right: calc(var(--pad-r) - 5px);
       }
     }
   `,

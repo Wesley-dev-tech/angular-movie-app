@@ -241,12 +241,9 @@ let nextId = 0;
       min-width: 0;
     }
 
-    /* Never cut off: a long choice wraps to a second line inside the field. */
+    /* One line, never cut off: the longest choice (Iconische films) fits, also on phones. */
     .text {
-      min-width: 0;
-      line-height: 1.15;
-      white-space: normal;
-      overflow-wrap: break-word;
+      white-space: nowrap;
     }
 
     .mini {
@@ -561,6 +558,14 @@ let nextId = 0;
       :host {
         --pad-r: 0.8rem;
         --gap: 0.45rem;
+      }
+
+      /* Phones: the x takes the chevron's place, so the chosen text keeps more room. */
+      :host(.is-set) .chevron {
+        display: none;
+      }
+      :host(.is-set) .clear {
+        right: calc(var(--pad-r) - 5px);
       }
     }
   `,

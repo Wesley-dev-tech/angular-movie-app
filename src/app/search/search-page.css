@@ -592,10 +592,11 @@ h1 em {
  * the title on row 1, Type and Jaar as two equal columns on row 2.
  */
 @media (max-width: 640px) {
+  /* Jaar takes the width it needs, Type gets the rest (a theme name is longer). */
   .search-panel {
     --bar-h: 52px;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr) auto;
     border-radius: var(--radius);
   }
   .field-query {
