@@ -82,7 +82,7 @@ export const MORE_COLLECTIONS: readonly Collection[] = [
   },
   {
     id: 'lowlands',
-    icon: 'ph-flag-banner',
+    icon: 'lowlands',
     title: 'Talent uit de Lage Landen',
     short: 'Lage Landen',
     tint: ['#e6a100', '#ffd166'],

@@ -49,7 +49,8 @@ export type IconName =
   | 'spotlight'
   | 'reel'
   | 'ticket'
-  | 'popcorn';
+  | 'popcorn'
+  | 'lowlands';
 
 /** One path of a glyph. Accent paths are painted in compass orange (see .accent below). */
 interface GlyphPath {
@@ -57,6 +58,10 @@ interface GlyphPath {
   readonly accent?: boolean;
   /** Duotone fill (Phosphor): painted in --icon-tone at 20%. */
   readonly tone?: boolean;
+  /** A line (stroke) instead of a filled shape: 16 units wide, round ends, as in Phosphor. */
+  readonly stroke?: boolean;
+  /** A fixed colour (e.g. flag bands) instead of currentColor. */
+  readonly fill?: string;
   readonly opacity?: number;
 }
 
@@ -168,6 +173,33 @@ const GLYPHS: Record<IconName, Glyph> = {
   ticket: BRAND.ticket,
   popcorn: BRAND.popcorn,
   ...PHOSPHOR,
+  /*
+   * Lage Landen, in the Phosphor style (256 grid, 16-unit lines, round corners): the
+   * Belgian flag in front as the main flag, the Dutch flag smaller and dimmed behind it.
+   * Outlines in the theme colour like every icon; bands in the real flag colours.
+   */
+  lowlands: {
+    viewBox: '0 0 256 256',
+    paths: [
+      // Dutch flag, behind: smaller, dimmed, only the part next to the Belgian flag shows.
+      { d: 'M24,48H152V72H56V80H24Z', fill: '#ae1c28', opacity: 0.65 },
+      { d: 'M24,80H56V112H24Z', fill: '#f4f4f4', opacity: 0.65 },
+      { d: 'M24,112H56V144H24Z', fill: '#21468b', opacity: 0.8 },
+      {
+        d: 'M152,72V64a16,16,0,0,0-16-16H40A16,16,0,0,0,24,64v64a16,16,0,0,0,16,16H56',
+        stroke: true,
+        opacity: 0.7,
+      },
+      // Belgian flag, in front: the main flag, full size.
+      { d: 'M72,88h53.33V208H72Z', fill: '#1b1b1b', opacity: 0.9 },
+      { d: 'M125.33,88h53.34V208H125.33Z', fill: '#fdda24', opacity: 0.9 },
+      { d: 'M178.67,88H232V208H178.67Z', fill: '#ef3340', opacity: 0.9 },
+      {
+        d: 'M88,88H216a16,16,0,0,1,16,16v88a16,16,0,0,1-16,16H88a16,16,0,0,1-16-16V104A16,16,0,0,1,88,88Z',
+        stroke: true,
+      },
+    ],
+  },
 };
 
 /**
@@ -189,6 +221,8 @@ const GLYPHS: Record<IconName, Glyph> = {
           [attr.d]="p.d"
           [class.accent]="p.accent"
           [class.tone]="p.tone"
+          [class.stroke]="p.stroke"
+          [attr.fill]="p.fill ?? null"
           [attr.opacity]="p.opacity ?? null"
         />
       }
@@ -209,6 +243,13 @@ const GLYPHS: Record<IconName, Glyph> = {
     }
     .accent {
       fill: var(--icon-accent, var(--orange));
+    }
+    .stroke {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 16;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
     .tone {
       fill: var(--icon-tone, currentColor);

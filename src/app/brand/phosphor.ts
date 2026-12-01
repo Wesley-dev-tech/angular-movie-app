@@ -81,7 +81,6 @@ export const PHOSPHOR = {
       },
     ],
   },
-  'ph-flag-banner': {
     viewBox: '0 0 256 256',
     paths: [
       { d: 'M232,56l-45.71,96H40l48-48L40,56Z', tone: true },
