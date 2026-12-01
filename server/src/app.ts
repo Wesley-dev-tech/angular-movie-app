@@ -6,7 +6,6 @@ import type { FavoriteRepository } from './favorites.ts';
 import { HttpError, badRequest, conflict, notFound } from './errors.ts';
 import type { MovieSource } from './omdb.ts';
 import type { RatingRepository } from './ratings.ts';
-import { boxOfficeInEuro, type RateSource } from './currency.ts';
 import { MovieLocalizer } from './translate.ts';
 import type { ApiErrorBody } from './types.ts';
 import * as v from './validate.ts';
@@ -17,8 +16,6 @@ export interface AppDeps {
   ratings: RatingRepository;
   /** Puts plots into Dutch; without it the English OMDb texts are returned. */
   localizer?: MovieLocalizer;
-  /** USD→EUR rate for the box office; without it the dollar amount is shown. */
-  rates?: RateSource;
   /** Optional folder with the built Angular app, served for every non-API route. */
   staticDir?: string;
 }
@@ -28,7 +25,6 @@ export function createApp({
   favorites,
   ratings,
   localizer = new MovieLocalizer(undefined),
-  rates,
   staticDir,
 }: AppDeps): express.Express {
   const app = express();
@@ -71,11 +67,7 @@ export function createApp({
     const id = v.imdbId(req.params['imdbId']);
     const movie = await movies.details(id, abortOnClose(req, res));
     // no-cache: the text can change (e.g. once a DeepL key is added); the server cache is fast anyway.
-    const [localized, boxOffice] = await Promise.all([
-      localizer.localize(movie),
-      boxOfficeInEuro(movie.boxOffice, rates),
-    ]);
-    res.set('Cache-Control', 'no-cache').json({ ...localized, boxOffice });
+    res.set('Cache-Control', 'no-cache').json(await localizer.localize(movie));
   });
 
   // ── favorites (CRUD) ─────────────────────────────────────────

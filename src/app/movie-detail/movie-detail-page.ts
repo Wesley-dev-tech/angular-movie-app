@@ -123,7 +123,7 @@ export class MovieDetailPage {
     ]);
   });
 
-  /** Short single values (date, duration, seasons, takings): equal tiles in one row. */
+  /** Short single values (date, duration, seasons): equal tiles in one row. */
   protected readonly facts = computed(() => {
     const d = this.detail();
     if (!d) return [];
@@ -131,7 +131,6 @@ export class MovieDetailPage {
       ['Release', formatDate(d.released)],
       ['Speelduur', formatRuntime(d.runtime)],
       ['Seizoenen', d.totalSeasons?.toString()],
-      ['Opbrengst', d.boxOffice],
     ]);
   });
 
