@@ -40,12 +40,13 @@ export function year(value: unknown): string | undefined {
   return s;
 }
 
-export function page(value: unknown): number {
+export function page(value: unknown, max = 100): number {
   const s = queryString(value, 'page');
   if (s === undefined) return 1;
   const n = Number(s);
-  if (!Number.isInteger(n) || n < 1 || n > 100)
-    throw badRequest('"page" must be a whole number from 1 to 100.');
+  if (!Number.isInteger(n) || n < 1 || n > max) {
+    throw badRequest(`"page" must be a whole number from 1 to ${max}.`);
+  }
   return n;
 }
 

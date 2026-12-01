@@ -67,3 +67,9 @@ export interface FavoritePatch {
 export interface ApiErrorBody {
   error: { code: string; message: string; details?: unknown };
 }
+
+/** Result of GET /api/discover: like a search page, but without a known total. */
+export interface DiscoverResult extends Omit<SearchResult, 'total'> {
+  total: null;
+  hasMore: boolean;
+}

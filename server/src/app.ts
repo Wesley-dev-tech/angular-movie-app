@@ -1,6 +1,7 @@
 import express, { type ErrorRequestHandler, type Request, type Response } from 'express';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { MAX_DISCOVER_PAGE, discover } from './discover.ts';
 import type { FavoriteRepository } from './favorites.ts';
 import { HttpError, badRequest, conflict, notFound } from './errors.ts';
 import type { MovieSource } from './omdb.ts';
@@ -34,6 +35,20 @@ export function createApp({ movies, favorites, staticDir }: AppDeps): express.Ex
       page: v.page(req.query['page']),
     };
     const result = await movies.search(query, abortOnClose(req, res));
+    res.set('Cache-Control', 'public, max-age=300').json(result);
+  });
+
+  /** Browse by type and/or year without a title (OMDb cannot do that by itself). */
+  api.get('/discover', async (req, res) => {
+    const query = {
+      type: v.mediaType(req.query['type']),
+      year: v.year(req.query['year']),
+      page: v.page(req.query['page'], MAX_DISCOVER_PAGE),
+    };
+    if (!query.type && !query.year) {
+      throw badRequest('Give at least a "type" or a "year" to discover.');
+    }
+    const result = await discover(movies, query, abortOnClose(req, res));
     res.set('Cache-Control', 'public, max-age=300').json(result);
   });
 
