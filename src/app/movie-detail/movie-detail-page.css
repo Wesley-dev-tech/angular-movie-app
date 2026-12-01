@@ -641,17 +641,10 @@ dd {
     display: contents;
   }
 
-  /* Same rule as on desktop: kicker on the poster's top edge, the tags on its bottom edge. */
+  /* Kicker, title and tags as one block, vertically centred on the poster. */
   .head {
     grid-area: head;
-    align-self: stretch;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .head .genres {
-    margin-top: auto;
-    padding-top: 0.75rem;
+    align-self: center;
   }
 
   .story {

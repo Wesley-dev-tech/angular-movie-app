@@ -303,10 +303,10 @@ h2 {
     grid-area: poster;
     border-radius: 10px;
   }
-  /* As on the detail page: the title block ends on the poster's bottom edge. */
+  /* The title block sits in the middle, vertically centred on the poster. */
   .head {
     grid-area: head;
-    align-self: end;
+    align-self: center;
     min-width: 0;
     animation: fade-up 0.6s 0.08s ease both;
   }
