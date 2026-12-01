@@ -25,7 +25,12 @@ if (!deeplKey) {
 }
 const staticDir = fileURLToPath(new URL('../../dist/movie-search/browser', import.meta.url));
 
-const movies = new OmdbClient({ apiKey, cacheFile: dataPath('omdb-cache.json') });
+const movies = new OmdbClient({
+  apiKey,
+  cacheFile: dataPath('omdb-cache.json'),
+  usageFile: dataPath('omdb-usage.json'),
+  dailyBudget: 900,
+});
 
 const app = createApp({
   movies,

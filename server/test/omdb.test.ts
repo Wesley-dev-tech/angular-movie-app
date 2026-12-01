@@ -58,3 +58,16 @@ describe('several API keys', () => {
     assert.deepEqual(used, ['a', 'b', 'b']);
   });
 });
+
+describe('daily budget', () => {
+  test('a key is not used beyond its budget; the cache answers instead', async () => {
+    const omdb = fakeFetch(movie);
+    const client = new OmdbClient({ apiKey: 'k', ttlMs: -1, dailyBudget: 1, fetchFn: omdb.fn });
+    await client.details('tt0816692'); // 1st request: within budget
+    const again = await client.details('tt0816692'); // budget used: stale cache, no request
+    assert.equal(again.title, 'Interstellar');
+    assert.equal(omdb.calls(), 1);
+    await assert.rejects(client.details('tt1375666'), /daglimiet/); // not cached: clear error
+    assert.equal(omdb.calls(), 1);
+  });
+});

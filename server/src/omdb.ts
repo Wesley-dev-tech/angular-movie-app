@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { HttpError, notFound } from './errors.ts';
 import type { MediaType, MovieDetail, MovieSummary, SearchResult } from './types.ts';
 import { JsonCollection } from './json-collection.ts';
@@ -51,6 +52,12 @@ interface RawDetail extends RawSummary {
 
 type RawResponse<T> = (T & { Response: 'True' }) | { Response: 'False'; Error: string };
 
+/** Requests made with one key on one (UTC) day; the key itself is stored as a short hash. */
+interface Usage {
+  id: string;
+  count: number;
+}
+
 interface CacheEntry {
   key: string;
   expires: number;
@@ -67,6 +74,13 @@ export interface OmdbOptions {
    * the daily quota). Without it the cache lives in memory only (tests).
    */
   cacheFile?: string;
+  /**
+   * Most requests per key per UTC day (default 900: a margin below OMDb's free 1,000).
+   * At the budget the key is not used again that day; the cache answers instead.
+   */
+  dailyBudget?: number;
+  /** JSON file for the request counts, so a restart does not reset them. */
+  usageFile?: string;
   fetchFn?: typeof fetch;
 }
 
@@ -79,6 +93,8 @@ export class OmdbClient implements MovieSource {
   private readonly keys: string[];
   /** Key → time it may be tried again (after its daily limit or a rejection). */
   private readonly resting = new Map<string, number>();
+  private readonly dailyBudget: number;
+  private readonly usage: JsonCollection<Usage>;
   private readonly ttlMs: number;
   private readonly fetchFn: typeof fetch;
   private readonly cache: JsonCollection<CacheEntry>;
@@ -91,6 +107,8 @@ export class OmdbClient implements MovieSource {
     if (this.keys.length === 0) throw new Error('OMDB_API_KEY is not set');
     this.ttlMs = options.ttlMs ?? 3 * 24 * 60 * 60_000; // titles rarely change
     this.cache = new JsonCollection<CacheEntry>((e) => e.key, options.cacheFile);
+    this.dailyBudget = options.dailyBudget ?? 900;
+    this.usage = new JsonCollection<Usage>((u) => u.id, options.usageFile);
     this.fetchFn = options.fetchFn ?? fetch;
   }
 
@@ -151,11 +169,18 @@ export class OmdbClient implements MovieSource {
     return !!hit && hit.expires > Date.now();
   }
 
-  /** Tries the keys in turn; a key that hit its daily limit rests until the next UTC day. */
+  /**
+   * Tries the keys in turn. A key is skipped when it reached its daily budget (counted here,
+   * kept on disk) or OMDb reported its limit; it rests until the next UTC day.
+   */
   private async fetchWithAnyKey<T>(base: URL, signal?: AbortSignal): Promise<T> {
     let lastError: unknown = new HttpError(503, 'UPSTREAM_LIMIT', 'De daglimiet van OMDb is bereikt.');
     for (const key of this.keys) {
       if ((this.resting.get(key) ?? 0) > Date.now()) continue;
+      if (!(await this.spend(key))) {
+        this.resting.set(key, nextUtcDay());
+        continue;
+      }
       const url = new URL(base);
       url.searchParams.set('apikey', key);
       try {
@@ -168,6 +193,22 @@ export class OmdbClient implements MovieSource {
       }
     }
     throw lastError;
+  }
+
+  /** Counts one request for this key today; false when the daily budget is used up. */
+  private async spend(key: string): Promise<boolean> {
+    const day = new Date().toISOString().slice(0, 10);
+    const id = `${day}:${createHash('sha256').update(key).digest('hex').slice(0, 8)}`;
+    const count = (await this.usage.get(id))?.count ?? 0;
+    if (count >= this.dailyBudget) {
+      console.warn(`OMDb key ${id.slice(11)} reached its daily budget (${this.dailyBudget}).`);
+      return false;
+    }
+    await this.usage.set({ id, count: count + 1 });
+    if (count + 1 === Math.floor(this.dailyBudget * 0.8)) {
+      console.warn(`OMDb key ${id.slice(11)} used 80% of its daily budget.`);
+    }
+    return true;
   }
 
   private async fetchFromOmdb<T>(url: URL, signal?: AbortSignal): Promise<T> {
