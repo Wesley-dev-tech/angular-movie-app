@@ -7,10 +7,10 @@ import {
   computed,
   inject,
   input,
+  linkedSignal,
   output,
   signal,
   viewChild,
-  viewChildren,
 } from '@angular/core';
 import { Icon } from '../brand/icon';
 import type { Collection } from '../showcase/collections';
@@ -18,9 +18,9 @@ import type { Collection } from '../showcase/collections';
 /** One choice in the menu. `value` uses the search page's format: "type:movie" or "theme:horror". */
 interface MenuOption {
   readonly value: string;
-  /** Full name, shown in the panel (and used for type-to-jump). */
+  /** Full name, shown in the panel (and searched when typing). */
   readonly label: string;
-  /** Name on the trigger: the theme's short name, or the label for a media type. */
+  /** Name in the input: the theme's short name, or the label for a media type. */
   readonly short: string;
   readonly emoji: string;
   readonly flags?: readonly string[];
@@ -42,12 +42,15 @@ function fold(text: string): string {
 let nextId = 0;
 
 /**
- * The "Type" filter of the search bar: media types and themes in one custom dropdown
- * (a native <select> list cannot be styled on Windows).
+ * The "Type" filter of the search bar: a combobox for media types and themes.
  *
- * Renders the trigger (fills its parent slot) and, when open, a listbox panel below it.
- * Keyboard: arrows, Home/End, Enter/Space, Escape, Tab, and a letter jumps to the next
- * option starting with it. Focus moves between the options (roving tabindex).
+ * The input shows the current choice. Typing filters the panel below it (case and accent
+ * insensitive, anywhere in the name); the chevron shows the full list. Focus stays in the
+ * input the whole time: the highlighted option is announced via aria-activedescendant.
+ *
+ * Keyboard: ArrowDown/ArrowUp move the highlight (and open the list), Enter picks the
+ * highlighted option, Escape restores the current choice and closes. Leaving the field
+ * (Tab, click outside) without picking also restores the current choice.
  */
 @Component({
   selector: 'app-type-menu',
@@ -61,112 +64,141 @@ let nextId = 0;
     '(window:resize)': 'onResize()',
   },
   template: `
-    @let current = selected();
-    <button
-      #trigger
-      type="button"
-      class="trigger"
-      aria-haspopup="listbox"
-      [attr.aria-expanded]="open()"
-      [attr.aria-controls]="open() ? listId : null"
-      [attr.aria-label]="'Type of thema kiezen: ' + current.label"
-      (click)="toggle()"
-      (keydown)="onTriggerKey($event)"
-    >
+    <div class="combo" (mousedown)="onComboMouseDown($event)">
       <app-icon class="lead" name="filter" size="18px" />
-      <span class="current">
-        @if (current.tint) {
-          <span class="mini" aria-hidden="true">
-            @if (current.flags; as flags) {
-              <span class="flags">
-                @for (f of flags; track $index) {
-                  <span class="flag" [style.background]="f"></span>
-                }
-              </span>
-            } @else {
-              {{ current.emoji }}
-            }
-          </span>
+      <input
+        #input
+        type="text"
+        class="input"
+        role="combobox"
+        aria-label="Type of thema"
+        aria-autocomplete="list"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        enterkeyhint="done"
+        placeholder="Type of thema…"
+        [class.editing]="editing()"
+        [attr.aria-expanded]="open()"
+        [attr.aria-controls]="open() ? listId : null"
+        [attr.aria-activedescendant]="activeId()"
+        [value]="text()"
+        (input)="onInput()"
+        (focus)="onFocus()"
+        (click)="onInputClick()"
+        (mousedown)="onInputMouseDown()"
+        (mouseup)="onInputMouseUp($event)"
+        (keydown)="onKey($event)"
+      />
+      <span class="actions">
+        @if (isSet()) {
+          <button
+            type="button"
+            class="clear"
+            aria-label="Type-filter wissen"
+            (mousedown)="$event.preventDefault()"
+            (click)="clear()"
+          >
+            <app-icon name="close" size="14px" />
+          </button>
         }
-        <span class="text">{{ current.short }}</span>
+        <button
+          type="button"
+          class="toggle"
+          tabindex="-1"
+          aria-label="Alle types en thema's tonen"
+          [attr.aria-expanded]="open()"
+          [attr.aria-controls]="open() ? listId : null"
+          (mousedown)="$event.preventDefault()"
+          (click)="toggleList()"
+        >
+          <app-icon class="chevron" name="chevron-right" size="16px" />
+        </button>
       </span>
-      <app-icon class="chevron" name="chevron-right" size="16px" />
-    </button>
+    </div>
 
     @if (open()) {
+      @let m = matches();
+      @let current = selected().value;
+      <!-- mousedown is cancelled so focus stays in the input while picking. -->
       <div
+        #panel
         class="panel"
-        role="listbox"
-        aria-label="Type of thema"
-        [id]="listId"
         [style.--host-left]="anchor().left + 'px'"
         [style.--host-width]="anchor().width + 'px'"
-        (keydown)="onListKey($event)"
+        (mousedown)="$event.preventDefault()"
+        (pointerdown)="lastPointer = $event.pointerType"
       >
-        <div class="group" role="group" [attr.aria-labelledby]="listId + '-type'">
-          <span class="heading" aria-hidden="true" [id]="listId + '-type'">Type</span>
-          <div class="options">
-            @for (o of typeOptions; track o.value; let i = $index) {
-              <button
-                #option
-                type="button"
-                role="option"
-                class="option"
-                [id]="listId + '-' + i"
-                [class.selected]="i === selectedIndex()"
-                [attr.aria-selected]="i === selectedIndex()"
-                [attr.tabindex]="i === active() ? 0 : -1"
-                (click)="select(o)"
-                (focus)="active.set(i)"
-              >
-                <span class="badge" aria-hidden="true">{{ o.emoji }}</span>
-                <span class="label">{{ o.label }}</span>
-                @if (i === selectedIndex()) {
-                  <app-icon class="check" name="check" size="14px" />
+        <div role="listbox" aria-label="Type of thema" [id]="listId">
+          @if (m.types.length) {
+            <div class="group" role="group" [attr.aria-labelledby]="listId + '-type'">
+              <span class="heading" aria-hidden="true" [id]="listId + '-type'">Type</span>
+              <div class="options">
+                @for (o of m.types; track o.value; let i = $index) {
+                  <div
+                    role="option"
+                    class="option"
+                    [id]="optionIds().get(o.value)"
+                    [attr.data-index]="i"
+                    [class.selected]="o.value === current"
+                    [class.active]="i === active()"
+                    [attr.aria-selected]="o.value === current"
+                    (click)="select(o, true)"
+                  >
+                    <span class="badge" aria-hidden="true">{{ o.emoji }}</span>
+                    <span class="label">{{ o.label }}</span>
+                    @if (o.value === current) {
+                      <app-icon class="check" name="check" size="14px" />
+                    }
+                  </div>
                 }
-              </button>
-            }
-          </div>
-        </div>
+              </div>
+            </div>
+          }
 
-        <div class="group" role="group" [attr.aria-labelledby]="listId + '-themes'">
-          <span class="heading" aria-hidden="true" [id]="listId + '-themes'">Thema's</span>
-          <div class="options">
-            @for (o of themeOptions(); track o.value; let j = $index) {
-              @let i = j + typeOptions.length;
-              <button
-                #option
-                type="button"
-                role="option"
-                class="option"
-                [id]="listId + '-' + i"
-                [class.selected]="i === selectedIndex()"
-                [attr.aria-selected]="i === selectedIndex()"
-                [attr.tabindex]="i === active() ? 0 : -1"
-                [style.--tint-a]="o.tint?.[0]"
-                [style.--tint-b]="o.tint?.[1]"
-                (click)="select(o)"
-                (focus)="active.set(i)"
-              >
-                <span class="badge tinted" aria-hidden="true">
-                  @if (o.flags; as flags) {
-                    <span class="flags">
-                      @for (f of flags; track $index) {
-                        <span class="flag" [style.background]="f"></span>
+          @if (m.themes.length) {
+            <div class="group" role="group" [attr.aria-labelledby]="listId + '-themes'">
+              <span class="heading" aria-hidden="true" [id]="listId + '-themes'">Thema's</span>
+              <div class="options">
+                @for (o of m.themes; track o.value; let j = $index) {
+                  @let i = j + m.types.length;
+                  <div
+                    role="option"
+                    class="option"
+                    [id]="optionIds().get(o.value)"
+                    [attr.data-index]="i"
+                    [class.selected]="o.value === current"
+                    [class.active]="i === active()"
+                    [attr.aria-selected]="o.value === current"
+                    [style.--tint-a]="o.tint?.[0]"
+                    [style.--tint-b]="o.tint?.[1]"
+                    (click)="select(o, true)"
+                  >
+                    <span class="badge tinted" aria-hidden="true">
+                      @if (o.flags; as flags) {
+                        <span class="flags">
+                          @for (f of flags; track $index) {
+                            <span class="flag" [style.background]="f"></span>
+                          }
+                        </span>
+                      } @else {
+                        {{ o.emoji }}
                       }
                     </span>
-                  } @else {
-                    {{ o.emoji }}
-                  }
-                </span>
-                <span class="label">{{ o.label }}</span>
-                @if (i === selectedIndex()) {
-                  <app-icon class="check" name="check" size="14px" />
+                    <span class="label">{{ o.label }}</span>
+                    @if (o.value === current) {
+                      <app-icon class="check" name="check" size="14px" />
+                    }
+                  </div>
                 }
-              </button>
-            }
-          </div>
+              </div>
+            </div>
+          }
         </div>
+
+        @if (!m.all.length) {
+          <p class="empty" role="status">Geen type of thema gevonden</p>
+        }
       </div>
     }
   `,
@@ -180,36 +212,25 @@ let nextId = 0;
       min-width: 0;
     }
 
-    /* ── trigger: no box of its own, the parent .field-select paints hover and dividers ── */
-    .trigger {
+    /* ── field: no box of its own, the parent .field-select paints hover and dividers ── */
+    .combo {
       display: flex;
       align-items: center;
       gap: 0.625rem;
       width: 100%;
       height: 100%;
-      min-height: inherit;
-      padding: 0 1.1rem;
-      border: 0;
+      min-height: var(--bar-h, 60px);
+      /* The chevron button is 28px wide around a 16px icon: the icon lines up with Jaar's. */
+      padding: 0 calc(1.1rem - 6px) 0 1.1rem;
       border-radius: inherit;
-      background: none;
-      color: inherit;
-      font: inherit;
       font-size: 0.95rem;
       font-weight: 600;
-      text-align: left;
       white-space: nowrap;
-      cursor: pointer;
-    }
-
-    .trigger:focus-visible {
-      outline: none; /* the search panel's ring and the field tint show focus */
-    }
-
-    :host(.is-set) .trigger {
-      color: var(--text);
+      cursor: text;
     }
 
     .lead {
+      flex: none;
       transition: color 0.2s;
     }
 
@@ -217,39 +238,92 @@ let nextId = 0;
       color: var(--orange);
     }
 
-    .current {
-      display: flex;
-      flex: 1;
-      align-items: center;
-      gap: 0.45rem;
+    .input {
+      flex: 1 1 0;
+      align-self: stretch;
+      width: 0;
       min-width: 0;
-    }
-
-    .text {
-      min-width: 0;
-      overflow: hidden;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: none;
+      color: var(--text-muted);
+      font: inherit;
       text-overflow: ellipsis;
+      caret-color: var(--orange);
+      outline: none; /* the search panel's ring and the field tint show focus */
+      appearance: none;
     }
 
-    .mini {
-      display: inline-grid;
+    .input:focus,
+    .input:focus-visible {
+      outline: none;
+    }
+
+    :host(.is-set) .input,
+    .input.editing {
+      color: var(--text);
+    }
+
+    .input::placeholder {
+      color: var(--text-dim);
+      opacity: 1;
+    }
+
+    .actions {
+      display: flex;
       flex: none;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .clear,
+    .toggle {
+      display: grid;
       place-items: center;
-      font-family: var(--font-emoji);
-      font-size: 1rem;
-      line-height: 1;
+      padding: 0;
+      border: 0;
+      background: none;
+      cursor: pointer;
+    }
+
+    /* Small round ✕, only when a type or theme is set. */
+    .clear {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgb(232 236 247 / 0.08);
+      color: var(--text-muted);
+      transition:
+        background 0.15s,
+        color 0.15s;
+    }
+
+    .clear:hover {
+      background: rgb(232 236 247 / 0.18);
+      color: var(--text);
+    }
+
+    .clear:focus-visible {
+      outline: 2px solid var(--orange);
+      outline-offset: 1px;
+    }
+
+    .toggle {
+      width: 28px;
+      height: 36px;
+      border-radius: 10px;
+      color: var(--text-dim);
     }
 
     .chevron {
-      color: var(--text-dim);
+      color: inherit;
       rotate: 90deg;
-      transition:
-        rotate 0.2s ease,
-        color 0.2s;
+      transition: rotate 0.2s ease;
     }
 
-    .trigger:hover .chevron,
-    :host(:focus-within) .chevron {
+    .combo:hover .toggle,
+    :host(:focus-within) .toggle {
       color: var(--text);
     }
 
@@ -259,8 +333,8 @@ let nextId = 0;
 
     /* ── panel ── */
     /*
-     * Right-aligned under the trigger, but kept inside the screen gutters: --host-left and
-     * --host-width (the trigger's position, measured on open) let clamp() shift it left or
+     * Right-aligned under the field, but kept inside the screen gutters: --host-left and
+     * --host-width (the field's position, measured on open) let clamp() shift it left or
      * right when needed. On phones it spans the whole width, flush with the search panel.
      */
     .panel {
@@ -335,20 +409,21 @@ let nextId = 0;
       border-radius: 12px;
       background: transparent;
       color: var(--text);
-      font: inherit;
       text-align: left;
       cursor: pointer;
+      user-select: none;
       transition:
         background 0.15s,
         border-color 0.15s;
     }
 
     .option:hover,
-    .option:focus-visible {
+    .option.active {
       background: var(--bg-hover);
     }
 
-    .option:focus-visible {
+    /* The highlighted option (arrow keys / first match): Enter picks this one. */
+    .option.active {
       outline: 2px solid var(--orange);
       outline-offset: -2px; /* stays visible inside the scrolling panel */
     }
@@ -359,7 +434,8 @@ let nextId = 0;
       font-weight: 700;
     }
 
-    .option.selected:hover {
+    .option.selected:hover,
+    .option.selected.active {
       background: rgb(255 122 26 / 0.18);
     }
 
@@ -373,6 +449,13 @@ let nextId = 0;
     .check {
       flex: none;
       color: var(--orange);
+    }
+
+    .empty {
+      margin: 0;
+      padding: 0.9rem 0.65rem;
+      color: var(--text-muted);
+      text-align: center;
     }
 
     /* 28px chip: an emoji on a plain tile (types) or on the theme's own tint (themes). */
@@ -445,35 +528,25 @@ let nextId = 0;
       rotate: 4deg;
     }
 
-    .mini .flags {
-      width: 18px;
-      height: 14px;
-    }
-
-    .mini .flag {
-      width: 12px;
-      height: 8px;
-      border-radius: 2px;
-    }
-
-    /* Desktop: a steady width, so the bar does not jump when the choice changes. */
+    /* Desktop: a steady width, so the bar does not jump while typing or choosing. */
     @media (min-width: 640.02px) {
-      .trigger {
+      .combo {
         width: clamp(11rem, 26vw, 14rem);
       }
     }
 
     @media (max-width: 760px) {
-      .trigger {
+      .combo {
         gap: 0.5rem;
-        padding: 0 0.9rem 0 0.95rem;
+        padding: 0 calc(0.9rem - 6px) 0 0.95rem;
       }
     }
 
     @media (max-width: 640px) {
-      .trigger {
+      .combo {
+        min-height: 48px;
         gap: 0.45rem;
-        padding: 0 0.8rem 0 0.85rem;
+        padding: 0 calc(0.8rem - 6px) 0 0.85rem;
         font-size: 0.9rem;
       }
       .panel {
@@ -487,11 +560,19 @@ let nextId = 0;
       }
     }
 
+    /* Touch screens: 16px text, so iOS does not zoom in when the input gets focus. */
+    @media (hover: none) and (pointer: coarse) {
+      .input {
+        font-size: max(16px, 1em);
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       .panel {
         animation: none;
       }
-      .chevron {
+      .chevron,
+      .clear {
         transition: none;
       }
     }
@@ -506,11 +587,10 @@ export class TypeMenu {
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
-  private readonly trigger = viewChild.required<ElementRef<HTMLButtonElement>>('trigger');
-  private readonly optionEls = viewChildren<ElementRef<HTMLButtonElement>>('option');
+  private readonly inputRef = viewChild.required<ElementRef<HTMLInputElement>>('input');
+  private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
 
   protected readonly listId = `type-menu-${nextId++}`;
-  protected readonly typeOptions = TYPE_OPTIONS;
 
   protected readonly themeOptions = computed<MenuOption[]>(() =>
     this.themes().map((t) => ({
@@ -526,104 +606,271 @@ export class TypeMenu {
   /** Every option in panel order: the four types, then the themes. */
   private readonly options = computed(() => [...TYPE_OPTIONS, ...this.themeOptions()]);
 
-  /** Index of the current value; an unknown value counts as "Alle types". */
-  protected readonly selectedIndex = computed(() =>
-    Math.max(
-      0,
-      this.options().findIndex((o) => o.value === this.value()),
-    ),
+  /** Stable element id per option (for aria-activedescendant), by value. */
+  protected readonly optionIds = computed(
+    () => new Map(this.options().map((o, i) => [o.value, `${this.listId}-opt-${i}`])),
   );
-  protected readonly selected = computed(() => this.options()[this.selectedIndex()]);
+
+  /** The current choice; an unknown value counts as "Alle types". */
+  protected readonly selected = computed(
+    () => this.options().find((o) => o.value === this.value()) ?? TYPE_OPTIONS[0],
+  );
+  protected readonly isSet = computed(() => this.value() !== 'type:');
+
+  /** What the input shows; follows the current choice until the user types. */
+  protected readonly text = linkedSignal(() => this.selected().short);
+  /** The typed filter; '' shows every option. */
+  private readonly filter = signal('');
+  /** The user has typed something other than the current choice. */
+  protected readonly editing = computed(() => this.text() !== this.selected().short);
+
+  /** The options that match the filter, per group, plus all of them in panel order. */
+  protected readonly matches = computed(() => {
+    const query = fold(this.filter().trim());
+    const keep = (o: MenuOption) =>
+      !query || fold(o.label).includes(query) || fold(o.short).includes(query);
+    const types = TYPE_OPTIONS.filter(keep);
+    const themes = this.themeOptions().filter(keep);
+    return { types, themes, all: [...types, ...themes] };
+  });
 
   protected readonly open = signal(false);
-  /** The option that holds focus (roving tabindex). */
-  protected readonly active = signal(0);
+  /** Index (in `matches().all`) of the highlighted option, or -1 for none. */
+  protected readonly active = signal(-1);
+  protected readonly activeId = computed(() => {
+    const option = this.open() ? this.matches().all[this.active()] : undefined;
+    return option ? (this.optionIds().get(option.value) ?? null) : null;
+  });
+
   /** The host's place on screen, measured on open, so the panel can stay inside the gutters. */
   protected readonly anchor = signal({ left: 0, width: 0 });
 
-  protected toggle(): void {
-    if (this.open()) this.close(true);
-    else this.openMenu();
+  /** Pointer type of the last press in the panel: a tap on a phone closes the keyboard. */
+  protected lastPointer = '';
+  /** The current mousedown focuses the input: keep the select-all on mouseup. */
+  private keepSelection = false;
+  /** Focus moved back by code (after clear/toggle): do not open the panel from onFocus. */
+  private quietFocus = false;
+
+  // ── input events ──
+
+  protected onFocus(): void {
+    this.inputRef().nativeElement.select();
+    if (!this.quietFocus) this.openMenu();
   }
 
-  protected select(option: MenuOption): void {
-    this.changed.emit(option.value);
-    this.close(true);
+  protected onInputMouseDown(): void {
+    const input = this.inputRef().nativeElement;
+    this.keepSelection = input.ownerDocument.activeElement !== input;
   }
 
-  protected onTriggerKey(event: KeyboardEvent): void {
-    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-      event.preventDefault();
-      if (!this.open()) this.openMenu();
+  /** The mouseup after a focusing click would collapse the select-all to a caret. */
+  protected onInputMouseUp(event: MouseEvent): void {
+    if (this.keepSelection) event.preventDefault();
+    this.keepSelection = false;
+  }
+
+  protected onInputClick(): void {
+    if (!this.open()) this.openMenu();
+  }
+
+  /** A press on the field's padding or the filter icon works like a press on the input. */
+  protected onComboMouseDown(event: MouseEvent): void {
+    if ((event.target as Element | null)?.closest('input, button')) return;
+    event.preventDefault();
+    const input = this.inputRef().nativeElement;
+    if (input.ownerDocument.activeElement !== input) input.focus();
+    else if (!this.open()) this.openMenu();
+  }
+
+  protected onInput(): void {
+    const value = this.inputRef().nativeElement.value;
+    this.text.set(value);
+    this.filter.set(value);
+    if (!this.open()) {
+      this.measure();
+      this.open.set(true);
     }
+    if (fold(value.trim())) {
+      // Typing: highlight the first match, and show the list from the top.
+      this.active.set(this.matches().all.length ? 0 : -1);
+    } else {
+      this.active.set(this.selectedIndex());
+    }
+    this.afterRender(() => this.scrollToActive());
   }
 
-  protected onListKey(event: KeyboardEvent): void {
-    if (event.altKey || event.ctrlKey || event.metaKey) return;
-    const last = this.options().length - 1;
-    const i = this.active();
+  protected onKey(event: KeyboardEvent): void {
+    if (event.isComposing) return;
+    this.lastPointer = '';
     switch (event.key) {
       case 'ArrowDown':
-        this.focusOption(Math.min(i + 1, last));
-        break;
-      case 'ArrowUp':
-        this.focusOption(Math.max(i - 1, 0));
-        break;
-      case 'ArrowRight':
-        if (this.sameRow(i, i + 1)) this.focusOption(i + 1);
-        break;
-      case 'ArrowLeft':
-        if (this.sameRow(i, i - 1)) this.focusOption(i - 1);
-        break;
-      case 'Home':
-        this.focusOption(0);
-        break;
-      case 'End':
-        this.focusOption(last);
-        break;
-      case 'Escape':
-        this.close(true);
-        break;
-      case 'Tab':
-        // Let the browser move on: only the active option is tabbable, so Tab goes to the
-        // next field and Shift+Tab back to the trigger.
-        this.close(false);
+      case 'ArrowUp': {
+        event.preventDefault();
+        if (!this.open()) {
+          this.openMenu();
+          return;
+        }
+        const last = this.matches().all.length - 1;
+        if (last < 0) return;
+        const i = this.active();
+        const next =
+          event.key === 'ArrowDown'
+            ? i < 0
+              ? 0
+              : Math.min(i + 1, last)
+            : i < 0
+              ? last
+              : Math.max(i - 1, 0);
+        this.moveTo(next);
         return;
-      default:
-        // Enter and Space are handled by the button's own click.
-        if (event.key.length === 1 && event.key !== ' ') this.jumpTo(event.key);
+      }
+      case 'Enter': {
+        event.preventDefault(); // never submit the search form
+        if (!this.open()) {
+          this.openMenu();
+          return;
+        }
+        const option = this.matches().all[this.active()];
+        if (option) this.select(option, false);
+        return;
+      }
+      case 'Escape':
+        if (this.open() || this.editing()) {
+          event.preventDefault();
+          event.stopPropagation();
+          this.restore();
+          this.inputRef().nativeElement.select();
+        }
         return;
     }
-    event.preventDefault();
   }
+
+  // ── buttons ──
+
+  /** The chevron: show the full list, or close it again. Focus stays in the input. */
+  protected toggleList(): void {
+    if (this.open()) {
+      this.restore();
+      return;
+    }
+    this.focusInput();
+    this.openMenu();
+  }
+
+  /** The ✕: back to "Alle types", focus stays in the input. */
+  protected clear(): void {
+    if (this.value() !== 'type:') this.changed.emit('type:');
+    this.showText(TYPE_OPTIONS[0].short);
+    this.close();
+    this.focusInput();
+  }
+
+  protected select(option: MenuOption, byPointer: boolean): void {
+    if (option.value !== this.value()) this.changed.emit(option.value);
+    this.showText(option.short);
+    this.close();
+    if (byPointer && (this.lastPointer === 'touch' || this.lastPointer === 'pen')) {
+      this.inputRef().nativeElement.blur(); // hide the phone keyboard, show the results
+    } else {
+      this.focusInput();
+    }
+    this.lastPointer = '';
+  }
+
+  // ── leaving the field ──
 
   protected onDocumentPointerDown(event: PointerEvent): void {
     if (this.open() && !this.host.nativeElement.contains(event.target as Node | null)) {
-      this.open.set(false);
+      this.restore();
     }
   }
 
-  /** Focus went somewhere else on the page (not by mouse): close quietly. */
+  /**
+   * Focus moved on (Tab, or to the ✕): restore the current choice and close. A null
+   * relatedTarget (window switch, a press on a non-focusable spot) is left to the
+   * document pointerdown handler.
+   */
   protected onFocusOut(event: FocusEvent): void {
     const next = event.relatedTarget as Node | null;
-    if (this.open() && next && !this.host.nativeElement.contains(next)) this.open.set(false);
+    if (!next || next === this.inputRef().nativeElement) return;
+    if (this.open() || this.editing()) this.restore();
   }
 
   protected onResize(): void {
     if (this.open()) this.measure();
   }
 
-  private openMenu(): void {
-    this.measure();
-    this.active.set(this.selectedIndex());
-    this.open.set(true);
-    afterNextRender(() => this.focusOption(this.active()), { injector: this.injector });
+  // ── helpers ──
+
+  /** Index of the current choice in the full list. */
+  private selectedIndex(): number {
+    return Math.max(0, this.options().indexOf(this.selected()));
   }
 
-  private close(returnFocus: boolean): void {
-    // Focus first, so it never falls back to <body> when the panel disappears.
-    if (returnFocus) this.trigger().nativeElement.focus();
+  private openMenu(): void {
+    if (this.open()) return;
+    this.measure();
+    this.filter.set('');
+    this.active.set(this.selectedIndex());
+    this.open.set(true);
+    this.afterRender(() => this.scrollToActive());
+  }
+
+  private close(): void {
     this.open.set(false);
+    this.filter.set('');
+    this.active.set(-1);
+  }
+
+  /** Back to the current choice: undo the typing and close the panel. */
+  private restore(): void {
+    this.showText(this.selected().short);
+    this.close();
+  }
+
+  /** Sets the input text right away (also in the DOM, so the binding can never lag). */
+  private showText(text: string): void {
+    this.text.set(text);
+    this.inputRef().nativeElement.value = text;
+  }
+
+  /** Focus the input without opening the panel, with its text selected. */
+  private focusInput(): void {
+    const input = this.inputRef().nativeElement;
+    this.quietFocus = true;
+    try {
+      input.focus();
+    } finally {
+      this.quietFocus = false;
+    }
+    input.select();
+  }
+
+  private moveTo(index: number): void {
+    if (index === this.active()) return;
+    this.active.set(index);
+    this.afterRender(() => this.scrollToActive());
+  }
+
+  /** Scrolls the panel (never the page) so the highlighted option is fully visible. */
+  private scrollToActive(): void {
+    const panel = this.panel()?.nativeElement;
+    if (!panel) return;
+    const index = this.active();
+    if (index <= 0) {
+      panel.scrollTop = 0;
+      return;
+    }
+    const el = panel.querySelector<HTMLElement>(`[data-index="${index}"]`);
+    if (!el) return;
+    const margin = 8;
+    const box = panel.getBoundingClientRect();
+    const top = box.top + panel.clientTop + margin;
+    const bottom = box.top + panel.clientTop + panel.clientHeight - margin;
+    const rect = el.getBoundingClientRect();
+    if (rect.top < top) panel.scrollTop -= top - rect.top;
+    else if (rect.bottom > bottom) panel.scrollTop += rect.bottom - bottom;
   }
 
   private measure(): void {
@@ -631,33 +878,7 @@ export class TypeMenu {
     this.anchor.set({ left: rect.left, width: rect.width });
   }
 
-  private focusOption(index: number): void {
-    this.active.set(index);
-    const el = this.optionEls()[index]?.nativeElement;
-    el?.focus({ preventScroll: true });
-    el?.scrollIntoView({ block: 'nearest' });
-  }
-
-  /** Two options sit side by side in one row of the same section's grid. */
-  private sameRow(a: number, b: number): boolean {
-    const els = this.optionEls();
-    const x = els[a]?.nativeElement;
-    const y = els[b]?.nativeElement;
-    return (
-      !!x && !!y && x.parentElement === y.parentElement && Math.abs(x.offsetTop - y.offsetTop) < 4
-    );
-  }
-
-  /** Type-to-jump: the next option (after the active one, wrapping) starting with `key`. */
-  private jumpTo(key: string): void {
-    const letter = fold(key);
-    const options = this.options();
-    for (let step = 1; step <= options.length; step++) {
-      const index = (this.active() + step) % options.length;
-      if (fold(options[index].label).startsWith(letter)) {
-        this.focusOption(index);
-        return;
-      }
-    }
+  private afterRender(fn: () => void): void {
+    afterNextRender(fn, { injector: this.injector });
   }
 }
