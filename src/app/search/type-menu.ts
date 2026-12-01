@@ -293,7 +293,8 @@ let nextId = 0;
     .panel {
       --w: min(460px, 100vw - 2 * var(--gutter));
       position: absolute;
-      top: calc(100% + 10px);
+      /* --to-bar: from this field to the bottom edge of the search bar; then the gap. */
+      top: calc(100% + var(--to-bar, 1px) + var(--menu-gap));
       left: clamp(
         var(--gutter) - var(--host-left, 0px),
         var(--host-width, 0px) - var(--w),
@@ -586,6 +587,7 @@ let nextId = 0;
     }
     @media (max-width: 640px) {
       :host {
+        --to-bar: 10px;
         --pad-r: 0.8rem;
         --gap: 0.45rem;
       }

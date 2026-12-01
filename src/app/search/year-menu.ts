@@ -225,7 +225,8 @@ let nextId = 0;
     .panel {
       --in: calc(0.85rem + 1px);
       position: absolute;
-      top: calc(100% + 10px);
+      /* --to-bar: from this field to the bottom edge of the search bar; then the gap. */
+      top: calc(100% + var(--to-bar, 1px) + var(--menu-gap));
       right: 0;
       z-index: 60;
       display: grid;
@@ -482,6 +483,7 @@ let nextId = 0;
     }
     @media (max-width: 640px) {
       :host {
+        --to-bar: 10px;
         --pad-r: 0.8rem;
         --gap: 0.5rem;
       }

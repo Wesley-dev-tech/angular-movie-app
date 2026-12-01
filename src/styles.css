@@ -75,6 +75,9 @@
    * the same neutral tile. Only a selected or hovered option turns the icon copper.
    */
   --icon-color: var(--cream);
+
+  /* Space between the search bar and its dropdown menus (type, year). */
+  --menu-gap: 14px;
   --icon-tile-bg: rgb(40 54 24 / 0.55);
   --icon-tile-border: rgb(254 250 224 / 0.18);
   --content-width: 1240px;
