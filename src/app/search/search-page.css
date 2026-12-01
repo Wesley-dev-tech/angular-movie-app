@@ -281,10 +281,14 @@ h1 em {
   font-size: 0.92rem;
 }
 
+/*
+ * 12 themes in fixed columns, so every row is full: 4 x 3 on desktop, 3 x 4 on tablets
+ * (see the < 1024px query) and 2 x 6 on phones (see the <= 640px query).
+ */
 .theme-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-  gap: 0.75rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.85rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -292,16 +296,22 @@ h1 em {
 
 .theme-grid li {
   display: flex; /* tiles in a row share one height */
+  min-width: 0;
 }
 
+/*
+ * Desktop and tablet: [badge] [name / count]. align-content keeps name and count together
+ * as one centred block, also when a taller neighbour stretches the tile.
+ */
 .theme-tile {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   grid-template-areas:
     'icon name'
     'icon count';
+  align-content: center;
   align-items: center;
-  column-gap: 0.75rem;
+  gap: 0.15rem 0.85rem;
   width: 100%;
   padding: 0.85rem 1rem;
   border: 1px solid var(--border);
@@ -399,6 +409,8 @@ h1 em {
 /* Never cut a theme name off: wrap to a second line, hyphenate long Dutch words. */
 .theme-name {
   grid-area: name;
+  align-self: end;
+  min-width: 0;
   font-weight: 700;
   line-height: 1.25;
   overflow-wrap: break-word;
@@ -408,8 +420,11 @@ h1 em {
 
 .theme-count {
   grid-area: count;
+  align-self: start;
   color: var(--text-dim);
   font-size: 0.8rem;
+  line-height: 1.3;
+  white-space: nowrap;
 }
 
 /* Rows are jump targets: keep them clear of the sticky header. */
@@ -477,10 +492,11 @@ h1 em {
   filter: saturate(0.6);
 }
 
+/* Same box as a loaded card: a 2:3 poster with the info as an overlay, no extra area. */
 .skeleton {
-  aspect-ratio: 1 / 1.32; /* square poster + info area, like a loaded card */
-  border-radius: var(--radius);
+  aspect-ratio: 2 / 3;
   border: 1px solid var(--border);
+  border-radius: var(--radius);
 }
 
 /* [Vorige]  Pagina 2 / 9  [Volgende]: the label stays centred, buttons are equally tall. */
@@ -546,6 +562,13 @@ h1 em {
 }
 
 /* ── tablets ──────────────────────────────────────────────── */
+/* 641px to 1023px: three theme columns, four full rows. */
+@media (width < 1024px) {
+  .theme-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 760px) {
   .search-panel {
     --bar-h: 56px;
@@ -608,6 +631,37 @@ h1 em {
   .field-select:last-child {
     border-radius: 0 0 var(--radius) 0;
   }
+
+  /*
+   * Theme tiles: two columns, six full rows. Badge and count share the top line, the name
+   * gets the full tile width below them and wraps there when needed.
+   */
+  .theme-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+  .theme-tile {
+    grid-template-areas:
+      'icon count'
+      'name name';
+    align-content: start;
+    gap: 0.55rem 0.75rem;
+    padding: 0.75rem;
+  }
+  .theme-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    font-size: 22px;
+  }
+  .theme-count {
+    justify-self: end;
+    align-self: center;
+  }
+  .theme-name {
+    align-self: start;
+    font-size: 0.95rem;
+  }
 }
 
 /* ── phones ───────────────────────────────────────────────── */
@@ -625,33 +679,6 @@ h1 em {
 
   .rows {
     gap: 2rem;
-  }
-
-  /* Theme tiles: two columns; icon and count on top, the name gets the full width. */
-  .theme-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.6rem;
-  }
-  .theme-tile {
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-areas:
-      'icon count'
-      'name name';
-    row-gap: 0.55rem;
-    padding: 0.75rem;
-  }
-  .theme-icon {
-    width: 42px;
-    height: 42px;
-    border-radius: 12px;
-    font-size: 22px;
-  }
-  .theme-count {
-    justify-self: end;
-    align-self: start;
-  }
-  .theme-name {
-    font-size: 0.95rem;
   }
 
   /* The pager already says which page you are on. */
