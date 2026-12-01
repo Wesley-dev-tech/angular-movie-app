@@ -21,6 +21,7 @@ import {
   formatDate,
   genreLabel,
   languageLabel,
+  scoreLabel,
   typeLabel,
   yearLabel,
 } from '../api/labels';
@@ -66,6 +67,7 @@ export class MovieDetailPage {
   });
 
   protected readonly genreLabel = genreLabel;
+  protected readonly scoreLabel = scoreLabel;
 
   /** Long plots are clamped to a few lines; "Lees meer" opens them. Resets per title. */
   protected readonly plotExpanded = linkedSignal({ source: this.imdbId, computation: () => false });

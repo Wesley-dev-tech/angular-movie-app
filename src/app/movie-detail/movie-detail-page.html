@@ -105,7 +105,7 @@
                     [attr.stroke-dashoffset]="ringLength * (1 - s.fraction)"
                   />
                 </svg>
-                <span class="ring-label">{{ s.value.toLocaleString('nl-BE') }}</span>
+                <span class="ring-label">{{ scoreLabel(s.value) }}</span>
               </span>
               <span class="score-text">
                 <strong>IMDb<span class="visually-hidden"> (op 10)</span></strong>

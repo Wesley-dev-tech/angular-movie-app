@@ -1,4 +1,4 @@
-import { formatDate, genreLabel, typeLabel, yearLabel } from './labels';
+import { formatDate, genreLabel, scoreLabel, typeLabel, yearLabel } from './labels';
 
 describe('Dutch labels', () => {
   it('translates media types', () => {
@@ -19,6 +19,8 @@ describe('Dutch labels', () => {
     expect(formatDate(null)).toBeNull();
     expect(yearLabel('2022-')).toBe('sinds 2022');
     expect(yearLabel('2008-2013')).toBe('2008-2013');
+    expect(scoreLabel(9)).toBe('9,0');
+    expect(scoreLabel(8.6)).toBe('8,6');
     expect(formatDate('not a date')).toBe('not a date');
   });
 });

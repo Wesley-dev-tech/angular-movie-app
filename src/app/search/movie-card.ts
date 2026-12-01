@@ -12,7 +12,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { typeLabel, yearLabel } from '../api/labels';
+import { scoreLabel, typeLabel, yearLabel } from '../api/labels';
 import { MovieSummary } from '../api/movie.models';
 import { PrefetchStore } from '../api/prefetch.store';
 import { PosterImage } from '../brand/poster-image';
@@ -75,7 +75,7 @@ import { RatingsStore } from '../ratings/ratings.store';
               <span class="pills" aria-hidden="true">
                 @if (rating(); as r) {
                   <span class="pill imdb"
-                    ><span class="star">★</span>{{ r.toLocaleString('nl-BE') }}</span
+                    ><span class="star">★</span>{{ scoreLabel(r) }}</span
                   >
                 }
                 @if (myStars(); as mine) {
@@ -383,6 +383,7 @@ export class MovieCard {
 
   protected readonly typeLabel = computed(() => typeLabel(this.movie().type));
   protected readonly yearLabel = yearLabel;
+  protected readonly scoreLabel = scoreLabel;
 
   private readonly destroyRef = inject(DestroyRef);
   private readonly titleText = viewChild.required<ElementRef<HTMLElement>>('titleText');
@@ -412,7 +413,7 @@ export class MovieCard {
     const m = this.movie();
     const parts = [`${m.title}, ${this.typeLabel().toLowerCase()} uit ${yearLabel(m.year)}`];
     const r = this.rating();
-    if (r) parts.push(`IMDb ${r.toLocaleString('nl-BE')}`);
+    if (r) parts.push(`IMDb ${scoreLabel(r)}`);
     if (this.myStars()) parts.push(`jouw score ${this.myStars()} van 5`);
     return parts.join(', ');
   });

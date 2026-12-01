@@ -10,7 +10,7 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { genreLabel, typeLabel, yearLabel } from '../api/labels';
+import { genreLabel, scoreLabel, typeLabel, yearLabel } from '../api/labels';
 import { MovieApi } from '../api/movie-api';
 import { MovieDetail } from '../api/movie.models';
 import { Icon } from '../brand/icon';
@@ -66,10 +66,14 @@ const ROTATE_MS = 8000;
                 @if (d.genres.length) {
                   <span>{{ genres() }}</span>
                 }
-                @if (d.imdbRating) {
-                  <span class="rating"><b>★</b> {{ d.imdbRating.toLocaleString('nl-BE') }}</span>
-                }
               </p>
+              <!-- The IMDb score always on its own line, under the details. -->
+              @if (d.imdbRating) {
+                <p class="rating">
+                  <span class="source">IMDb</span><b aria-hidden="true">★</b>
+                  {{ scoreLabel(d.imdbRating) }}
+                </p>
+              }
             </div>
             @if (d.plot) {
               <p class="plot">{{ d.plot }}</p>
@@ -128,6 +132,7 @@ export class Spotlight {
   protected readonly paused = signal(false);
   protected readonly typeLabel = typeLabel;
   protected readonly yearLabel = yearLabel;
+  protected readonly scoreLabel = scoreLabel;
 
   private readonly currentId = computed(() => this.ids()[this.index()]);
   private readonly nextId = computed(() => this.ids()[(this.index() + 1) % this.ids().length]);

@@ -13,6 +13,11 @@ export function typeLabel(type: string): string {
   return TYPE_LABELS[type] ?? type;
 }
 
+/** An IMDb score with one decimal, the Belgian way: 9 → "9,0", 8.6 → "8,6". */
+export function scoreLabel(score: number): string {
+  return score.toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+}
+
 /** "2008-2013" stays; a series still running ("2022-") reads "sinds 2022". */
 export function yearLabel(year: string): string {
   const open = /^(\d{4})\s*[-–]\s*$/.exec(year);
