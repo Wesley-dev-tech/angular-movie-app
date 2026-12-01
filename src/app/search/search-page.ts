@@ -17,6 +17,14 @@ import { Logo } from '../brand/logo';
 import { MovieCard } from './movie-card';
 import { SearchStore } from './search.store';
 
+/** Oldest year in the year filter. */
+const FIRST_YEAR = 1920;
+
+function yearsSince(first: number): string[] {
+  const now = new Date().getFullYear();
+  return Array.from({ length: now - first + 1 }, (_, i) => String(now - i));
+}
+
 interface TypeOption {
   value: MediaType;
   label: string;
@@ -44,13 +52,14 @@ export class SearchPage {
   protected readonly themes = ALL_THEMES;
 
   protected readonly typeOptions: TypeOption[] = [
-    { value: '', label: 'Alles' },
+    { value: '', label: 'Alle types' },
     { value: 'movie', label: 'Films' },
     { value: 'series', label: 'Series' },
     { value: 'episode', label: 'Afleveringen' },
   ];
 
-  protected readonly suggestions = ['Blade Runner', 'Ghibli', 'Star Wars', 'The Bear', 'Batman'];
+  /** Every year from now back to FIRST_YEAR, newest first. Built once. */
+  protected readonly years = yearsSince(FIRST_YEAR);
 
   /** Skeleton cards only on the very first load, when there is nothing to show yet. */
   protected readonly showSkeletons = computed(() => this.store.loading() && !this.store.visible());
@@ -86,16 +95,13 @@ export class SearchPage {
     this.store.query.set(value);
   }
 
-  /** Digits only. Writes back to the element, because the signal may not change (e.g. typing "a"). */
-  protected setYear(el: HTMLInputElement): void {
-    const digits = el.value.replace(/\D/g, '').slice(0, 4);
-    el.value = digits;
-    this.store.year.set(digits);
+  /** Only values from the list, so the signal keeps its MediaType type. */
+  protected setType(value: string): void {
+    this.store.type.set(this.typeOptions.find((o) => o.value === value)?.value ?? '');
   }
 
-  protected useSuggestion(title: string): void {
-    this.store.query.set(title);
-    this.searchInput().nativeElement.focus();
+  protected setYear(value: string): void {
+    this.store.year.set(/^\d{4}$/.test(value) ? value : '');
   }
 
   protected clear(): void {

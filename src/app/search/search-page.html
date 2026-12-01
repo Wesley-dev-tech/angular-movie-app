@@ -6,7 +6,6 @@
 
   <div class="container hero-inner">
     @if (isHome()) {
-      <p class="eyebrow"><span class="dot"></span> Films · Series · Afleveringen</p>
       <h1>
         Welke kant op<br />
         <em class="gradient-text">vanavond?</em>
@@ -17,69 +16,73 @@
       </p>
     }
 
-    <form class="search" role="search" (submit)="$event.preventDefault()">
-      <label for="q" class="visually-hidden">Zoek een titel</label>
-      <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="11" cy="11" r="7" />
-        <path d="m20 20-3.5-3.5" />
-      </svg>
-      <input
-        #searchInput
-        id="q"
-        type="search"
-        autocomplete="off"
-        spellcheck="false"
-        [placeholder]="placeholder()"
-        autofocus
-        [value]="store.query()"
-        (input)="setQuery(searchInput.value)"
-        (keydown.escape)="clear()"
-      />
-      @if (store.loading()) {
-        <app-logo class="spinner" [size]="22" [spinning]="true" label="Laden" />
-      } @else if (store.query()) {
-        <button type="button" class="clear" (click)="clear()" aria-label="Zoekopdracht wissen">
-          <app-icon name="close" />
-        </button>
-      }
-    </form>
-
-    <div class="filters">
-      <div class="segmented" role="radiogroup" aria-label="Type">
-        @for (opt of typeOptions; track opt.value) {
-          <button
-            type="button"
-            role="radio"
-            [attr.aria-checked]="store.type() === opt.value"
-            [class.active]="store.type() === opt.value"
-            (click)="store.type.set(opt.value)"
-          >
-            {{ opt.label }}
-          </button>
-        }
-      </div>
-
-      <label class="year">
-        <span>Jaar</span>
+    <!--
+      One panel: [search icon, title, clear] | [Type v] | [Jaar v].
+      On phones the title gets its own row and the two filters share the row below.
+    -->
+    <form class="search-panel" role="search" (submit)="$event.preventDefault()">
+      <div class="field field-query">
+        <label for="q" class="visually-hidden">Zoek een titel</label>
+        <app-icon class="lead" name="search" size="20px" />
         <input
-          #yearInput
-          inputmode="numeric"
-          maxlength="4"
-          placeholder="Alle"
-          [value]="store.year()"
-          (input)="setYear(yearInput)"
+          #searchInput
+          id="q"
+          type="search"
+          autocomplete="off"
+          spellcheck="false"
+          enterkeyhint="search"
+          [placeholder]="placeholder()"
+          autofocus
+          [value]="store.query()"
+          (input)="setQuery(searchInput.value)"
+          (keydown.escape)="clear()"
         />
-      </label>
-    </div>
-
-    @if (isHome()) {
-      <div class="chips">
-        <span>Probeer</span>
-        @for (title of suggestions; track title) {
-          <button type="button" class="chip" (click)="useSuggestion(title)">{{ title }}</button>
-        }
+        <span class="trail">
+          @if (store.loading()) {
+            <app-logo class="spinner" [size]="22" [spinning]="true" label="Laden" />
+          } @else if (store.query()) {
+            <button type="button" class="clear" (click)="clear()" aria-label="Zoekopdracht wissen">
+              <app-icon name="close" size="18px" />
+            </button>
+          }
+        </span>
       </div>
-    }
+
+      <div class="field field-select" [class.is-set]="store.type()">
+        <label for="filter-type" class="visually-hidden">Type</label>
+        <app-icon class="lead" name="filter" size="18px" />
+        <select
+          #typeSelect
+          id="filter-type"
+          [value]="store.type()"
+          (change)="setType(typeSelect.value)"
+        >
+          @for (opt of typeOptions; track opt.value) {
+            <option [value]="opt.value" [selected]="store.type() === opt.value">
+              {{ opt.label }}
+            </option>
+          }
+        </select>
+        <app-icon class="chevron" name="chevron-right" size="16px" />
+      </div>
+
+      <div class="field field-select" [class.is-set]="store.validYear()">
+        <label for="filter-year" class="visually-hidden">Jaar</label>
+        <app-icon class="lead" name="calendar" size="18px" />
+        <select
+          #yearSelect
+          id="filter-year"
+          [value]="store.validYear()"
+          (change)="setYear(yearSelect.value)"
+        >
+          <option value="" [selected]="!store.validYear()">Alle jaren</option>
+          @for (year of years; track year) {
+            <option [value]="year" [selected]="store.validYear() === year">{{ year }}</option>
+          }
+        </select>
+        <app-icon class="chevron" name="chevron-right" size="16px" />
+      </div>
+    </form>
   </div>
 </section>
 
@@ -94,7 +97,7 @@
         @for (theme of themes; track theme.id) {
           <li>
             <button type="button" class="theme-tile" (click)="goToTheme(theme.id)">
-              <span class="theme-icon" aria-hidden="true">{{ theme.icon }}</span>
+              <span class="theme-icon"><app-icon [name]="theme.icon" size="22px" /></span>
               <span class="theme-name">{{ theme.short }}</span>
               <span class="theme-count">{{ theme.ids.length }} titels</span>
             </button>
@@ -104,7 +107,11 @@
     </section>
 
     @if (favorites.count() > 0) {
-      <app-scroll-row heading="❤️ Jouw favorieten" subtitle="Wat je bewaarde, klaar om te kijken">
+      <app-scroll-row
+        heading="Jouw favorieten"
+        icon="heart"
+        subtitle="Wat je bewaarde, klaar om te kijken"
+      >
         @for (fav of favorites.items(); track fav.imdbId; let i = $index) {
           <app-movie-card [movie]="fav" [index]="i" />
         }
@@ -137,24 +144,26 @@
 
     <p class="status" aria-live="polite">
       @if (store.mode() === 'discover') {
-        <span class="discover-label">
+        <span class="status-text">
           Je bladert door <em class="display query">{{ filterLabel() }}</em>
           @if (page) {
-            <span class="dim">&nbsp;· pagina {{ page.page }}</span>
+            <span class="dim"> · pagina {{ page.page }}</span>
           }
         </span>
         <button type="button" class="btn btn-sm" (click)="store.clearFilters()">
           <app-icon name="close" size="0.9em" /> Filters wissen
         </button>
       } @else if (page && page.total) {
-        <strong>{{ page.total.toLocaleString('nl-BE') }}</strong>
-        {{ page.total === 1 ? 'resultaat' : 'resultaten' }} voor
-        <em class="display query">“{{ store.query().trim() }}”</em>
-        @if (page.totalPages > 1) {
-          <span class="dim">&nbsp;· pagina {{ page.page }} van {{ page.totalPages }}</span>
-        }
+        <span class="status-text">
+          <strong>{{ page.total.toLocaleString('nl-BE') }}</strong>
+          {{ page.total === 1 ? 'resultaat' : 'resultaten' }} voor
+          <em class="display query">“{{ store.query().trim() }}”</em>
+          @if (page.totalPages > 1) {
+            <span class="dim"> · pagina {{ page.page }} van {{ page.totalPages }}</span>
+          }
+        </span>
       } @else if (store.tooShort()) {
-        Typ nog even verder…
+        <span class="status-text">Typ nog even verder…</span>
       }
     </p>
 
@@ -218,7 +227,7 @@
             <app-icon name="arrow-left" /> Vorige
           </button>
           <span class="pager-info">
-            Pagina {{ page.page }}
+            <span class="pager-word">Pagina </span>{{ page.page }}
             @if (page.total !== null) {
               <span class="dim">/ {{ page.totalPages }}</span>
             }

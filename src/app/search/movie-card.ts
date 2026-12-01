@@ -118,7 +118,9 @@ import { RatingsStore } from '../ratings/ratings.store';
     /* ── poster ── */
     .poster {
       position: relative;
-      aspect-ratio: 2 / 3;
+      /* 3:4 instead of the poster's own 2:3, so cards are not too elongated.
+         The image is cropped a little at the bottom, keeping titles at the top. */
+      aspect-ratio: 3 / 4;
       overflow: hidden;
       background: #0e1838;
     }
@@ -126,6 +128,7 @@ import { RatingsStore } from '../ratings/ratings.store';
       width: 100%;
       height: 100%;
       object-fit: cover;
+      object-position: center 20%;
       transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
     }
     .frame:hover img {
