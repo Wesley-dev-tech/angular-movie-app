@@ -1,120 +1,202 @@
 # Filmkompas
 
-> Jouw kompas voor film & series
+> Your compass for movies and series
 
-Filmkompas is een film- en seriedatabank in **Angular 22**, gebouwd met **alleen signals**
-(geen RxJS), met een eigen **REST API** in **Node/Express** die de
-[OMDb API](https://www.omdbapi.com) aanspreekt.
+Filmkompas is a Dutch-language movie and series finder. The frontend is built with
+**Angular 22** using **signals only** (no RxJS in the app code), and it talks to its own
+**Express REST API**, which sits in front of the [OMDb API](https://www.omdbapi.com).
+Plot summaries are translated into Dutch with [DeepL](https://www.deepl.com).
 
-## Wat kan de app?
+_Nederlandstalige versie: [docs/README.nl.md](docs/README.nl.md)_
 
-- **Zoeken terwijl je typt** naar films, series en afleveringen, met posters
-- **Filteren op type en jaar**, ook zonder zoekterm ("Series uit 2008")
-- **Startpagina** met een roterende _In de kijker_, rijen (iconische films, series,
-  sciencefiction, Talent uit de Lage Landen, animatie, misdaad) en _Snel bladeren_
-- **Detailpagina** met IMDb-score, Metascore, verhaal (in het Nederlands via DeepL), makers en weetjes
-- **Favorieten** bewaren, aanvinken als _gezien_ en een notitie toevoegen
-- **Zelf een score geven** van 1 tot 5 sterren
-- **Mijn lijst** met je favorieten en je scores
-- Volledig **Nederlandstalig** (nl-BE), **responsive** en met een eigen
-  [huisstijl](docs/huisstijl.md)
+<!-- screenshots: add docs/screenshots/home.png etc. -->
 
-## Opstarten
+> Screenshots will be added here (home page, search, detail page, favorites).
 
-Je hebt **Node 24 of nieuwer** nodig (de server draait TypeScript rechtstreeks met Node).
+## Features
+
+- **Live search** for movies, series and episodes while you type, with a 250 ms debounce;
+  outdated requests are aborted, both in the browser and on the server.
+- **Filters** by type, year and theme. You can also browse without a title
+  (e.g. "series from 2008") through `/api/discover`.
+- **Home page** with a rotating spotlight, themed rows (iconic movies, binge-worthy series,
+  sci-fi, talent from Belgium and the Netherlands, animation, crime, comedy, horror, …) and
+  theme tiles. Rows further down load only when scrolled into view.
+- **Detail page** with an IMDb score ring, Metascore, the plot in Dutch, cast and crew,
+  awards and other facts.
+- **Favorites**: save a title, mark it as watched and add a personal note.
+- **Ratings**: give a title 1 to 5 stars.
+- Separate **Favorites** and **Scores** pages.
+- Details are prefetched when you hover a card, so the detail page usually opens instantly.
+- **Responsive** and touch friendly (swipeable rows, phone and tablet layouts).
+- Fully **Dutch UI** (`nl-BE` formatting for numbers and dates).
+- Its own brand identity: logo, colours, typography and icons, documented in the
+  [brand guide](docs/huisstijl.md) (in Dutch).
+
+## Tech stack
+
+| Layer    | Technology                                                                                                              |
+| -------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Frontend | Angular 22: standalone components, signals, zoneless change detection, `OnPush` everywhere, lazy-loaded routes          |
+| Testing  | Vitest + jsdom (Angular), `node:test` (API)                                                                             |
+| Backend  | Node.js 24+ running TypeScript natively (no build step), Express 5                                                      |
+| Data     | [OMDb API](https://www.omdbapi.com) for titles and posters; JSON files for favorites, ratings and the translation cache |
+| Language | [DeepL API Free](https://www.deepl.com/pro-api) for Dutch plot translations (optional)                                  |
+| Icons    | [Font Awesome Free](https://fontawesome.com) SVG data (no webfont), plus a few custom icons on the same 512 grid        |
+| Tooling  | TypeScript 6, Prettier                                                                                                  |
+
+## Signals, no RxJS
+
+All state and all asynchronous data in the frontend go through Angular signals:
+
+| Need                                    | API used                                                                                                    |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Input and state                         | `signal`, `computed`                                                                                        |
+| Derived state you can also set yourself | `linkedSignal` (e.g. back to page 1 when the query or a filter changes)                                     |
+| Fetching data                           | `resource()` with `fetch` and its `AbortSignal`, so stale requests are cancelled                            |
+| Debounce while typing                   | the resource loader waits 250 ms first; a new keystroke aborts that wait                                    |
+| Saving (POST/PUT/PATCH/DELETE)          | `syncQueue()`: a signal queue + `resource` + `effect`; one change at a time, in order, optimistic in the UI |
+| Route parameters                        | `input()` via `withComponentInputBinding()`                                                                 |
+| DOM elements                            | `viewChild()`                                                                                               |
+| Lazy home rows                          | `@defer (on viewport)`                                                                                      |
+| Templates                               | built-in control flow only: `@if`, `@for`, `@switch`, `@let`, `@defer`                                      |
+
+There is no `import … from 'rxjs'`, `subscribe`, `HttpClient`, `*ngFor` or `NgModule` in
+the code. `rxjs` is still listed in `package.json` only because Angular itself depends on it.
+
+The write path is worth a look: [`sync-queue.ts`](src/app/api/sync-queue.ts) sends
+favorites and ratings changes to the server one by one, using nothing but a signal, a
+`resource` and an `effect`.
+
+## Architecture
+
+```
+Browser
+  └─ Angular app (signals, resource + fetch)
+        │  /api/*   (same origin; `ng serve` proxies to :3000 in development)
+        ▼
+     Express API (Node 24)
+        ├─ OMDb API      titles, posters, details   (in-memory cache, 6 h)
+        ├─ DeepL API     plot + awards → Dutch      (optional)
+        └─ server/data/*.json   favorites, ratings, translation cache
+```
+
+Why an API in between instead of calling OMDb from the browser?
+
+- **API keys stay on the server** (`server/.env`, not in git). The browser never sees them.
+- **OMDb is slow** (0.3 to 7 s per request). The server caches responses for 6 hours, so a
+  repeat request takes about 1 ms. It also helps with the free tier's 1,000 requests a day.
+- **Normalised responses**: camelCase fields, `null` instead of `"N/A"`, lists instead of
+  comma-separated strings, numbers instead of strings.
+- **Discover**: OMDb can only search by title. `/api/discover` combines a set of very common
+  title words with your filters, runs those searches in parallel and merges the results.
+- **Translations are cached**: each text is sent to DeepL once and stored, so the free quota
+  is only spent on titles nobody opened before.
+
+## Getting started
+
+**Prerequisites:** Node.js 24 or newer (the server runs TypeScript directly with Node).
 
 ```bash
-# 1. Pakketten installeren
+# 1. Install dependencies (frontend and server)
 npm install
 npm --prefix server install
 
-# 2. Sleutels instellen
+# 2. Configure API keys
 cp server/.env.example server/.env
-#    OMDB_API_KEY  -> gratis via https://www.omdbapi.com/apikey.aspx
-#    DEEPL_API_KEY -> optioneel, gratis via https://www.deepl.com/pro-api (eindigt op :fx)
-#                     zonder deze sleutel blijven de beschrijvingen in het Engels
+#    OMDB_API_KEY   required, free: https://www.omdbapi.com/apikey.aspx
+#    DEEPL_API_KEY  optional, free: https://www.deepl.com/pro-api (free keys end in :fx)
+#                   without it, plots stay in English
 
-# 3. Starten (twee terminals)
-npm run api     # REST API op http://localhost:3000/api
-npm start       # Angular op http://localhost:4200 (stuurt /api door naar poort 3000)
+# 3. Run (two terminals)
+npm run api     # REST API on http://localhost:3000/api
+npm start       # Angular on http://localhost:4200 (proxies /api to port 3000)
 ```
 
-De API-sleutels staan **alleen op de server** (`server/.env`, niet in git). De browser krijgt ze nooit te zien.
+Then open <http://localhost:4200>.
 
-**Productie:** `npm run build`, daarna serveert `npm --prefix server start` zowel de API als de gebouwde app.
+**Production:** run `npm run build`, then `npm --prefix server start`. The Express server
+serves both the API and the built app (with an SPA fallback) on one port.
 
-## Testen
+## Tests
 
 ```bash
-npm test          # Angular-unittests (Vitest)
-npm run test:api  # API-tests (Node test runner, met een nep-OMDb: geen echte verzoeken)
+npm test          # Angular unit tests (Vitest): 14 tests
+npm run test:api  # API tests (node:test) against a fake OMDb and translator: 12 tests
 ```
+
+The API tests never hit the real OMDb or DeepL, so they need no keys.
 
 ## REST API
 
-Alle antwoorden zijn JSON. Fouten hebben altijd de vorm `{ "error": { "code", "message" } }`.
+All responses are JSON. Errors always have the shape
+`{ "error": { "code": "...", "message": "..." } }` (messages are in Dutch).
 
-| Methode  | Pad                                     | Wat                                                    |
-| -------- | --------------------------------------- | ------------------------------------------------------ |
-| `GET`    | `/api/movies?search=&type=&year=&page=` | Zoeken op titel (min. 2 tekens)                        |
-| `GET`    | `/api/discover?type=&year=&page=`       | Bladeren op type en/of jaar, zonder titel              |
-| `GET`    | `/api/movies/:imdbId`                   | Details, met verhaal en prijzen in het Nederlands      |
-| `GET`    | `/api/favorites`                        | Alle favorieten                                        |
-| `POST`   | `/api/favorites`                        | `{ imdbId, note? }` → `201` (`409` als hij al bestaat) |
-| `GET`    | `/api/favorites/:imdbId`                | Eén favoriet                                           |
-| `PATCH`  | `/api/favorites/:imdbId`                | `{ note?, watched? }`                                  |
-| `DELETE` | `/api/favorites/:imdbId`                | `204`                                                  |
-| `GET`    | `/api/ratings`                          | Al je scores                                           |
-| `GET`    | `/api/ratings/:imdbId`                  | Eén score                                              |
-| `PUT`    | `/api/ratings/:imdbId`                  | `{ stars: 1–5 }` → `201` de eerste keer, daarna `200`  |
-| `DELETE` | `/api/ratings/:imdbId`                  | `204`                                                  |
+| Method   | Path                                    | Body                  | Responses                                                     |
+| -------- | --------------------------------------- | --------------------- | ------------------------------------------------------------- |
+| `GET`    | `/api/health`                           |                       | `200` `{ "status": "ok" }`                                    |
+| `GET`    | `/api/movies?search=&type=&year=&page=` |                       | `200`; `400` (search under 2 chars); `422` (too many results) |
+| `GET`    | `/api/discover?type=&year=&page=`       |                       | `200`; `400` (neither `type` nor `year`, or page > 50)        |
+| `GET`    | `/api/movies/:imdbId`                   |                       | `200` (plot and awards in Dutch); `400`; `404`                |
+| `GET`    | `/api/favorites`                        |                       | `200`                                                         |
+| `POST`   | `/api/favorites`                        | `{ imdbId, note? }`   | `201` + `Location`; `400`; `404` (unknown title); `409`       |
+| `GET`    | `/api/favorites/:imdbId`                |                       | `200`; `404`                                                  |
+| `PATCH`  | `/api/favorites/:imdbId`                | `{ note?, watched? }` | `200`; `400` (neither field sent); `404`                      |
+| `DELETE` | `/api/favorites/:imdbId`                |                       | `204`; `404`                                                  |
+| `GET`    | `/api/ratings`                          |                       | `200`                                                         |
+| `GET`    | `/api/ratings/:imdbId`                  |                       | `200`; `404`                                                  |
+| `PUT`    | `/api/ratings/:imdbId`                  | `{ stars: 1–5 }`      | `201` + `Location` the first time, then `200`; `400`; `404`   |
+| `DELETE` | `/api/ratings/:imdbId`                  |                       | `204`; `404`                                                  |
 
-Waarom een eigen API tussen de app en OMDb?
+- `type` is `movie`, `series` or `episode`; `year` is four digits; `page` is 1–100
+  (1–50 for discover). `note` is at most 500 characters; `stars` is a whole number.
+- Malformed JSON gives `400 INVALID_JSON`; an unknown `/api` route gives a JSON `404`.
+- Upstream problems: `502` (OMDb unreachable or invalid server key), `503` (OMDb daily limit).
 
-- De **sleutels** blijven op de server.
-- OMDb is traag (0,3 tot 7 s per verzoek). De server **cachet** antwoorden 6 uur, dus een
-  tweede keer duurt het ongeveer 1 ms.
-- OMDb-velden worden **opgeschoond**: camelCase, `null` in plaats van `"N/A"`, lijsten in plaats van tekst.
-- OMDb kan niet zoeken zonder titel. `/api/discover` lost dat op door een paar veelvoorkomende
-  titelwoorden met je filters te combineren.
-
-## Signals, geen RxJS
-
-Alle toestand en alle asynchrone data lopen via signals:
-
-| Nodig voor                                    | Gebruikt                                                                                                               |
-| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Invoer en toestand                            | `signal`, `computed`                                                                                                   |
-| Afgeleide toestand die je ook zelf kan zetten | `linkedSignal` (bv. pagina terug naar 1 bij een nieuwe zoekterm)                                                       |
-| Data ophalen                                  | `resource()` met `fetch` + `AbortSignal`: oude verzoeken worden afgebroken                                             |
-| Debounce tijdens het typen                    | de loader wacht 250 ms; wie verder typt breekt die wachttijd af                                                        |
-| Bewaren (POST/PUT/PATCH/DELETE)               | `syncQueue()`: een signal-wachtrij + `resource` + `effect`, één wijziging tegelijk, in volgorde, optimistisch in de UI |
-| Route-parameters                              | `input()` via `withComponentInputBinding()`                                                                            |
-| DOM-elementen                                 | `viewChild()`                                                                                                          |
-| Templates                                     | alleen `@if`, `@for`, `@switch`, `@let`, `@defer`                                                                      |
-
-In de code staat geen enkele `import … from 'rxjs'`, `subscribe`, `HttpClient`, `*ngFor` of `NgModule`.
-(Het pakket `rxjs` staat wel in `package.json`, omdat Angular het intern nog nodig heeft.)
-
-## Structuur
+## Project structure
 
 ```
 src/app/
-  api/          MovieApi (fetch-client met cache), modellen, syncQueue, NL-labels, prefetch
-  brand/        Logo (kompas) en Icon (SVG-iconen)
-  search/       startpagina + zoeken: SearchStore, SearchPage, MovieCard
-  showcase/     rijen, In de kijker, ScrollRow, collecties
-  movie-detail/ detailpagina
-  favorites/    FavoritesStore, hartjesknop
-  ratings/      RatingsStore, sterren
-  my-list/      Mijn lijst
+  api/           MovieApi (fetch client with cache), models, syncQueue, Dutch labels, prefetch
+  brand/         Logo (compass) and Icon (SVG icons)
+  search/        home + search: SearchStore, SearchPage, MovieCard
+  showcase/      themed rows, spotlight, ScrollRow, curated collections
+  movie-detail/  detail page
+  favorites/     FavoritesStore, heart button
+  ratings/       RatingsStore, stars
+  my-list/       Favorites and Scores pages
 server/src/
-  app.ts        Express-routes + foutafhandeling
-  omdb.ts       OMDb-client met cache en normalisatie
-  discover.ts   bladeren op type/jaar
-  translate.ts  DeepL + vertaalcache
-  favorites.ts, ratings.ts, json-collection.ts   opslag in server/data/*.json
-docs/huisstijl.md   logo, kleuren, typografie
+  app.ts         Express routes + error handling
+  omdb.ts        OMDb client with cache and normalisation
+  discover.ts    browse by type/year
+  translate.ts   DeepL client + translation cache
+  favorites.ts, ratings.ts, json-collection.ts   storage in server/data/*.json
+server/test/     API tests (node:test)
+docs/            brand guide (huisstijl.md), Dutch README
 ```
 
-Gegevens en posters: [OMDb API](https://www.omdbapi.com) (CC BY-NC 4.0).
+## Deployment
+
+GitHub Pages only hosts static files. It can serve the Angular build, but **not** the
+Express API, and the app does not work without the API (it holds the keys, the cache and
+the favorites and ratings). Two realistic options:
+
+1. **One Node host for everything** (simplest): build the app and run `npm --prefix server start`
+   on a Node host such as Render, Railway or Fly.io. The API serves the built app.
+2. **Split**: host the API on a Node host and the static build elsewhere (e.g. GitHub Pages),
+   and point the frontend at the API's URL. This also needs CORS on the API and a base URL
+   setting in the frontend, which the project does not have yet.
+
+Either way, favorites and ratings are stored in JSON files, so the host needs a persistent
+disk (or the storage needs to move to a database).
+
+## Credits
+
+- Movie data and posters: [OMDb API](https://www.omdbapi.com) (CC BY-NC 4.0).
+- Icons: [Font Awesome Free](https://fontawesome.com), icons CC BY 4.0, code MIT.
+- Dutch translations: [DeepL API](https://www.deepl.com/pro-api).
+- Built as a course project at Syntra.
+
+## License
+
+No license specified yet.
