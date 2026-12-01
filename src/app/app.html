@@ -1,12 +1,17 @@
 <header class="topbar">
   <div class="container topbar-inner">
-    <a routerLink="/" class="brand" aria-label="Filmkompas, naar de startpagina">
+    <a routerLink="/" class="brand" aria-label="Filmkompas, naar de startpagina" (click)="goHome()">
       <app-logo [size]="34" />
       <span class="wordmark">Film<span>kompas</span></span>
     </a>
 
     <nav class="nav" aria-label="Hoofdmenu">
-      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+      <a
+        routerLink="/"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        (click)="goHome()"
+      >
         Ontdekken
       </a>
     </nav>

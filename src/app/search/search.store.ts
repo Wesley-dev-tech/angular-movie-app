@@ -103,6 +103,12 @@ export class SearchStore {
     this.page.set(Math.min(Math.max(1, page), total));
   }
 
+  /** Back to the start: no title, no filters, so the home rows show again. */
+  reset(): void {
+    this.query.set('');
+    this.clearFilters();
+  }
+
   clearFilters(): void {
     this.type.set('');
     this.year.set('');
