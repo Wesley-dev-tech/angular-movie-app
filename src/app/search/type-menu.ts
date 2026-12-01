@@ -13,6 +13,7 @@ import {
   viewChildren,
 } from '@angular/core';
 import { Icon } from '../brand/icon';
+import { makeRoomBelow } from './panel-space';
 import type { Collection } from '../showcase/collections';
 
 /** One choice in the menu. `value` uses the search page's format: "type:movie" or "theme:horror". */
@@ -115,6 +116,7 @@ let nextId = 0;
         [id]="listId"
         [style.--host-left]="anchor().left + 'px'"
         [style.--host-width]="anchor().width + 'px'"
+        [style.--space]="space() + 'px'"
         (keydown)="onListKey($event)"
       >
         <div class="group" role="group" [attr.aria-labelledby]="listId + '-type'">
@@ -290,7 +292,8 @@ let nextId = 0;
       );
       z-index: 60;
       width: var(--w);
-      max-height: min(70vh, 520px);
+      /* Fits on screen (--space, measured on open), so you scroll inside the panel. */
+      max-height: min(var(--space, 520px), 560px);
       overflow-y: auto;
       overscroll-behavior: contain;
       padding: 0.75rem;
@@ -580,7 +583,7 @@ export class TypeMenu {
   protected readonly themeOptions = computed<MenuOption[]>(() =>
     this.themes().map((t) => ({
       value: `theme:${t.id}`,
-      label: t.title,
+      label: t.short,
       short: t.short,
       emoji: t.emoji,
       flags: t.flags,
@@ -605,6 +608,8 @@ export class TypeMenu {
   protected readonly active = signal(0);
   /** The host's place on screen, measured on open, so the panel can stay inside the gutters. */
   protected readonly anchor = signal({ left: 0, width: 0 });
+  /** Height the panel may use below the trigger, measured on open (see makeRoomBelow). */
+  protected readonly space = signal(520);
 
   protected toggle(): void {
     if (this.open()) this.close(true);
@@ -688,6 +693,8 @@ export class TypeMenu {
   }
 
   private openMenu(): void {
+    // Make room first (may scroll the page), then measure where the trigger ended up.
+    this.space.set(makeRoomBelow(this.host.nativeElement, 440));
     this.measure();
     this.active.set(this.selectedIndex());
     this.open.set(true);

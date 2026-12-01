@@ -14,6 +14,7 @@ import {
   viewChildren,
 } from '@angular/core';
 import { Icon } from '../brand/icon';
+import { makeRoomBelow } from './panel-space';
 
 /** Columns in the year grid (also the step for ArrowUp/ArrowDown). */
 const COLUMNS = 4;
@@ -75,7 +76,14 @@ let nextId = 0;
     }
 
     @if (open()) {
-      <div class="panel" [id]="panelId" role="dialog" aria-label="Jaar kiezen" tabindex="-1">
+      <div
+        class="panel"
+        [id]="panelId"
+        role="dialog"
+        aria-label="Jaar kiezen"
+        tabindex="-1"
+        [style.--space]="space() + 'px'"
+      >
         <button
           #allButton
           type="button"
@@ -265,7 +273,8 @@ let nextId = 0;
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr)); /* = COLUMNS */
       gap: 0.3rem;
-      max-height: calc(5 * 44px + 4 * 0.3rem); /* five rows visible */
+      /* Five rows, or less when the screen is short: the panel always fits on screen. */
+      max-height: min(calc(5 * 44px + 4 * 0.3rem), calc(var(--space, 400px) - 118px));
       margin-inline: -0.25rem;
       padding: 0 0.25rem;
       overflow-y: auto;
@@ -404,6 +413,8 @@ export class YearMenu {
   protected readonly panelId = `year-menu-${nextId++}`;
   protected readonly thisYear = new Date().getFullYear();
   protected readonly open = signal(false);
+  /** Height the panel may use below the trigger, measured on open (see makeRoomBelow). */
+  protected readonly space = signal(400);
 
   /** The chosen year as a number, or null for "Alle jaren". */
   protected readonly selected = computed(() =>
@@ -430,6 +441,7 @@ export class YearMenu {
   }
 
   private openPanel(): void {
+    this.space.set(makeRoomBelow(this.host.nativeElement, 360));
     this.open.set(true);
     this.afterRender(() => {
       const year = this.selected();
