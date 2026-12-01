@@ -15,29 +15,19 @@ import {
 } from '@angular/core';
 import { Icon } from '../brand/icon';
 
-/** 1987 -> 1980. */
-function decadeOf(year: number): number {
-  return Math.floor(year / 10) * 10;
-}
-
-interface YearCell {
-  readonly year: number;
-  readonly value: string;
-  readonly enabled: boolean;
-  readonly selected: boolean;
-  readonly now: boolean;
-}
+/** Columns in the year grid (also the step for ArrowUp/ArrowDown). */
+const COLUMNS = 4;
 
 let nextId = 0;
 
 /**
- * Year filter for the search bar: a trigger ("Alle jaren" or the chosen year) and a small
- * panel to pick from. Instead of one long list of a hundred years, you pick a decade
- * (chips or the ‹ › buttons) and then a year from a 5×2 grid.
+ * Year filter for the search bar: a trigger ("Alle jaren" or the chosen year) and a panel
+ * with "Alle jaren" on top and every year from this year back to `firstYear`, newest
+ * first, in a scrollable grid. No future years.
  *
- * Keyboard: arrows move through the years (and on into the next or previous decade),
- * PageUp/PageDown change the decade, Home/End jump to the decade's first/last year,
- * Enter/Space pick, Escape closes. All state lives in signals.
+ * Keyboard: arrows move through the grid (←/→ one year, ↑/↓ one row), PageUp/PageDown
+ * jump four rows, Home/End go to the newest/oldest year, Enter/Space pick, Escape closes.
+ * All state lives in signals.
  */
 @Component({
   selector: 'app-year-menu',
@@ -71,20 +61,14 @@ let nextId = 0;
     </button>
 
     @if (open()) {
-      <div
-        class="panel"
-        [id]="panelId"
-        role="dialog"
-        aria-label="Jaar kiezen"
-        tabindex="-1"
-        (keydown)="onPanelKey($event)"
-      >
+      <div class="panel" [id]="panelId" role="dialog" aria-label="Jaar kiezen" tabindex="-1">
         <button
           #allButton
           type="button"
           class="option"
           [attr.aria-pressed]="selected() === null"
           (click)="pick('')"
+          (keydown.arrowdown)="$event.preventDefault(); focusYear(years()[0])"
         >
           <span>Alle jaren</span>
           @if (selected() === null) {
@@ -92,71 +76,24 @@ let nextId = 0;
           }
         </button>
 
-        <hr />
+        <p class="heading" [id]="panelId + '-label'">Kies een jaar</p>
 
-        <p class="heading" [id]="panelId + '-decades'">Decennium</p>
-        <div #strip class="strip" role="group" [attr.aria-labelledby]="panelId + '-decades'">
-          @for (d of decades(); track d; let i = $index) {
-            <button
-              #chip
-              type="button"
-              class="chip"
-              [attr.data-decade]="d"
-              [attr.aria-current]="d === decade() ? 'true' : null"
-              [class.has-selection]="d === selectedDecade()"
-              [tabindex]="d === decade() ? 0 : -1"
-              [attr.aria-label]="d + ' tot ' + (d + 9)"
-              (click)="showDecade(d)"
-              (keydown)="onChipKey($event, i)"
-            >
-              {{ d }}s
-            </button>
-          }
-        </div>
-
-        <div class="nav">
-          <button
-            type="button"
-            class="nav-btn"
-            aria-label="Vorig decennium"
-            [attr.aria-disabled]="canPrev() ? null : 'true'"
-            (click)="stepDecade(-1)"
-          >
-            <app-icon name="chevron-left" size="14px" />
-          </button>
-          <p class="nav-title" aria-live="polite">{{ decade() }} – {{ decade() + 9 }}</p>
-          <button
-            type="button"
-            class="nav-btn"
-            aria-label="Volgend decennium"
-            [attr.aria-disabled]="canNext() ? null : 'true'"
-            (click)="stepDecade(1)"
-          >
-            <app-icon name="chevron-right" size="14px" />
-          </button>
-        </div>
-
-        <div
-          class="years"
-          role="group"
-          [attr.aria-label]="'Jaren ' + decade() + ' tot ' + (decade() + 9)"
-        >
-          @for (cell of cells(); track cell.year) {
+        <div #scroller class="years" role="group" [attr.aria-labelledby]="panelId + '-label'">
+          @for (year of years(); track year) {
             <button
               #yearButton
               type="button"
               class="year"
-              [attr.data-year]="cell.year"
-              [class.is-now]="cell.now"
-              [disabled]="!cell.enabled"
-              [attr.aria-pressed]="cell.selected"
-              [tabindex]="cell.year === activeYear() ? 0 : -1"
-              (focus)="focusedYear.set(cell.year)"
-              (click)="pick(cell.value)"
-              (keydown)="onYearKey($event, cell.year)"
+              [attr.data-year]="year"
+              [class.is-now]="year === thisYear"
+              [attr.aria-pressed]="year === selected()"
+              [tabindex]="year === activeYear() ? 0 : -1"
+              (focus)="focusedYear.set(year)"
+              (click)="pick(String(year))"
+              (keydown)="onYearKey($event, year)"
             >
-              {{ cell.year }}
-              @if (cell.now) {
+              {{ year }}
+              @if (year === thisYear) {
                 <span class="visually-hidden"> (dit jaar)</span>
               }
             </button>
@@ -192,25 +129,20 @@ let nextId = 0;
       text-align: left;
       cursor: pointer;
     }
-
     .trigger:focus-visible {
       outline: none; /* the panel ring and the slot tint show focus */
     }
-
     .trigger.is-set {
       color: var(--text);
     }
-
     .trigger.is-set .lead {
       color: var(--accent);
     }
-
     .label {
       display: grid;
       flex: 1;
       min-width: 0;
     }
-
     .label > span {
       grid-area: 1 / 1;
       overflow: hidden;
@@ -218,11 +150,9 @@ let nextId = 0;
       text-overflow: ellipsis;
       font-variant-numeric: tabular-nums;
     }
-
     .sizer {
       visibility: hidden;
     }
-
     .chevron {
       rotate: 90deg;
       color: var(--text-dim);
@@ -230,26 +160,24 @@ let nextId = 0;
         rotate 0.2s,
         color 0.2s;
     }
-
     .trigger:hover .chevron,
     :host(:focus-within) .chevron {
       color: var(--text);
     }
-
     .trigger[aria-expanded='true'] .chevron {
       rotate: -90deg;
       color: var(--text);
     }
 
-    /* ── panel ── */
+    /* ── panel: same look as the type menu ── */
     .panel {
       position: absolute;
       top: calc(100% + 10px);
       right: 0;
       z-index: 60;
       display: grid;
-      gap: 0.55rem;
-      width: 340px;
+      gap: 0.6rem;
+      width: 320px;
       max-width: calc(100vw - 2 * var(--gutter));
       padding: 0.75rem;
       border: 1px solid var(--border-strong);
@@ -265,21 +193,11 @@ let nextId = 0;
       transform-origin: top right;
       animation: year-menu-in 150ms ease-out both;
     }
-
     .panel:focus {
       outline: none;
     }
-
-    hr {
-      width: 100%;
-      height: 1px;
-      margin: 0;
-      border: 0;
-      background: var(--border);
-    }
-
     .heading {
-      margin: 0.1rem 0.4rem -0.15rem;
+      margin: 0.15rem 0.4rem -0.1rem;
       color: var(--text-dim);
       font-size: 0.7rem;
       font-weight: 700;
@@ -300,29 +218,21 @@ let nextId = 0;
         border-color 0.15s,
         color 0.15s;
     }
-
     .option:hover,
-    .option:active,
-    .year:hover:not(:disabled),
-    .year:active:not(:disabled) {
+    .year:hover {
       background: var(--bg-hover);
       color: var(--text);
     }
-
     .option:focus-visible,
-    .year:focus-visible,
-    .chip:focus-visible,
-    .nav-btn:focus-visible {
+    .year:focus-visible {
       outline-offset: 1px;
     }
-
     .option[aria-pressed='true'],
     .year[aria-pressed='true'] {
       border-color: rgb(255 122 26 / 0.6);
       background: rgb(255 122 26 / 0.12);
       font-weight: 700;
     }
-
     .option {
       display: flex;
       align-items: center;
@@ -333,128 +243,24 @@ let nextId = 0;
       padding: 0 0.85rem;
       color: var(--text);
       font-weight: 600;
-      text-align: left;
     }
-
     .check {
       color: var(--orange);
     }
 
-    /* ── decade chips: one row, scrolls sideways, edges fade out ── */
-    .strip {
-      position: relative; /* offsetParent for the chips, see revealChip() */
-      display: flex;
-      gap: 0.35rem;
-      margin-inline: -0.75rem;
-      padding: 3px 0.75rem;
-      overflow-x: auto;
-      scrollbar-width: none;
-      overscroll-behavior-x: contain;
-      mask-image: linear-gradient(
-        90deg,
-        transparent,
-        #000 0.75rem,
-        #000 calc(100% - 0.75rem),
-        transparent
-      );
-    }
-
-    .strip::-webkit-scrollbar {
-      display: none;
-    }
-
-    .chip {
-      flex: none;
-      min-height: 36px;
-      padding: 0 0.75rem;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      background: var(--bg-raised);
-      color: var(--text-muted);
-      font: inherit;
-      font-size: 0.82rem;
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
-      cursor: pointer;
-      transition:
-        background 0.15s,
-        border-color 0.15s,
-        color 0.15s;
-    }
-
-    .chip:hover {
-      background: var(--bg-hover);
-      color: var(--text);
-    }
-
-    .chip[aria-current='true'] {
-      border-color: var(--border-strong);
-      background: var(--bg-hover);
-      color: var(--text);
-    }
-
-    /* The decade that holds the chosen year. */
-    .chip.has-selection {
-      border-color: rgb(255 122 26 / 0.6);
-      color: var(--orange);
-    }
-
-    .chip.has-selection[aria-current='true'] {
-      background: rgb(255 122 26 / 0.12);
-    }
-
-    /* ── ‹ 2020 – 2029 › ── */
-    .nav {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
-      margin-top: 0.15rem;
-    }
-
-    .nav-title {
-      margin: 0;
-      font-size: 0.98rem;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: -0.01em;
-    }
-
-    .nav-btn {
-      display: grid;
-      place-items: center;
-      flex: none;
-      width: 36px;
-      height: 36px;
-      padding: 0;
-      border: 1px solid var(--border);
-      border-radius: 50%;
-      background: var(--bg-raised);
-      color: var(--text-muted);
-      cursor: pointer;
-      transition:
-        background 0.15s,
-        color 0.15s,
-        opacity 0.15s;
-    }
-
-    .nav-btn:hover:not([aria-disabled='true']) {
-      background: var(--bg-hover);
-      color: var(--text);
-    }
-
-    .nav-btn[aria-disabled='true'] {
-      opacity: 0.35;
-      cursor: default;
-    }
-
-    /* ── 5×2 year grid ── */
+    /* ── year grid: 4 columns, newest first, scrolls inside the panel ── */
     .years {
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr)); /* = COLUMNS */
       gap: 0.3rem;
+      max-height: calc(5 * 44px + 4 * 0.3rem); /* five rows visible */
+      margin-inline: -0.25rem;
+      padding: 0 0.25rem;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: rgb(232 236 247 / 0.2) transparent;
     }
-
     .year {
       position: relative;
       min-height: 44px;
@@ -463,21 +269,13 @@ let nextId = 0;
       font-weight: 600;
       font-variant-numeric: tabular-nums;
     }
-
     .year[aria-pressed='true'] {
       color: var(--orange);
     }
-
-    .year:disabled {
-      opacity: 0.28;
-      cursor: default;
-    }
-
     /* This year: a small sun-coloured dot under the number. */
     .year.is-now {
       color: var(--text);
     }
-
     .year.is-now::after {
       content: '';
       position: absolute;
@@ -489,7 +287,6 @@ let nextId = 0;
       border-radius: 50%;
       background: var(--sun);
     }
-
     .year.is-now[aria-pressed='true'] {
       color: var(--orange);
     }
@@ -500,13 +297,11 @@ let nextId = 0;
         transform: translateY(-6px) scale(0.98);
       }
     }
-
     @media (prefers-reduced-motion: reduce) {
       .panel {
         animation: none;
       }
     }
-
     /* Same insets as the bar's other fields. */
     @media (max-width: 760px) {
       .trigger {
@@ -514,7 +309,6 @@ let nextId = 0;
         padding-inline: 0.95rem 0.9rem;
       }
     }
-
     /* Phones: the year slot is the right half of a two-column row, so the panel takes
        the full content width, anchored on the right. */
     @media (max-width: 640px) {
@@ -533,101 +327,44 @@ let nextId = 0;
 export class YearMenu {
   /** '' (all years) or 'YYYY'. */
   readonly value = input.required<string>();
-  /** Oldest year you can pick. */
+  /** Oldest year in the list. */
   readonly firstYear = input(1920);
-  /** '' or 'YYYY'. */
+  /** '' or 'YYYY'; only emitted when it differs from the current value. */
   readonly changed = output<string>();
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
-
   private readonly trigger = viewChild.required<ElementRef<HTMLButtonElement>>('trigger');
   private readonly allButton = viewChild<ElementRef<HTMLButtonElement>>('allButton');
-  private readonly strip = viewChild<ElementRef<HTMLElement>>('strip');
-  private readonly chips = viewChildren<ElementRef<HTMLButtonElement>>('chip');
+  private readonly scroller = viewChild<ElementRef<HTMLElement>>('scroller');
   private readonly yearButtons = viewChildren<ElementRef<HTMLButtonElement>>('yearButton');
 
+  protected readonly String = String;
   protected readonly panelId = `year-menu-${nextId++}`;
   protected readonly thisYear = new Date().getFullYear();
   protected readonly open = signal(false);
 
   /** The chosen year as a number, or null for "Alle jaren". */
-  protected readonly selected = computed(() => {
-    const value = this.value();
-    return /^\d{4}$/.test(value) ? Number(value) : null;
-  });
-  protected readonly label = computed(() => {
-    const year = this.selected();
-    return year === null ? 'Alle jaren' : String(year);
-  });
+  protected readonly selected = computed(() =>
+    /^\d{4}$/.test(this.value()) ? Number(this.value()) : null,
+  );
+  protected readonly label = computed(() => this.value() || 'Alle jaren');
 
-  private readonly minYear = computed(() => Math.min(this.firstYear(), this.thisYear));
-  private readonly minDecade = computed(() => decadeOf(this.minYear()));
-  private readonly maxDecade = decadeOf(this.thisYear);
-
-  /** Oldest first, so the chips read the same way as ‹ › and the year grid. */
-  protected readonly decades = computed(() => {
-    const list: number[] = [];
-    for (let d = this.minDecade(); d <= this.maxDecade; d += 10) list.push(d);
-    return list;
+  /** This year down to firstYear: newest first, never a year in the future. */
+  protected readonly years = computed(() => {
+    const oldest = Math.min(this.firstYear(), this.thisYear);
+    return Array.from({ length: this.thisYear - oldest + 1 }, (_, i) => this.thisYear - i);
   });
 
-  protected readonly selectedDecade = computed(() => {
-    const year = this.selected();
-    return year === null ? null : decadeOf(year);
+  /** The year that has focus (roving tabindex); resets to the chosen year on every open. */
+  protected readonly focusedYear = linkedSignal<boolean, number | null>({
+    source: this.open,
+    computation: () => this.selected(),
   });
+  protected readonly activeYear = computed(() => this.focusedYear() ?? this.years()[0]);
 
-  /** What opening the panel starts from: the chosen year, or nothing for "Alle jaren". */
-  private readonly start = computed(() => ({
-    open: this.open(),
-    year: this.selected(),
-    min: this.minDecade(),
-  }));
-
-  /** The decade on screen. Resets to the chosen year's decade (or this one) on every open. */
-  protected readonly decade = linkedSignal({
-    source: this.start,
-    computation: ({ year, min }) =>
-      Math.min(Math.max(decadeOf(year ?? this.thisYear), min), this.maxDecade),
-  });
-
-  /** The year that last had focus in the grid (roving tabindex), reset on every open. */
-  protected readonly focusedYear = linkedSignal<{ year: number | null }, number | null>({
-    source: this.start,
-    computation: ({ year }) => year,
-  });
-
-  protected readonly canPrev = computed(() => this.decade() > this.minDecade());
-  protected readonly canNext = computed(() => this.decade() < this.maxDecade);
-
-  protected readonly cells = computed<YearCell[]>(() => {
-    const d = this.decade();
-    const min = this.minYear();
-    const selected = this.selected();
-    return Array.from({ length: 10 }, (_, i) => {
-      const year = d + i;
-      return {
-        year,
-        value: String(year),
-        enabled: year >= min && year <= this.thisYear,
-        selected: year === selected,
-        now: year === this.thisYear,
-      };
-    });
-  });
-
-  /**
-   * The one grid button that Tab lands on: the focused (or chosen, or current) year,
-   * moved to the same spot in the shown decade and kept within the allowed range.
-   */
-  protected readonly activeYear = computed(() => {
-    const ref = this.focusedYear() ?? this.selected() ?? this.thisYear;
-    return this.clampYear(this.decade() + (((ref % 10) + 10) % 10));
-  });
-
-  // ── open / close / pick ─────────────────────────────────────
   protected toggle(): void {
-    if (this.open()) this.close(true);
+    if (this.open()) this.close(false);
     else this.openPanel();
   }
 
@@ -635,12 +372,11 @@ export class YearMenu {
     this.open.set(true);
     this.afterRender(() => {
       const year = this.selected();
-      if (year !== null && year >= this.minYear() && year <= this.thisYear) {
-        this.focusYear(year);
-      } else {
+      if (year === null) {
         this.allButton()?.nativeElement.focus();
+      } else {
+        this.focusYear(year, 'center');
       }
-      this.revealChip(false);
     });
   }
 
@@ -650,22 +386,10 @@ export class YearMenu {
   }
 
   protected pick(value: string): void {
-    const current = this.selected() === null ? '' : String(this.selected());
-    if (value !== current) this.changed.emit(value);
+    if (value !== this.value()) this.changed.emit(value);
     this.close(true);
   }
 
-  // ── decades ─────────────────────────────────────────────────
-  protected showDecade(d: number): void {
-    this.decade.set(Math.min(Math.max(d, this.minDecade()), this.maxDecade));
-    this.afterRender(() => this.revealChip(true));
-  }
-
-  protected stepDecade(step: -1 | 1): void {
-    if (step < 0 ? this.canPrev() : this.canNext()) this.showDecade(this.decade() + step * 10);
-  }
-
-  // ── keyboard ────────────────────────────────────────────────
   protected onTriggerKey(event: KeyboardEvent): void {
     if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && !this.open()) {
       event.preventDefault();
@@ -673,93 +397,54 @@ export class YearMenu {
     }
   }
 
-  /** PageUp/PageDown anywhere in the panel change the decade (the grid handles its own). */
-  protected onPanelKey(event: KeyboardEvent): void {
-    if (event.defaultPrevented) return;
-    if (event.key === 'PageUp' || event.key === 'PageDown') {
-      event.preventDefault();
-      this.stepDecade(event.key === 'PageUp' ? -1 : 1);
-    }
-  }
-
   protected onYearKey(event: KeyboardEvent, year: number): void {
-    let target: number;
-    switch (event.key) {
-      case 'ArrowLeft':
-        target = year - 1;
-        break;
-      case 'ArrowRight':
-        target = year + 1;
-        break;
-      case 'ArrowUp':
-        target = year - 5;
-        break;
-      case 'ArrowDown':
-        target = year + 5;
-        break;
-      case 'PageUp':
-        target = year - 10;
-        break;
-      case 'PageDown':
-        target = year + 10;
-        break;
-      case 'Home':
-        target = this.decade();
-        break;
-      case 'End':
-        target = this.decade() + 9;
-        break;
-      default:
-        return;
-    }
+    const years = this.years();
+    const index = years.indexOf(year);
+    const steps: Record<string, number> = {
+      ArrowRight: 1,
+      ArrowLeft: -1,
+      ArrowDown: COLUMNS,
+      ArrowUp: -COLUMNS,
+      PageDown: COLUMNS * 4,
+      PageUp: -COLUMNS * 4,
+    };
+    let target: number | undefined;
+    if (event.key in steps) target = index + steps[event.key]!;
+    else if (event.key === 'Home') target = 0;
+    else if (event.key === 'End') target = years.length - 1;
+    else return;
     event.preventDefault();
-    const next = this.clampYear(target);
-    this.focusedYear.set(next);
-    this.decade.set(decadeOf(next));
+    // Going up from the first row moves to "Alle jaren".
+    if (target < 0 && (event.key === 'ArrowUp' || event.key === 'PageUp')) {
+      this.allButton()?.nativeElement.focus();
+      return;
+    }
+    const next = years[Math.max(0, Math.min(years.length - 1, target))];
+    if (next !== undefined) this.focusYear(next, 'nearest');
+  }
+
+  protected focusYear(year: number, block: ScrollLogicalPosition = 'nearest'): void {
+    this.focusedYear.set(year);
     this.afterRender(() => {
-      this.focusYear(next);
-      this.revealChip(true);
+      const button = this.yearButtons().find(
+        (b) => b.nativeElement.dataset['year'] === String(year),
+      )?.nativeElement;
+      if (!button) return;
+      // Scroll only inside the year list, not the page.
+      const list = this.scroller()?.nativeElement;
+      if (list && block === 'center') {
+        list.scrollTop = button.offsetTop - list.clientHeight / 2 + button.offsetHeight / 2;
+      }
+      button.focus({ preventScroll: block === 'center' });
     });
   }
 
-  /** The chips behave like tabs: arrows move along the row and show that decade. */
-  protected onChipKey(event: KeyboardEvent, index: number): void {
-    const last = this.decades().length - 1;
-    let target: number;
-    switch (event.key) {
-      case 'ArrowLeft':
-        target = Math.max(index - 1, 0);
-        break;
-      case 'ArrowRight':
-        target = Math.min(index + 1, last);
-        break;
-      case 'Home':
-        target = 0;
-        break;
-      case 'End':
-        target = last;
-        break;
-      default:
-        return;
-    }
-    event.preventDefault();
-    const d = this.decades()[target];
-    if (d === undefined) return;
-    this.decade.set(d);
-    this.afterRender(() => {
-      this.chipFor(d)?.focus();
-      this.revealChip(true);
-    });
-  }
-
-  // ── host listeners ──────────────────────────────────────────
   protected onDocumentPointerDown(event: PointerEvent): void {
-    if (this.open() && !this.host.nativeElement.contains(event.target as Node | null)) {
+    if (this.open() && !this.host.nativeElement.contains(event.target as Node)) {
       this.close(false);
     }
   }
 
-  /** Tabbing out of the menu closes it. (A null target is a click on blank space: ignore.) */
   protected onFocusOut(event: FocusEvent): void {
     const next = event.relatedTarget as Node | null;
     if (this.open() && next && !this.host.nativeElement.contains(next)) this.close(false);
@@ -772,35 +457,6 @@ export class YearMenu {
     this.close(true);
   }
 
-  // ── helpers ─────────────────────────────────────────────────
-  private clampYear(year: number): number {
-    return Math.min(Math.max(year, this.minYear()), this.thisYear);
-  }
-
-  private focusYear(year: number): void {
-    this.yearButtons()
-      .find((b) => b.nativeElement.dataset['year'] === String(year))
-      ?.nativeElement.focus();
-  }
-
-  private chipFor(decade: number): HTMLButtonElement | undefined {
-    return this.chips().find((c) => c.nativeElement.dataset['decade'] === String(decade))
-      ?.nativeElement;
-  }
-
-  /** Scroll the chip row so the shown decade's chip sits in the middle. */
-  private revealChip(smooth: boolean): void {
-    const strip = this.strip()?.nativeElement;
-    const chip = this.chipFor(this.decade());
-    if (!strip || !chip) return;
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    strip.scrollTo({
-      left: chip.offsetLeft - (strip.clientWidth - chip.offsetWidth) / 2,
-      behavior: smooth && !reduced ? 'smooth' : 'instant',
-    });
-  }
-
-  /** Run DOM work (focus, scrolling) once the signal change has been rendered. */
   private afterRender(fn: () => void): void {
     afterNextRender(fn, { injector: this.injector });
   }
