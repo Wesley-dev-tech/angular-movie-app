@@ -369,7 +369,14 @@ h2 {
     padding-bottom: var(--sp);
     font-size: 0.92rem;
     line-height: 1.55;
-    mask-image: linear-gradient(to bottom, #000 calc(100% - var(--sp) - 1em), transparent calc(100% - 0.25rem));
+    /* The last --sp is always empty; above it a fade while there is more to scroll. */
+    mask-image: linear-gradient(
+      to bottom,
+      #000 calc(100% - var(--sp) - var(--more)),
+      transparent calc(100% - var(--sp))
+    );
+    animation: plot-more linear both;
+    animation-timeline: scroll(self);
   }
   .actions {
     display: grid;
@@ -398,6 +405,29 @@ h2 {
   /* Same height as the arrows, so the row is exactly as tall as they are. */
   .dot-btn {
     height: 34px;
+  }
+}
+
+/*
+ * --more: height of the fade above the empty bottom of a scrolling story. It runs from 1.6em
+ * (more text below) to 0 at the end, so the last line is fully readable. A story that does
+ * not scroll has no active timeline: --more stays 0 and nothing fades.
+ */
+@property --more {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes plot-more {
+  from {
+    --more: 1.6em;
+  }
+  95% {
+    --more: 1.6em;
+  }
+  to {
+    --more: 0px;
   }
 }
 
