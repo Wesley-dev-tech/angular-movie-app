@@ -4,8 +4,11 @@ import {
   ElementRef,
   computed,
   inject,
+  resource,
   viewChild,
 } from '@angular/core';
+import { MovieApi } from '../api/movie-api';
+import { PosterImage } from '../brand/poster-image';
 import { MediaType } from '../api/movie.models';
 import { ALL_THEMES, COLLECTIONS, MORE_COLLECTIONS, pickSpotlight } from '../showcase/collections';
 import { Spotlight } from '../showcase/spotlight';
@@ -29,7 +32,17 @@ interface TypeOption {
 
 @Component({
   selector: 'app-search-page',
-  imports: [MovieCard, ShowcaseRow, ScrollRow, Spotlight, Icon, Logo, TypeMenu, YearMenu],
+  imports: [
+    MovieCard,
+    ShowcaseRow,
+    ScrollRow,
+    Spotlight,
+    Icon,
+    Logo,
+    TypeMenu,
+    YearMenu,
+    PosterImage,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './search-page.html',
   styleUrl: './search-page.css',
@@ -48,6 +61,25 @@ export class SearchPage {
   /** A fresh pick from all themes on every visit (see pickSpotlight). */
   protected readonly spotlightIds = pickSpotlight();
   protected readonly themes = ALL_THEMES;
+  private readonly api = inject(MovieApi);
+
+  /**
+   * The poster on each theme tile: the theme's first title. These titles are kept in the
+   * server's cache, so the tiles cost no OMDb requests. A failed one simply has no poster.
+   */
+  private readonly themeCovers = resource({
+    loader: () =>
+      Promise.all(
+        ALL_THEMES.map((t) =>
+          this.api.details(t.ids[0]).then(
+            (d) => [t.id, d.poster] as const,
+            () => [t.id, null] as const,
+          ),
+        ),
+      ).then((pairs) => new Map<string, string | null>(pairs)),
+  });
+  protected readonly coverOf = (themeId: string): string | null =>
+    this.themeCovers.hasValue() ? (this.themeCovers.value().get(themeId) ?? null) : null;
   /** Badge colours for the "Jouw favorieten" row (rose, like the heart). */
   protected readonly favoritesTint = ['#ff4f81', '#ff97b4'] as const;
 

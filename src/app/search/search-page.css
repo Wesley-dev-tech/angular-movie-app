@@ -285,8 +285,9 @@ h1 em {
  * (see the < 1024px query) and 2 x 6 on phones (see the <= 640px query).
  */
 /*
- * Theme grid, compact so the twelve themes never become a long list:
- * desktop 6 × 2, tablets 4 × 3 (3 × 4 when narrower), phones 2 × 6 slim one-line tiles.
+ * Theme tiles: a poster from the theme (always shown in full, see app-poster-image) with
+ * the theme's badge, name and count on a dark band at the bottom. Every tile is 3:4.
+ * Wide desktop: 6 × 2. Below 1280px: one row you swipe sideways (no mouse-wheel hijack).
  */
 .theme-grid {
   display: grid;
@@ -298,84 +299,114 @@ h1 em {
 }
 
 .theme-grid li {
-  display: flex; /* tiles in a row share one height */
+  display: flex;
   min-width: 0;
 }
 
-/* Desktop and tablet: badge and count on top, the name below on one line. */
 .theme-tile {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  grid-template-areas:
-    'icon count'
-    'name name';
-  align-content: start;
-  align-items: center;
-  gap: 0.65rem 0.5rem;
+  position: relative;
+  display: block;
   width: 100%;
-  padding: 0.8rem 0.85rem;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  padding: 0;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  background: var(--bg-raised);
+  background: color-mix(in srgb, var(--tint-a) 18%, var(--bg-raised));
   text-align: left;
   cursor: pointer;
   transition:
     transform 0.2s,
-    border-color 0.2s,
-    background 0.2s;
+    border-color 0.2s;
 }
 
 .theme-tile:hover,
 .theme-tile:focus-visible {
-  transform: translateY(-2px);
-  border-color: color-mix(in srgb, var(--tint-a) 70%, transparent);
-  background: color-mix(in srgb, var(--tint-a) 10%, var(--bg-raised));
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--tint-a) 75%, transparent);
 }
 
-/*
- * Theme badge: the theme's line icon in its own colour on a soft tint of it (--tint-a/-b,
- * set per theme in collections.ts): the light tint draws the line, the strong one fills.
- */
-.theme-icon {
-  grid-area: icon;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border: 1px solid color-mix(in srgb, var(--tint-a, var(--orange)) 45%, transparent);
-  border-radius: 12px;
+.theme-art {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.theme-tile:hover .theme-art,
+.theme-tile:focus-visible .theme-art {
+  transform: scale(1.05);
+}
+
+/* Dark band at the bottom: badge left, name and count beside it, one line each. */
+.theme-label {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 2.25rem 0.7rem 0.7rem;
   background: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--tint-a, var(--orange)) 32%, transparent),
-    color-mix(in srgb, var(--tint-b, var(--sun)) 14%, transparent)
+    to top,
+    rgb(7 14 34 / 0.96) 0%,
+    rgb(7 14 34 / 0.85) 55%,
+    rgb(7 14 34 / 0) 100%
   );
+  color: #fff;
+}
+
+.theme-icon {
   --icon-tone: var(--tint-a, var(--orange));
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid color-mix(in srgb, var(--tint-a, var(--orange)) 55%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--tint-a, var(--orange)) 35%, rgb(7 14 34 / 0.6));
   color: var(--tint-b, var(--sun));
-  line-height: 1;
-  transition: transform 0.25s cubic-bezier(0.3, 1.5, 0.5, 1);
 }
 
-.theme-tile:hover .theme-icon,
-.theme-tile:focus-visible .theme-icon {
-  transform: rotate(-6deg) scale(1.08);
+.theme-text {
+  display: grid;
+  min-width: 0;
+  line-height: 1.2;
 }
 
-/* One line, never cut: the columns are wide enough for the longest short name. */
 .theme-name {
-  grid-area: name;
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   font-weight: 700;
-  line-height: 1.25;
   white-space: nowrap;
 }
 
 .theme-count {
-  grid-area: count;
-  justify-self: end;
-  color: var(--text-dim);
-  font-size: 0.8rem;
-  line-height: 1.3;
+  color: rgb(232 236 247 / 0.7);
+  font-size: 0.75rem;
   white-space: nowrap;
+}
+
+/* Below a wide desktop (six columns too narrow for the names): one swipeable row. */
+@media (width < 1280px) {
+  .theme-grid {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 10.5rem;
+    margin-inline: calc(-1 * var(--gutter));
+    padding: 0.25rem var(--gutter) 0.75rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: none;
+  }
+  .theme-grid::-webkit-scrollbar {
+    display: none;
+  }
+  .theme-grid li {
+    scroll-snap-align: start;
+  }
 }
 
 /* Rows are jump targets: keep them clear of the sticky header. */
@@ -564,17 +595,6 @@ h1 em {
 }
 
 /* ── tablets ──────────────────────────────────────────────── */
-/* Tablets: four theme columns (three full rows), three when narrower (four rows). */
-@media (width < 1024px) {
-  .theme-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-@media (width < 700px) {
-  .theme-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
 
 @media (max-width: 760px) {
   .search-panel {
@@ -637,38 +657,6 @@ h1 em {
   }
   .field-select:last-child {
     border-radius: 0 0 var(--radius) 0;
-  }
-
-}
-
-/* Phones: two columns of slim one-line tiles, [badge] name; the count is left out. */
-@media (max-width: 560px) {
-  .theme-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.5rem;
-  }
-  .theme-tile {
-    grid-template-areas: 'icon name';
-    gap: 0.55rem;
-    padding: 0.45rem 0.6rem 0.45rem 0.45rem;
-  }
-  .theme-icon {
-    width: 32px;
-    height: 32px;
-    border-radius: 9px;
-  }
-  .theme-count {
-    display: none;
-  }
-  .theme-name {
-    font-size: 0.875rem;
-  }
-}
-
-/* Very narrow phones: two columns no longer fit the longest names on one line. */
-@media (width < 360px) {
-  .theme-grid {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 

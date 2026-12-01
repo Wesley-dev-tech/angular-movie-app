@@ -83,11 +83,20 @@
               [style.--tint-b]="theme.tint[1]"
               (click)="goToTheme(theme.id)"
             >
-              <span class="theme-icon" aria-hidden="true">
-                <app-icon [name]="theme.icon" size="22px" />
+              <span class="theme-art" aria-hidden="true">
+                @if (coverOf(theme.id); as cover) {
+                  <app-poster-image [src]="cover" />
+                }
               </span>
-              <span class="theme-name">{{ theme.short }}</span>
-              <span class="theme-count">{{ theme.ids.length }} titels</span>
+              <span class="theme-label">
+                <span class="theme-icon" aria-hidden="true">
+                  <app-icon [name]="theme.icon" size="18px" />
+                </span>
+                <span class="theme-text">
+                  <span class="theme-name">{{ theme.short }}</span>
+                  <span class="theme-count">{{ theme.ids.length }} titels</span>
+                </span>
+              </span>
             </button>
           </li>
         }
