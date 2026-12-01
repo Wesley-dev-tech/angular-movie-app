@@ -70,3 +70,11 @@ export function object(value: unknown): Record<string, unknown> {
   }
   return value as Record<string, unknown>;
 }
+
+/** A star rating: a whole number from 1 to 5. */
+export function stars(value: unknown): number {
+  if (typeof value !== 'number' || !Number.isInteger(value) || value < 1 || value > 5) {
+    throw badRequest('"stars" moet een geheel getal van 1 tot 5 zijn.');
+  }
+  return value;
+}

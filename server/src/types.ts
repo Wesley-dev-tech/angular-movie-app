@@ -73,3 +73,18 @@ export interface DiscoverResult extends Omit<SearchResult, 'total'> {
   total: null;
   hasMore: boolean;
 }
+
+/** The user's own rating of a title: 1 to 5 stars. */
+export interface UserRating extends MovieSummary {
+  stars: number;
+  ratedAt: string; // ISO 8601, first time rated
+  updatedAt: string; // ISO 8601, last change
+}
+
+/** What GET /api/movies/:imdbId returns: details with the texts in Dutch when possible. */
+export interface LocalizedMovieDetail extends MovieDetail {
+  /** The English plot from OMDb, when `plot` holds a translation. */
+  plotOriginal: string | null;
+  /** Who translated plot and awards, or null when they are still the English originals. */
+  translatedBy: 'DeepL' | null;
+}

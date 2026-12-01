@@ -5,17 +5,28 @@ import { MAX_DISCOVER_PAGE, discover } from './discover.ts';
 import type { FavoriteRepository } from './favorites.ts';
 import { HttpError, badRequest, conflict, notFound } from './errors.ts';
 import type { MovieSource } from './omdb.ts';
+import type { RatingRepository } from './ratings.ts';
+import { MovieLocalizer } from './translate.ts';
 import type { ApiErrorBody } from './types.ts';
 import * as v from './validate.ts';
 
 export interface AppDeps {
   movies: MovieSource;
   favorites: FavoriteRepository;
+  ratings: RatingRepository;
+  /** Puts plots into Dutch; without it the English OMDb texts are returned. */
+  localizer?: MovieLocalizer;
   /** Optional folder with the built Angular app, served for every non-API route. */
   staticDir?: string;
 }
 
-export function createApp({ movies, favorites, staticDir }: AppDeps): express.Express {
+export function createApp({
+  movies,
+  favorites,
+  ratings,
+  localizer = new MovieLocalizer(undefined),
+  staticDir,
+}: AppDeps): express.Express {
   const app = express();
   app.disable('x-powered-by');
   app.use(express.json({ limit: '10kb' }));
@@ -55,7 +66,7 @@ export function createApp({ movies, favorites, staticDir }: AppDeps): express.Ex
   api.get('/movies/:imdbId', async (req, res) => {
     const id = v.imdbId(req.params['imdbId']);
     const movie = await movies.details(id, abortOnClose(req, res));
-    res.set('Cache-Control', 'public, max-age=3600').json(movie);
+    res.set('Cache-Control', 'public, max-age=3600').json(await localizer.localize(movie));
   });
 
   // ── favorites (CRUD) ─────────────────────────────────────────
@@ -110,6 +121,43 @@ export function createApp({ movies, favorites, staticDir }: AppDeps): express.Ex
   api.delete('/favorites/:imdbId', async (req, res) => {
     const id = v.imdbId(req.params['imdbId']);
     if (!(await favorites.remove(id))) throw notFound(`${id} staat niet bij je favorieten.`);
+    res.status(204).end();
+  });
+
+  // ── ratings (the user's own 1–5 stars) ───────────────────────
+  api.get('/ratings', async (_req, res) => {
+    res.json(await ratings.list());
+  });
+
+  api.get('/ratings/:imdbId', async (req, res) => {
+    const id = v.imdbId(req.params['imdbId']);
+    const rating = await ratings.get(id);
+    if (!rating) throw notFound(`Je gaf ${id} nog geen score.`);
+    res.json(rating);
+  });
+
+  /** PUT is idempotent: rating the same title again replaces the score. */
+  api.put('/ratings/:imdbId', async (req, res) => {
+    const id = v.imdbId(req.params['imdbId']);
+    const stars = v.stars(v.object(req.body)['stars']);
+    const movie = await movies.details(id); // real title data; unknown id -> 404
+    const { rating, created } = await ratings.upsert(
+      {
+        imdbId: movie.imdbId,
+        title: movie.title,
+        year: movie.year,
+        type: movie.type,
+        poster: movie.poster,
+      },
+      stars,
+    );
+    if (created) res.status(201).location(`/api/ratings/${id}`);
+    res.json(rating);
+  });
+
+  api.delete('/ratings/:imdbId', async (req, res) => {
+    const id = v.imdbId(req.params['imdbId']);
+    if (!(await ratings.remove(id))) throw notFound(`Je gaf ${id} nog geen score.`);
     res.status(204).end();
   });
 
