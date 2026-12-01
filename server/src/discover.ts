@@ -34,6 +34,8 @@ const WORDS = [
 const WORDS_PER_PAGE = 4;
 const GROUPS = WORDS.length / WORDS_PER_PAGE;
 export const MAX_DISCOVER_PAGE = 50;
+/** Fewer titles than this (about one row) counts as a sparse page. */
+const SPARSE = 10;
 
 export interface DiscoverQuery {
   type?: MediaType;
@@ -50,24 +52,49 @@ export async function discover(
   const omdbPage = Math.floor((page - 1) / GROUPS) + 1;
   const words = WORDS.slice(group * WORDS_PER_PAGE, (group + 1) * WORDS_PER_PAGE);
 
+  const pages = await searchWords(source, words, { type, year, page: omdbPage }, signal);
+  let items = dedupe(interleave(pages.map((p) => p.items)));
+
+  /*
+   * A sparse page (e.g. episodes, or an old year): fewer than a row of titles. Then the
+   * remaining words of this OMDb page are searched now and merged into THIS page, and there
+   * is no next page. So the pager never offers a page that turns out to be empty.
+   */
+  if (items.length < SPARSE && group < GROUPS - 1) {
+    const rest = WORDS.slice((group + 1) * WORDS_PER_PAGE);
+    const more = await searchWords(source, rest, { type, year, page: omdbPage }, signal).catch(
+      () => [],
+    );
+    items = dedupe([...items, ...interleave(more.map((p) => p.items))]);
+    return { items, total: null, page, totalPages: page, hasMore: false };
+  }
+
+  const moreOmdbPages = pages.some((p) => p.totalPages > omdbPage);
+  const hasMore =
+    items.length >= SPARSE && page < MAX_DISCOVER_PAGE && (group < GROUPS - 1 || moreOmdbPages);
+
+  return { items, total: null, page, totalPages: hasMore ? page + 1 : page, hasMore };
+}
+
+/** Searches each word in parallel; fails only if every word failed. */
+async function searchWords(
+  source: MovieSource,
+  words: readonly string[],
+  query: { type?: MediaType; year?: string; page: number },
+  signal?: AbortSignal,
+): Promise<SearchResult[]> {
   const settled = await Promise.allSettled(
-    words.map((search) => source.search({ search, type, year, page: omdbPage }, signal)),
+    words.map((search) => source.search({ search, ...query }, signal)),
   );
   const pages = settled
     .filter((r): r is PromiseFulfilledResult<SearchResult> => r.status === 'fulfilled')
     .map((r) => r.value);
-
   // Some words make OMDb fail (it has a few broken records); only give up if all failed.
   if (pages.length === 0) {
     const firstError = settled.find((r) => r.status === 'rejected');
     throw (firstError as PromiseRejectedResult).reason;
   }
-
-  const items = withPostersFirst(dedupe(interleave(pages.map((p) => p.items))));
-  const moreOmdbPages = pages.some((p) => p.totalPages > omdbPage);
-  const hasMore = page < MAX_DISCOVER_PAGE && (group < GROUPS - 1 || moreOmdbPages);
-
-  return { items, total: null, page, totalPages: hasMore ? page + 1 : page, hasMore };
+  return pages;
 }
 
 /** [a1, a2], [b1, b2] -> [a1, b1, a2, b2]: mixes the words for variety. */
@@ -83,9 +110,4 @@ function interleave<T>(lists: T[][]): T[] {
 function dedupe(items: MovieSummary[]): MovieSummary[] {
   const seen = new Set<string>();
   return items.filter((it) => !seen.has(it.imdbId) && !!seen.add(it.imdbId));
-}
-
-/** Stable: keeps the order, but titles with a poster come first. */
-function withPostersFirst(items: MovieSummary[]): MovieSummary[] {
-  return [...items.filter((i) => i.poster), ...items.filter((i) => !i.poster)];
 }

@@ -126,6 +126,15 @@ describe('movies', () => {
     assert.ok(res.body.items.length > 0);
   });
 
+  test('a sparse discover page takes in the rest and offers no next page', async () => {
+    const before = movies.searches.length;
+    const res = await call('GET', '/discover?type=episode');
+    assert.equal(res.status, 200);
+    assert.equal(res.body.hasMore, false, 'no page 2 that would turn out empty');
+    assert.equal(res.body.totalPages, 1);
+    assert.equal(movies.searches.length - before, 20, 'all words were searched for this page');
+  });
+
   test('details come back in Dutch and are translated only once', async () => {
     const first = await call('GET', '/movies/tt0133093');
     assert.equal(first.status, 200);
