@@ -1,7 +1,9 @@
+import type { IconName } from '../brand/icon';
+
 /** Hand-picked titles for the home page. IMDb ids, shown in this order. */
 export interface Collection {
   id: string;
-  icon: string;
+  icon: IconName;
   title: string;
   /** Short name for the theme tiles (fits on a phone). */
   short: string;
@@ -12,7 +14,7 @@ export interface Collection {
 export const COLLECTIONS: readonly Collection[] = [
   {
     id: 'movies',
-    icon: '🎬',
+    icon: 'theme-movies',
     title: 'Iconische films',
     short: 'Iconische films',
     subtitle: 'Films die iedereen minstens één keer gezien moet hebben',
@@ -31,7 +33,7 @@ export const COLLECTIONS: readonly Collection[] = [
   },
   {
     id: 'series',
-    icon: '📺',
+    icon: 'theme-series',
     title: 'Series om te bingen',
     short: 'Bingeseries',
     subtitle: 'Maak je weekend maar vrij',
@@ -54,7 +56,7 @@ export const COLLECTIONS: readonly Collection[] = [
 export const MORE_COLLECTIONS: readonly Collection[] = [
   {
     id: 'scifi',
-    icon: '🚀',
+    icon: 'theme-scifi',
     title: 'Verbluffende sciencefiction',
     short: 'Sciencefiction',
     subtitle: 'Andere werelden, grote vragen',
@@ -73,7 +75,7 @@ export const MORE_COLLECTIONS: readonly Collection[] = [
   },
   {
     id: 'lowlands',
-    icon: '🎞️', // not a flag: Windows shows flag emoji as letters
+    icon: 'theme-lowlands', // a bicycle: Belgian and Dutch without a flag
     title: 'Talent uit de Lage Landen',
     short: 'Lage Landen',
     subtitle: 'Belgische en Nederlandse films en series',
@@ -94,7 +96,7 @@ export const MORE_COLLECTIONS: readonly Collection[] = [
   },
   {
     id: 'animation',
-    icon: '🎨',
+    icon: 'theme-animation',
     title: 'Animatie voor groot en klein',
     short: 'Animatie',
     subtitle: 'Van Ghibli tot Pixar',
@@ -113,7 +115,7 @@ export const MORE_COLLECTIONS: readonly Collection[] = [
   },
   {
     id: 'crime',
-    icon: '🕵️',
+    icon: 'theme-crime',
     title: 'Spannende misdaadseries',
     short: 'Misdaad',
     subtitle: 'Eén aflevering is er nooit één',
@@ -132,7 +134,7 @@ export const MORE_COLLECTIONS: readonly Collection[] = [
   },
   {
     id: 'comedy',
-    icon: '😂',
+    icon: 'theme-comedy',
     title: 'Komedie',
     short: 'Komedie',
     subtitle: 'Gegarandeerd lachen',
@@ -151,7 +153,7 @@ export const MORE_COLLECTIONS: readonly Collection[] = [
   },
   {
     id: 'horror',
-    icon: '👻',
+    icon: 'theme-horror',
     title: 'Horror',
     short: 'Horror',
     subtitle: 'Met het licht aan kijken',
@@ -170,7 +172,7 @@ export const MORE_COLLECTIONS: readonly Collection[] = [
   },
   {
     id: 'romance',
-    icon: '💘',
+    icon: 'theme-romance',
     title: 'Romantiek',
     short: 'Romantiek',
     subtitle: 'Voor een avond in de zetel',
@@ -189,7 +191,7 @@ export const MORE_COLLECTIONS: readonly Collection[] = [
   },
   {
     id: 'documentary',
-    icon: '🌍',
+    icon: 'theme-documentary',
     title: 'Documentaires',
     short: 'Docu’s',
     subtitle: 'Echte verhalen, straffer dan fictie',
@@ -208,7 +210,7 @@ export const MORE_COLLECTIONS: readonly Collection[] = [
   },
   {
     id: 'war',
-    icon: '⚔️',
+    icon: 'theme-war',
     title: 'Oorlog & geschiedenis',
     short: 'Oorlog',
     subtitle: 'Verhalen die je niet vergeet',
@@ -227,7 +229,7 @@ export const MORE_COLLECTIONS: readonly Collection[] = [
   },
   {
     id: 'fantasy',
-    icon: '🐉',
+    icon: 'theme-fantasy',
     title: 'Fantasy',
     short: 'Fantasy',
     subtitle: 'Draken, magie en andere werelden',
