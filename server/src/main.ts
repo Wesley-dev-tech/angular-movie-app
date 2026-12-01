@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import { createApp } from './app.ts';
+import { FrankfurterRates } from './currency.ts';
 import { JsonFileFavorites } from './favorites.ts';
 import { OmdbClient } from './omdb.ts';
 import { JsonFileRatings } from './ratings.ts';
@@ -32,6 +33,7 @@ const app = createApp({
     deeplKey ? new DeepLTranslator({ apiKey: deeplKey }) : undefined,
     dataPath('translations.json'),
   ),
+  rates: new FrankfurterRates(),
   staticDir,
 });
 
