@@ -62,18 +62,23 @@
 .detail {
   container: detail / inline-size;
   display: grid;
-  grid-template-columns: 300px minmax(0, 1fr);
+  grid-template-columns: 320px minmax(0, 1fr);
   grid-template-areas:
     'poster main'
     'scores scores'
     'details details';
   gap: 2.5rem clamp(2rem, 4vw, 3.5rem);
-  /* The block beside the poster sits on the poster's bottom edge: both end on one line. */
-  align-items: end;
+  /*
+   * Poster and the block beside it share both edges: the kicker starts at the poster's top,
+   * the buttons end on its bottom (the block spreads over the poster's height). A taller
+   * block (e.g. 'Lees meer' opened) keeps the top line and simply runs on.
+   */
+  align-items: stretch;
 }
 
 .poster {
   grid-area: poster;
+  align-self: start;
   aspect-ratio: 2 / 3;
   overflow: hidden;
   border-radius: var(--radius);
@@ -99,6 +104,7 @@
   grid-area: main;
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
   gap: 1.5rem;
   min-width: 0;
   animation: fade-up 0.6s 0.1s ease both;
@@ -352,9 +358,9 @@ h1 {
   line-height: 1.7;
 }
 
-/* Long plots: show five lines and fade the last one out (no "…"); "Lees meer" opens it. */
+/* Long plots: show four lines and fade the last one out (no "…"); "Lees meer" opens it. */
 .plot.clamped {
-  max-height: calc(5 * 1.7em);
+  max-height: calc(4 * 1.7em);
   overflow: hidden;
   mask-image: linear-gradient(to bottom, #000 calc(100% - 1.7em), transparent);
 }
@@ -592,7 +598,7 @@ dd {
 /* Tablets: a slimmer poster column. */
 @media (max-width: 1024px) {
   .detail {
-    grid-template-columns: 240px minmax(0, 1fr);
+    grid-template-columns: 300px minmax(0, 1fr);
   }
 }
 
@@ -635,10 +641,17 @@ dd {
     display: contents;
   }
 
-  /* The title block ends where the poster ends: the tags sit on its bottom edge. */
+  /* Same rule as on desktop: kicker on the poster's top edge, the tags on its bottom edge. */
   .head {
     grid-area: head;
-    align-self: end;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .head .genres {
+    margin-top: auto;
+    padding-top: 0.75rem;
   }
 
   .story {

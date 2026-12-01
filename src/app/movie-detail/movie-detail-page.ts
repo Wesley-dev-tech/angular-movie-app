@@ -69,7 +69,7 @@ export class MovieDetailPage {
 
   /** Long plots are clamped to a few lines; "Lees meer" opens them. Resets per title. */
   protected readonly plotExpanded = linkedSignal({ source: this.imdbId, computation: () => false });
-  protected readonly plotIsLong = computed(() => (this.detail()?.plot?.length ?? 0) > 360);
+  protected readonly plotIsLong = computed(() => (this.detail()?.plot?.length ?? 0) > 280);
   protected readonly errorMessage = computed(() => {
     const err = this.movie.error();
     if (!err) return '';
