@@ -53,7 +53,7 @@ Alle kleuren staan als CSS-variabelen in `src/styles.css` (`--midnight`, `--oran
 ## Iconen
 
 **Thema's gebruiken emoji**, geen iconen: elk thema heeft een emoji die het in één oogopslag
-samenvat (🎬 📺 🚀 🚲 🎨 🕵️ 😂 👻 💘 🌍 🎖️ 🐉). Ze staan in een badge met een zachte tint van
+samenvat (🎬 📺 🚀 🍟 🎨 🕵️ 😂 👻 💘 🌍 🎖️ 🐉). Ze staan in een badge met een zachte tint van
 de themakleur (`emoji` en `tint` in `src/app/showcase/collections.ts`), zodat ze bij de
 donkere, ronde stijl van de app passen. Lettertype: `var(--font-emoji)` (native kleuremoji).
 

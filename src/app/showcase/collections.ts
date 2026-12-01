@@ -79,7 +79,7 @@ export const MORE_COLLECTIONS: readonly Collection[] = [
   },
   {
     id: 'lowlands',
-    emoji: '🚲',
+    emoji: '🍟', // frieten: Belgisch én Nederlands
     title: 'Talent uit de Lage Landen',
     short: 'Lage Landen',
     tint: ['#e6a100', '#ffd166'],
