@@ -184,6 +184,7 @@ h2 {
   place-items: center;
   width: 40px;
   height: 40px;
+  font-size: 18px; /* the chevron's size */
   padding: 0;
   border: 1px solid var(--border);
   border-radius: 50%;
@@ -351,6 +352,11 @@ h2 {
   }
   .fav {
     display: grid;
+  }
+  .nav-btn {
+    width: 34px;
+    height: 34px;
+    font-size: 15px;
   }
   .controls {
     position: static;

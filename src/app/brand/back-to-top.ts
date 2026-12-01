@@ -75,8 +75,8 @@ const SHOW_AFTER_PX = 400;
       .to-top {
         right: max(0.875rem, env(safe-area-inset-right));
         bottom: max(0.875rem, calc(env(safe-area-inset-bottom) + 0.5rem));
-        width: 46px;
-        height: 46px;
+        width: 44px;
+        height: 44px;
       }
     }
     @media (prefers-reduced-motion: reduce) {

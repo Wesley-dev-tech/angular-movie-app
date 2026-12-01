@@ -56,7 +56,7 @@ const DRAG_THRESHOLD = 6;
             (click)="page(-1)"
             [attr.aria-label]="prevLabel()"
           >
-            <app-icon name="chevron-left" size="20px" />
+            <app-icon name="chevron-left" size="1em" />
           </button>
           <button
             type="button"
@@ -65,7 +65,7 @@ const DRAG_THRESHOLD = 6;
             (click)="page(1)"
             [attr.aria-label]="nextLabel()"
           >
-            <app-icon name="chevron-right" size="20px" />
+            <app-icon name="chevron-right" size="1em" />
           </button>
         </div>
       </header>
@@ -154,6 +154,7 @@ const DRAG_THRESHOLD = 6;
       place-items: center;
       width: 40px;
       height: 40px;
+      font-size: 20px; /* the chevron's size */
       padding: 0;
       border: 1px solid var(--border);
       border-radius: 50%;
@@ -246,6 +247,12 @@ const DRAG_THRESHOLD = 6;
       }
       h2 {
         font-size: 1.15rem;
+      }
+      /* Small round buttons on phones: in proportion with the 1.15rem heading. */
+      .arrow {
+        width: 34px;
+        height: 34px;
+        font-size: 16px;
       }
       p {
         font-size: 0.85rem;

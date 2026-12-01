@@ -97,7 +97,7 @@ const ROTATE_MS = 8000;
 
       <div class="controls">
         <button type="button" class="nav-btn" (click)="go(-1)" aria-label="Vorige titel">
-          <app-icon name="chevron-left" size="18px" />
+          <app-icon name="chevron-left" size="1em" />
         </button>
         <div class="dots">
           @for (id of ids(); track id; let i = $index) {
@@ -112,7 +112,7 @@ const ROTATE_MS = 8000;
           }
         </div>
         <button type="button" class="nav-btn" (click)="go(1)" aria-label="Volgende titel">
-          <app-icon name="chevron-right" size="18px" />
+          <app-icon name="chevron-right" size="1em" />
         </button>
       </div>
     </section>
