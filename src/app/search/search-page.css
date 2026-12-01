@@ -590,44 +590,31 @@ h1 em {
  * the title on row 1, Type and Jaar as two equal columns on row 2.
  */
 @media (max-width: 640px) {
-  /* Jaar takes the width it needs, Type gets the rest (a theme name is longer). */
+  /*
+   * Phones: one line. The search field takes the space, Type and Jaar become two round
+   * glass icon buttons on the right (an orange dot when a filter is on; the chosen
+   * type/year also shows in the status heading above the results).
+   */
   .search-panel {
     --bar-h: 52px;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    border-radius: var(--radius);
+    align-items: center;
+    gap: 0.35rem;
+    padding-right: 0.45rem;
   }
   .field-query {
-    grid-column: 1 / -1;
-    padding-inline: 1rem 0.4rem;
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-inline: 1rem 0.25rem;
   }
   .field-query input {
     font-size: 1rem; /* 16px: iOS does not zoom in on focus */
   }
   .field-select {
-    min-height: 48px;
-    border-top: 1px solid var(--border);
+    flex: none;
+    min-height: 0;
   }
-  .field-select select {
-    height: 48px;
-    padding: 0 2.1rem 0 2.45rem;
-    font-size: 0.9rem;
-  }
-  .field-select .lead {
-    left: 0.85rem;
-  }
-  .field-select .chevron {
-    right: 0.8rem;
-  }
-  /* The divider before Type would sit on the panel edge; only Jaar keeps one. */
-  .field-query + .field::before {
+  .field + .field::before {
     content: none;
-  }
-  .field-select:nth-child(2) {
-    border-radius: 0 0 0 var(--radius);
-  }
-  .field-select:last-child {
-    border-radius: 0 0 var(--radius) 0;
   }
 }
 

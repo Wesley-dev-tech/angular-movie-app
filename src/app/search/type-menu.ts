@@ -432,11 +432,49 @@ let nextId = 0;
       }
     }
 
+    /* Phones: a round glass icon button; an orange dot when a type or theme is chosen. */
     @media (max-width: 640px) {
       .trigger {
-        gap: 0.45rem;
-        padding: 0 0.8rem 0 0.85rem;
-        font-size: 0.9rem;
+        position: relative;
+        display: grid;
+        place-items: center;
+        gap: 0;
+        width: var(--icon-btn);
+        height: var(--icon-btn);
+        min-height: 0;
+        padding: 0;
+        border-radius: 50%;
+        background: rgb(255 255 255 / 0.12);
+        box-shadow:
+          inset 0 0 0 1px rgb(255 255 255 / 0.22),
+          inset 0 1px 0 rgb(255 255 255 / 0.38);
+        -webkit-backdrop-filter: var(--glass-blur);
+        backdrop-filter: var(--glass-blur);
+      }
+      /* Only the symbol remains: the (hidden) text area must not push it off-centre. */
+      .current {
+        display: contents;
+      }
+      .text,
+      .chevron,
+      .clear-slot,
+      .clear {
+        display: none;
+      }
+      .lead,
+      .mini {
+        margin: 0;
+      }
+      :host(.is-set) .trigger::after {
+        content: '';
+        position: absolute;
+        top: 3px;
+        right: 3px;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--orange);
+        box-shadow: 0 0 0 2px var(--midnight-deep);
       }
       .panel {
         transform-origin: top center;

@@ -346,12 +346,41 @@ let nextId = 0;
     }
     /* Phones: same compact panel as on desktop (three columns, years close together),
        anchored on the right under the Jaar field. */
+    /* Phones: a round glass icon button; an orange dot when a year is chosen. */
     @media (max-width: 640px) {
       .trigger {
-        min-height: 48px;
-        gap: 0.5rem;
-        padding-inline: 0.85rem 0.8rem;
-        font-size: 0.9rem;
+        position: relative;
+        display: grid;
+        place-items: center;
+        gap: 0;
+        width: var(--icon-btn);
+        height: var(--icon-btn);
+        min-height: 0;
+        padding: 0;
+        border-radius: 50%;
+        background: rgb(255 255 255 / 0.12);
+        box-shadow:
+          inset 0 0 0 1px rgb(255 255 255 / 0.22),
+          inset 0 1px 0 rgb(255 255 255 / 0.38);
+        -webkit-backdrop-filter: var(--glass-blur);
+        backdrop-filter: var(--glass-blur);
+      }
+      .label,
+      .chevron,
+      .clear-slot,
+      .clear {
+        display: none;
+      }
+      .trigger.is-set::after {
+        content: '';
+        position: absolute;
+        top: 3px;
+        right: 3px;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--orange);
+        box-shadow: 0 0 0 2px var(--midnight-deep);
       }
     }
     /*

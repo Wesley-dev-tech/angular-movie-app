@@ -5,6 +5,7 @@ import {
   computed,
   inject,
   resource,
+  signal,
   viewChild,
 } from '@angular/core';
 import { MovieApi } from '../api/movie-api';
@@ -115,7 +116,19 @@ export class SearchPage {
     return [theme ?? type?.label, this.store.validYear()].filter(Boolean).join(' · ');
   });
 
+  /**
+   * Phones put the search field and two icon buttons on one line, which leaves the field
+   * narrow: there the placeholder is short, so it is never cut off.
+   */
+  private readonly fieldWidth = widthSignal([
+    ['(max-width: 349.98px)', 'tiny'],
+    ['(max-width: 420px)', 'narrow'],
+  ]);
+
   protected readonly placeholder = computed(() => {
+    const size = this.fieldWidth();
+    if (size === 'tiny') return 'Zoeken';
+    if (size === 'narrow') return 'Zoek een titel';
     const nouns: Record<MediaType, string> = {
       '': 'een film of serie',
       movie: 'films',
@@ -191,4 +204,16 @@ export class SearchPage {
       this.searchInput().nativeElement.focus();
     }
   }
+}
+
+/**
+ * A signal with the first matching label from a list of media queries ('' when none
+ * matches), kept up to date when the window is resized.
+ */
+function widthSignal(queries: [string, string][]) {
+  const lists = queries.map(([q, label]) => [matchMedia(q), label] as const);
+  const current = () => lists.find(([m]) => m.matches)?.[1] ?? '';
+  const value = signal(current());
+  for (const [m] of lists) m.addEventListener('change', () => value.set(current()));
+  return value.asReadonly();
 }
