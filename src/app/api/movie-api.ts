@@ -55,7 +55,11 @@ export class MovieApi {
   details(imdbId: string): Promise<MovieDetail> {
     let pending = this.detailCache.get(imdbId);
     if (!pending) {
-      pending = request<MovieDetail>(`${BASE}/movies/${encodeURIComponent(imdbId)}`, {});
+      // no-store: never reuse an old browser-cached answer (e.g. an English plot from
+      // before translation was switched on). This in-memory cache already avoids repeats.
+      pending = request<MovieDetail>(`${BASE}/movies/${encodeURIComponent(imdbId)}`, {
+        cache: 'no-store',
+      });
       remember(this.detailCache, imdbId, pending);
       // Do not keep failures: the next attempt should try again.
       pending.catch(() => this.detailCache.delete(imdbId));
@@ -107,17 +111,19 @@ interface RequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   body?: unknown;
   signal?: AbortSignal;
+  cache?: RequestCache;
 }
 
 async function request<T>(
   url: string,
-  { method = 'GET', body, signal }: RequestOptions,
+  { method = 'GET', body, signal, cache }: RequestOptions,
 ): Promise<T> {
   let res: Response;
   try {
     res = await fetch(url, {
       method,
       signal,
+      cache,
       headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
