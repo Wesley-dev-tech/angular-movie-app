@@ -30,12 +30,13 @@
 
 .back {
   display: inline-flex;
-  gap: 0.4rem;
+  align-items: center;
+  gap: 0.45rem;
   margin-bottom: 2rem;
   padding: 0.4rem 0.9rem;
   border: 1px solid var(--border);
   border-radius: 999px;
-  background: rgb(7 8 12 / 0.4);
+  background: rgb(7 14 34 / 0.4);
   backdrop-filter: blur(10px);
   color: var(--text-muted);
   font-size: 0.9rem;
@@ -83,7 +84,7 @@
   background: var(--bg-solid);
   box-shadow:
     0 40px 80px -20px rgb(0 0 0 / 0.9),
-    0 0 60px -20px rgb(255 140 90 / 0.4);
+    0 0 60px -20px rgb(255 122 26 / 0.4);
 }
 
 .poster img {
@@ -168,7 +169,7 @@ h1 {
   padding: 0.7rem 1.2rem 0.7rem 0.7rem;
   border: 1px solid var(--border);
   border-radius: 999px;
-  background: rgb(10 11 16 / 0.55);
+  background: rgb(9 17 40 / 0.55);
   backdrop-filter: blur(12px);
 }
 
@@ -278,7 +279,7 @@ dd {
   padding: 1.5rem;
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  background: rgb(10 11 16 / 0.55);
+  background: rgb(9 17 40 / 0.55);
   backdrop-filter: blur(12px);
 }
 

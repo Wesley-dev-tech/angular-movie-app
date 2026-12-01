@@ -8,10 +8,13 @@
     @if (isHome()) {
       <p class="eyebrow"><span class="dot"></span> Movies · Series · Episodes</p>
       <h1>
-        Every story,<br />
-        <em class="display gradient-text">in a flash.</em>
+        Which way<br />
+        <em class="gradient-text">tonight?</em>
       </h1>
-      <p class="tagline">Search hundreds of thousands of titles as you type.</p>
+      <p class="tagline">
+        Filmkompas points you to your next movie or series. Search as you type, or browse by type
+        and year.
+      </p>
     }
 
     <form class="search" role="search" (submit)="$event.preventDefault()">
@@ -33,9 +36,11 @@
         (keydown.escape)="clear()"
       />
       @if (store.loading()) {
-        <span class="spinner" aria-label="Loading"></span>
+        <app-logo class="spinner" [size]="22" [spinning]="true" label="Loading" />
       } @else if (store.query()) {
-        <button type="button" class="clear" (click)="clear()" aria-label="Clear search">✕</button>
+        <button type="button" class="clear" (click)="clear()" aria-label="Clear search">
+          <app-icon name="close" />
+        </button>
       }
     </form>
 
@@ -100,7 +105,7 @@
           }
         </span>
         <button type="button" class="btn btn-sm" (click)="store.clearFilters()">
-          ✕ Clear filters
+          <app-icon name="close" size="0.9em" /> Clear filters
         </button>
       } @else if (page && page.total) {
         <strong>{{ page.total.toLocaleString() }}</strong>
@@ -168,7 +173,7 @@
             [disabled]="page.page <= 1"
             (click)="goToPage(page.page - 1)"
           >
-            ← Previous
+            <app-icon name="arrow-left" /> Previous
           </button>
           <span class="pager-info">
             Page {{ page.page }}
@@ -182,7 +187,7 @@
             [disabled]="page.page >= page.totalPages"
             (click)="goToPage(page.page + 1)"
           >
-            Next →
+            Next <app-icon name="arrow-right" />
           </button>
         </nav>
       }

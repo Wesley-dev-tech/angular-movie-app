@@ -11,12 +11,13 @@ import {
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { MovieApi } from '../api/movie-api';
+import { Icon } from '../brand/icon';
 import { ApiError, MovieDetail, MovieSummary } from '../api/movie.models';
 import { SearchStore } from '../search/search.store';
 
 @Component({
   selector: 'app-movie-detail-page',
-  imports: [RouterLink],
+  imports: [RouterLink, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './movie-detail-page.html',
   styleUrl: './movie-detail-page.css',
@@ -122,7 +123,7 @@ export class MovieDetailPage {
   constructor() {
     effect(() => {
       const d = this.detail();
-      if (d) this.title.setTitle(`${d.title} (${d.year}) · Lumière`);
+      if (d) this.title.setTitle(`${d.title} (${d.year}) · Filmkompas`);
     });
   }
 }

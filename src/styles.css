@@ -1,33 +1,45 @@
+/*
+ * Filmkompas house style — see docs/huisstijl.md
+ * midnight #0B1530 · compass orange #FF7A1A · sun #FFD166 · mist #E8ECF7
+ */
 :root {
   color-scheme: dark;
 
-  --bg: #07080c;
-  --bg-raised: rgb(255 255 255 / 0.04);
-  --bg-solid: #10121a;
-  --bg-hover: rgb(255 255 255 / 0.08);
-  --border: rgb(255 255 255 / 0.09);
-  --border-strong: rgb(255 255 255 / 0.18);
-  --text: #f3f1ec;
-  --text-muted: #a5a8b8;
-  --text-dim: #6d7084;
+  /* brand palette */
+  --midnight: #0b1530;
+  --midnight-deep: #070e22;
+  --orange: #ff7a1a;
+  --sun: #ffd166;
+  --mist: #e8ecf7;
 
-  --accent: #ffb547; /* warm amber, like a projector bulb */
-  --accent-2: #ff4f81; /* magenta for gradients */
-  --accent-3: #7c5cff; /* violet for gradients */
-  --accent-ink: #1a1206;
-  --gradient: linear-gradient(120deg, var(--accent) 0%, var(--accent-2) 55%, var(--accent-3) 100%);
+  --bg: var(--midnight-deep);
+  --bg-raised: rgb(232 236 247 / 0.05);
+  --bg-solid: #13204a;
+  --bg-hover: rgb(232 236 247 / 0.1);
+  --border: rgb(232 236 247 / 0.1);
+  --border-strong: rgb(232 236 247 / 0.2);
+  --text: #f5f7fc;
+  --text-muted: #a9b3cf;
+  --text-dim: #6f7a99;
+
+  --accent: var(--orange);
+  --accent-2: #ffa23d; /* between orange and sun, for gradients */
+  --accent-3: var(--sun);
+  --accent-ink: #1f0e02;
+  --gradient: linear-gradient(120deg, var(--orange) 0%, var(--accent-2) 50%, var(--sun) 100%);
   --danger: #ff6b6b;
   --good: #3ddc84;
-  --mixed: #ffcc33;
+  --mixed: var(--sun);
 
-  --radius: 16px;
-  --radius-sm: 10px;
-  --shadow: 0 20px 45px -20px rgb(0 0 0 / 0.8);
-  --glow: 0 0 0 1px rgb(255 181 71 / 0.35), 0 18px 50px -12px rgb(255 79 129 / 0.35);
+  --radius: 22px;
+  --radius-sm: 14px;
+  --shadow: 0 20px 45px -20px rgb(2 6 20 / 0.9);
+  --glow: 0 0 0 2px rgb(255 122 26 / 0.55), 0 22px 50px -14px rgb(255 122 26 / 0.45);
   --content-width: 1240px;
 
-  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  --font-display: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --font-sans:
+    'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-display: var(--font-sans);
 
   font-family: var(--font-sans);
   font-size: 16px;
@@ -47,23 +59,29 @@ body {
   margin: 0;
   min-height: 100dvh;
   background:
-    radial-gradient(1200px 600px at 85% -10%, rgb(124 92 255 / 0.12), transparent 60%),
-    radial-gradient(900px 500px at -10% 10%, rgb(255 79 129 / 0.08), transparent 60%), var(--bg);
+    radial-gradient(1100px 600px at 85% -10%, rgb(255 122 26 / 0.12), transparent 60%),
+    radial-gradient(900px 600px at -10% 5%, rgb(64 110 255 / 0.16), transparent 60%),
+    linear-gradient(180deg, var(--midnight) 0%, var(--midnight-deep) 70%);
+  background-attachment: fixed;
 }
 
-/* Subtle film grain over everything. */
+/* A faint compass grid in the background: the brand's "map". */
 body::after {
   content: '';
   position: fixed;
   inset: 0;
-  z-index: 100;
+  z-index: -1;
   pointer-events: none;
-  opacity: 0.06;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.35;
+  background-image:
+    linear-gradient(rgb(232 236 247 / 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(232 236 247 / 0.035) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse at 50% 0%, #000 20%, transparent 70%);
 }
 
 ::selection {
-  background: rgb(255 181 71 / 0.35);
+  background: rgb(255 122 26 / 0.4);
 }
 
 a {
@@ -95,8 +113,8 @@ textarea {
 
 .display {
   font-family: var(--font-display);
-  font-weight: 400;
-  letter-spacing: -0.01em;
+  font-weight: 800;
+  letter-spacing: -0.03em;
 }
 
 .gradient-text {
@@ -144,7 +162,7 @@ textarea {
   background: var(--gradient);
   color: #fff;
   font-weight: 600;
-  box-shadow: 0 10px 30px -10px rgb(255 79 129 / 0.6);
+  box-shadow: 0 10px 30px -10px rgb(255 122 26 / 0.6);
 }
 
 .btn-primary:hover:not(:disabled) {

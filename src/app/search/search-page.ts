@@ -9,6 +9,8 @@ import {
 import { MediaType } from '../api/movie.models';
 import { COLLECTIONS } from '../showcase/collections';
 import { ShowcaseRow } from '../showcase/showcase-row';
+import { Icon } from '../brand/icon';
+import { Logo } from '../brand/logo';
 import { MovieCard } from './movie-card';
 import { SearchStore } from './search.store';
 
@@ -19,7 +21,7 @@ interface TypeOption {
 
 @Component({
   selector: 'app-search-page',
-  imports: [MovieCard, ShowcaseRow],
+  imports: [MovieCard, ShowcaseRow, Icon, Logo],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './search-page.html',
   styleUrl: './search-page.css',

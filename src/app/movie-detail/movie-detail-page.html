@@ -8,7 +8,7 @@
 }
 
 <div class="container page">
-  <a routerLink="/" class="back"><span aria-hidden="true">←</span> Back to discover</a>
+  <a routerLink="/" class="back"><app-icon name="arrow-left" /> Back to discover</a>
 
   @if (h) {
     <article class="detail">
@@ -26,7 +26,7 @@
           target="_blank"
           rel="noopener"
         >
-          Open on IMDb ↗
+          Open on IMDb <app-icon name="external" size="1em" />
         </a>
       </div>
 
@@ -53,8 +53,8 @@
                 <svg class="ring" viewBox="0 0 60 60" aria-hidden="true">
                   <defs>
                     <linearGradient id="ring-gradient" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0%" stop-color="#ffb547" />
-                      <stop offset="100%" stop-color="#ff4f81" />
+                      <stop offset="0%" stop-color="#ff7a1a" />
+                      <stop offset="100%" stop-color="#ffd166" />
                     </linearGradient>
                   </defs>
                   <circle class="ring-track" cx="30" cy="30" r="26" />

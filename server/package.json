@@ -2,7 +2,7 @@
   "name": "movie-search-api",
   "version": "0.0.0",
   "private": true,
-  "description": "REST API for Lumière: OMDb proxy + favorites",
+  "description": "REST API for Filmkompas: OMDb proxy + favorites",
   "type": "module",
   "engines": {
     "node": ">=24"

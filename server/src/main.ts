@@ -25,5 +25,5 @@ const app = createApp({
 });
 
 app.listen(port, () => {
-  console.log(`Lumière API listening on http://localhost:${port}/api`);
+  console.log(`Filmkompas API listening on http://localhost:${port}/api`);
 });

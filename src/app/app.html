@@ -1,14 +1,14 @@
 <header class="topbar">
   <div class="container topbar-inner">
-    <a routerLink="/" class="brand" aria-label="Lumière home">
-      <span class="brand-mark" aria-hidden="true"></span>
-      <span class="brand-name display">Lumière</span>
+    <a routerLink="/" class="brand" aria-label="Filmkompas home">
+      <app-logo [size]="34" />
+      <span class="wordmark">Film<span>kompas</span></span>
     </a>
 
     <nav class="nav" aria-label="Main">
-      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
-        >Discover</a
-      >
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+        Discover
+      </a>
     </nav>
   </div>
 </header>
@@ -19,7 +19,10 @@
 
 <footer class="footer">
   <div class="container footer-inner">
-    <span class="display brand-small">Lumière</span>
+    <span class="footer-brand">
+      <app-logo [size]="22" />
+      <span><strong>Filmkompas</strong> · your compass for film &amp; series</span>
+    </span>
     <span>
       Data &amp; posters from
       <a href="https://www.omdbapi.com" target="_blank" rel="noopener">OMDb API</a>

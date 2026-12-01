@@ -94,7 +94,7 @@ const TYPE_LABELS: Record<string, string> = {
     .card:hover .poster,
     .card:focus-visible .poster {
       transform: translateY(-6px) scale(1.02);
-      border-color: rgb(255 181 71 / 0.45);
+      border-color: rgb(255 209 102 / 0.45);
       box-shadow: var(--glow);
     }
     img {
@@ -115,8 +115,8 @@ const TYPE_LABELS: Record<string, string> = {
       padding: 1.25rem 1.25rem 5rem;
       text-align: center;
       background:
-        radial-gradient(circle at 30% 20%, rgb(255 181 71 / 0.25), transparent 55%),
-        radial-gradient(circle at 80% 90%, rgb(124 92 255 / 0.3), transparent 55%), var(--bg-solid);
+        radial-gradient(circle at 30% 20%, rgb(255 209 102 / 0.25), transparent 55%),
+        radial-gradient(circle at 80% 90%, rgb(64 110 255 / 0.3), transparent 55%), var(--bg-solid);
     }
     .placeholder svg {
       width: 40px;
@@ -135,8 +135,8 @@ const TYPE_LABELS: Record<string, string> = {
       inset: 0;
       background: linear-gradient(
         to top,
-        rgb(5 6 10 / 0.95) 0%,
-        rgb(5 6 10 / 0.4) 32%,
+        rgb(5 10 26 / 0.95) 0%,
+        rgb(5 10 26 / 0.4) 32%,
         transparent 55%
       );
     }
@@ -145,7 +145,7 @@ const TYPE_LABELS: Record<string, string> = {
       top: 0.6rem;
       padding: 0.15rem 0.55rem;
       border-radius: 999px;
-      background: rgb(8 9 14 / 0.6);
+      background: rgb(7 14 34 / 0.6);
       backdrop-filter: blur(8px);
       border: 1px solid rgb(255 255 255 / 0.12);
       font-size: 0.7rem;

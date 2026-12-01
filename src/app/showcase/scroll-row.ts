@@ -10,6 +10,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { Icon } from '../brand/icon';
 
 /** Pixels the pointer must move before a press becomes a drag (so clicks still work). */
 const DRAG_THRESHOLD = 6;
@@ -23,6 +24,7 @@ const DRAG_THRESHOLD = 6;
  */
 @Component({
   selector: 'app-scroll-row',
+  imports: [Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section [attr.aria-label]="heading()">
@@ -41,7 +43,7 @@ const DRAG_THRESHOLD = 6;
             (click)="page(-1)"
             [attr.aria-label]="prevLabel()"
           >
-            ‹
+            <app-icon name="chevron-left" size="20px" />
           </button>
           <button
             type="button"
@@ -50,7 +52,7 @@ const DRAG_THRESHOLD = 6;
             (click)="page(1)"
             [attr.aria-label]="nextLabel()"
           >
-            ›
+            <app-icon name="chevron-right" size="20px" />
           </button>
         </div>
       </header>
