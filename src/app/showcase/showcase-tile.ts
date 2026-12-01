@@ -23,33 +23,24 @@ import { MovieCard } from '../search/movie-card';
     }
   `,
   styles: `
+    /*
+     * Every tile has the same width in a row and a card is exactly its 2:3 poster, so all
+     * tiles are equally tall by themselves: no stretching to the row height needed.
+     */
     :host {
-      display: flex;
-      flex-direction: column;
+      display: block;
       min-width: 0;
       scroll-snap-align: start;
     }
-    app-movie-card {
-      flex: 1;
-    }
-    /* Same shape as a loaded card (poster + info strip), so the row doesn't jump. */
+    /*
+     * Same shape as a loaded card, so the row doesn't jump when posters arrive. The card is
+     * a 2:3 poster inside a 1px border; content-box puts the 2:3 inside the border here too.
+     */
     .skeleton {
-      display: flex;
-      flex: 1;
-      flex-direction: column;
-      overflow: hidden;
+      box-sizing: content-box;
+      aspect-ratio: 2 / 3;
       border: 1px solid var(--border);
       border-radius: var(--radius);
-    }
-    .skeleton::before {
-      content: '';
-      aspect-ratio: 1 / 1; /* same as the poster in MovieCard */
-    }
-    .skeleton::after {
-      content: '';
-      flex: 1;
-      min-height: 4.75rem; /* same as the card info area */
-      border-top: 1px solid var(--border);
     }
   `,
 })

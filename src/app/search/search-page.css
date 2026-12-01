@@ -494,6 +494,7 @@ h1 em {
 
 /* Same box as a loaded card: a 2:3 poster with the info as an overlay, no extra area. */
 .skeleton {
+  box-sizing: content-box; /* 2:3 inside the border, exactly like the card */
   aspect-ratio: 2 / 3;
   border: 1px solid var(--border);
   border-radius: var(--radius);

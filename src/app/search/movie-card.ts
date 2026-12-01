@@ -14,15 +14,17 @@ import { FavoriteButton } from '../favorites/favorite-button';
 import { RatingsStore } from '../ratings/ratings.store';
 
 /**
- * A title card with a fixed structure, so cards line up in rows and grids:
+ * A title card that is just the poster, at its natural 2:3 ratio, with the info on it:
  *
- *   ┌───────────────┐
- *   │ poster    ♥   │  only the heart and (if rated) your score sit on the poster
- *   │ [Jij ★ 4]     │
- *   ├───────────────┤
- *   │ Title…        │  one line (full title in the tooltip and aria-label)
- *   │ 2014 · Film ★8,7  year and type left, IMDb score right
- *   └───────────────┘
+ *   ┌──────────────┐
+ *   │ FILM       ♡ │  type chip top-left, centred on the heart top-right
+ *   │              │
+ *   │   (whole     │
+ *   │    poster)   │
+ *   │▓▓▓▓▓▓▓▓▓▓▓▓▓▓│  dark band over the bottom of the poster:
+ *   │ Inception    │  title on one line (full title in the tooltip and aria-label)
+ *   │ 2010   ★ 8,8 │  year left; IMDb score and (if rated) "Jij ★ 4" as pills right
+ *   └──────────────┘
  */
 @Component({
   selector: 'app-movie-card',
@@ -56,22 +58,24 @@ import { RatingsStore } from '../ratings/ratings.store';
               <span>Geen poster</span>
             </div>
           }
-          <span class="chip type" aria-hidden="true">{{ typeLabel() }}</span>
-          @if (myStars(); as mine) {
-            <span class="chip mine" aria-hidden="true">Jij ★ {{ mine }}</span>
-          }
-        </div>
+          <span class="type" aria-hidden="true">{{ typeLabel() }}</span>
 
-        <div class="body">
-          <h3 class="title" [title]="m.title">{{ m.title }}</h3>
-          <p class="meta">
-            <span class="year">{{ m.year }}</span>
-            @if (rating(); as r) {
-              <span class="imdb" aria-hidden="true">
-                <span class="star">★</span>{{ r.toLocaleString('nl-BE') }}
+          <div class="info">
+            <h3 class="title" [title]="m.title">{{ m.title }}</h3>
+            <p class="meta">
+              <span class="year">{{ m.year }}</span>
+              <span class="pills" aria-hidden="true">
+                @if (rating(); as r) {
+                  <span class="pill imdb"
+                    ><span class="star">★</span>{{ r.toLocaleString('nl-BE') }}</span
+                  >
+                }
+                @if (myStars(); as mine) {
+                  <span class="pill mine"><span class="who">Jij</span>★ {{ mine }}</span>
+                }
               </span>
-            }
-          </p>
+            </p>
+          </div>
         </div>
       </a>
       <div class="actions">
@@ -81,12 +85,15 @@ import { RatingsStore } from '../ratings/ratings.store';
   `,
   styles: `
     /*
-     * One inset for everything in the card (chips, heart, title, meta), so all edges line
-     * up; the type chip (28px) is centred on the heart (36px) by sitting 4px lower.
+     * One inset for everything on the card (type chip, heart, title, meta row), measured
+     * from the inside of the 1px border, so all edges line up. The type chip (28px) is
+     * centred on the heart (36px) by sitting 4px lower.
+     * The host is a size container, so narrow cards (phone rows and grids) can tighten up.
      */
     :host {
       --inset: 12px;
       display: block;
+      container: card / inline-size;
       animation: fade-up 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
       animation-delay: calc(min(var(--i, 0), 12) * 45ms);
     }
@@ -94,7 +101,6 @@ import { RatingsStore } from '../ratings/ratings.store';
     /* The whole card lifts on hover; the heart moves with it. */
     .frame {
       position: relative;
-      height: 100%;
       transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
     }
     .frame:hover,
@@ -102,15 +108,15 @@ import { RatingsStore } from '../ratings/ratings.store';
       transform: translateY(-5px);
     }
 
+    /* The card is just the poster: no separate info area, so it is never taller than it. */
     .card {
-      display: flex;
-      flex-direction: column;
-      height: 100%;
+      display: block;
       overflow: hidden;
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      background: var(--bg-solid);
+      background: #0e1838;
       box-shadow: var(--shadow);
+      color: var(--text);
       text-decoration: none;
       outline-offset: 4px;
       transition:
@@ -123,31 +129,31 @@ import { RatingsStore } from '../ratings/ratings.store';
       box-shadow: var(--glow);
     }
 
-    /* ── poster ── */
+    /* ── poster: the whole 2:3 poster, nothing cropped ── */
     .poster {
       position: relative;
-      /* Square crop of the 2:3 poster, so the whole card (poster + info) stays compact
-         instead of elongated. The crop keeps the top part, where faces and titles are. */
-      aspect-ratio: 1 / 1;
+      aspect-ratio: 2 / 3;
       overflow: hidden;
-      background: #0e1838;
     }
     img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: center 12%;
+      object-position: center;
       transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
     }
+    /* Only the image zooms; the info band is a sibling and stays put. */
     .frame:hover img {
       transform: scale(1.05);
     }
+    /* No poster: icon and label centred in the part between the chips and the info band. */
     .placeholder {
       display: grid;
       place-content: center;
       justify-items: center;
       gap: 0.5rem;
       height: 100%;
+      padding: 3.25rem 0 6.25rem;
       background:
         radial-gradient(circle at 30% 20%, rgb(255 122 26 / 0.18), transparent 55%),
         radial-gradient(circle at 80% 90%, rgb(64 110 255 / 0.22), transparent 55%);
@@ -164,43 +170,50 @@ import { RatingsStore } from '../ratings/ratings.store';
       letter-spacing: 0.08em;
       text-transform: uppercase;
     }
-    /* Chips on the poster: type top-left (opposite the heart), your score bottom-left. */
-    .chip {
-      position: absolute;
-      left: var(--inset);
-      display: inline-flex;
-      align-items: center;
-      height: 28px;
-      padding: 0 0.6rem;
-      border-radius: 999px;
-      font-size: 0.68rem;
-      font-weight: 800;
-      line-height: 1;
-      letter-spacing: 0.04em;
-    }
+
+    /* Type chip top-left, opposite the heart; on narrow cards it ellipsises before the heart. */
     .type {
+      position: absolute;
       top: calc(var(--inset) + 4px);
+      left: var(--inset);
+      max-width: calc(100% - 2 * var(--inset) - 36px - 8px);
+      height: 28px;
+      overflow: hidden;
+      padding: 0 0.6rem;
       border: 1px solid rgb(255 255 255 / 0.14);
+      border-radius: 999px;
       background: rgb(7 14 34 / 0.62);
       backdrop-filter: blur(8px);
       color: var(--text);
+      font-size: 0.68rem;
+      font-weight: 800;
+      line-height: 26px; /* 28px minus the border */
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      text-overflow: ellipsis;
       text-transform: uppercase;
-    }
-    .mine {
-      bottom: var(--inset);
-      background: var(--orange);
-      color: var(--accent-ink);
-      box-shadow: 0 4px 12px -4px rgb(0 0 0 / 0.6);
     }
 
     /*
-     * Info area with a fixed rhythm: title (one line), then one meta row with the year on
-     * the left and the IMDb score as a pill on the right. Same height on every card.
+     * Info band over the bottom of the poster: 2.5rem of fade above the text, then the
+     * title (20px) and the meta row (22px), 0.4rem apart, with the inset at the sides and
+     * the bottom. Every band is the same height (about 100px), with or without pills.
      */
-    .body {
+    .info {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      left: 0;
       display: grid;
-      gap: 0.45rem;
-      padding: 0.8rem var(--inset) 0.85rem;
+      gap: 0.4rem;
+      padding: 2.5rem var(--inset) var(--inset);
+      background: linear-gradient(
+        to top,
+        rgb(7 14 34 / 0.97) 0%,
+        rgb(7 14 34 / 0.9) 60%,
+        rgb(7 14 34 / 0) 100%
+      );
+      color: #fff;
     }
     .title {
       margin: 0;
@@ -211,44 +224,77 @@ import { RatingsStore } from '../ratings/ratings.store';
       letter-spacing: -0.01em;
       white-space: nowrap;
       text-overflow: ellipsis;
+      text-shadow: 0 1px 2px rgb(0 0 0 / 0.5);
     }
     .meta {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 0.5rem;
-      min-height: 22px; /* same height with or without a score pill */
+      height: 22px;
       margin: 0;
-      color: var(--text-muted);
+      color: rgb(232 236 247 / 0.75);
       font-size: 0.82rem;
       line-height: 1;
       font-variant-numeric: tabular-nums;
     }
+    /* The year gives way (ellipsis) before the pills do. */
     .year {
+      min-width: 0;
       overflow: hidden;
       white-space: nowrap;
       text-overflow: ellipsis;
     }
-    .imdb {
-      display: inline-flex;
+    .pills {
+      display: flex;
       flex: none;
+      gap: 0.3rem;
+    }
+    .pill {
+      display: inline-flex;
       align-items: center;
-      gap: 0.25rem;
+      gap: 0.2rem;
       height: 22px;
-      padding: 0 0.5rem;
+      padding: 0 0.45rem;
       border-radius: 999px;
-      background: rgb(255 209 102 / 0.12);
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .imdb {
+      border: 1px solid rgb(255 209 102 / 0.28);
+      background: rgb(7 14 34 / 0.6);
       color: var(--sun);
-      font-weight: 700;
+    }
+    .mine {
+      background: var(--orange);
+      color: var(--accent-ink);
+      font-size: 0.75rem;
     }
     .star {
       font-size: 0.85em;
     }
 
+    /* Heart top-right, on the same inset as the rest (+1px for the card border). */
     .actions {
       position: absolute;
-      top: var(--inset);
-      right: var(--inset);
+      top: calc(var(--inset) + 1px);
+      right: calc(var(--inset) + 1px);
+    }
+
+    /* Narrow cards (phone rows and grids): "★ 4" instead of "Jij ★ 4", tighter pills. */
+    @container card (width < 180px) {
+      .who {
+        display: none;
+      }
+      .meta {
+        gap: 0.35rem;
+      }
+      .pills {
+        gap: 0.25rem;
+      }
+      .pill {
+        padding: 0 0.35rem;
+      }
     }
   `,
 })
