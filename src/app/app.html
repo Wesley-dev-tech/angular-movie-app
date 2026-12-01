@@ -17,7 +17,9 @@
       <a routerLink="/mijn-lijst" routerLinkActive="active">
         Mijn lijst
         @if (favorites.count(); as n) {
-          <span class="badge" [attr.aria-label]="n + (n === 1 ? ' favoriet' : ' favorieten')">{{ n }}</span>
+          <span class="badge" [attr.aria-label]="n + (n === 1 ? ' favoriet' : ' favorieten')">{{
+            n
+          }}</span>
         }
       </a>
     </nav>

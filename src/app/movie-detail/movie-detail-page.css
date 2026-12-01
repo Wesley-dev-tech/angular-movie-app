@@ -83,11 +83,27 @@
     margin-bottom: 1.25rem;
   }
   .scores {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 0.5rem;
   }
   .score {
     min-height: 64px;
-    padding-right: 1rem;
+    padding-right: 0.75rem;
+    gap: 0.6rem;
+  }
+  .score small {
+    font-size: 0.72rem;
+  }
+  .my-score {
+    display: flex;
+  }
+  .credits {
+    grid-template-columns: 1fr;
+    gap: 0.1rem;
+  }
+  .credits dd {
+    margin-bottom: 0.6rem;
   }
 }
 
