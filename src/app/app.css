@@ -59,7 +59,8 @@
   justify-content: center;
   gap: 0.45rem;
   min-height: 40px; /* touch target */
-  padding: 0 0.95rem;
+  --item-pad: 0.95rem;
+  padding: 0 var(--item-pad);
   border-radius: 999px;
   color: var(--text-muted);
   font-size: 0.92rem;
@@ -105,15 +106,23 @@
   translate: 0 1px;
 }
 
+/*
+ * The count sits on the heart's top-right corner instead of taking room in the line,
+ * so all three menu items have exactly the same spacing.
+ */
 .badge {
-  min-width: 1.35rem;
-  padding: 0 0.4rem;
+  position: absolute;
+  top: 3px;
+  left: calc(var(--item-pad) + 11px); /* item padding + most of the 18px heart */
+  min-width: 1.05rem;
+  padding: 0 0.25rem;
+  border: 2px solid var(--midnight);
   border-radius: 999px;
   background: var(--orange);
   color: var(--accent-ink);
-  font-size: 0.72rem;
+  font-size: 0.62rem;
   font-weight: 800;
-  line-height: 1.35rem;
+  line-height: calc(1.05rem - 4px);
   text-align: center;
 }
 
@@ -155,7 +164,7 @@ main {
 /* ── tablets ──────────────────────────────────────────────── */
 @media (max-width: 760px) {
   .nav a {
-    padding-inline: 0.8rem;
+    --item-pad: 0.8rem;
   }
 }
 
