@@ -19,20 +19,6 @@
   letter-spacing: -0.04em;
 }
 
-.count {
-  display: inline-grid;
-  place-items: center;
-  min-width: 2.2rem;
-  height: 2.2rem;
-  padding: 0 0.7rem;
-  border-radius: 999px;
-  background: var(--orange);
-  color: var(--accent-ink);
-  font-size: 1rem;
-  font-weight: 800;
-  letter-spacing: 0;
-}
-
 /* ── toolbar ──────────────────────────────────────────────── */
 /*
  * Filter and sort side by side, centred, equally wide (as wide as the wider one) and as
@@ -223,13 +209,6 @@
 
   .head {
     margin-bottom: 1.25rem;
-  }
-
-  .count {
-    min-width: 1.9rem;
-    height: 1.9rem;
-    padding: 0 0.55rem;
-    font-size: 0.9rem;
   }
 
   /*

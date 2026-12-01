@@ -150,32 +150,6 @@
   height: 18px;
 }
 
-/* The favourites count: a small pill right after the label, centred on its capitals. */
-.badge {
-  --badge-h: 16px;
-  box-sizing: border-box;
-  height: var(--badge-h);
-  min-width: var(--badge-h);
-  padding: 0 5px;
-  border-radius: calc(var(--badge-h) / 2);
-  background: var(--orange);
-  color: var(--accent-ink);
-  font-size: 0.62rem;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  line-height: var(--badge-h);
-  text-align: center;
-}
-
-/* Where supported, centre the digits on their cap height instead of the font's line box. */
-@supports (text-box: trim-both cap alphabetic) {
-  .badge {
-    padding-block: calc((var(--badge-h) - 1cap) / 2);
-    line-height: 1;
-    text-box: trim-both cap alphabetic;
-  }
-}
-
 main {
   flex: 1;
 }
@@ -246,19 +220,6 @@ main:focus {
     font-weight: 600;
     letter-spacing: 0.01em;
   }
-  /*
-   * The count sits on the heart's top-right corner (2px from the item's top, 5px right of
-   * the heart's centre). Its ring ends at 20px; the label starts ~28px down, so they never touch.
-   */
-  .badge {
-    --badge-h: 16px;
-    position: absolute;
-    top: 2px;
-    left: calc(50% + 5px);
-    padding-inline: 4px;
-    box-shadow: 0 0 0 2px var(--midnight);
-    font-size: 0.6rem;
-  }
   .footer {
     margin-top: 3rem;
   }
@@ -298,9 +259,6 @@ main:focus {
   .nav a {
     width: 44px;
     padding: 0;
-  }
-  .badge {
-    left: calc(50% + 3px);
   }
   .nav .label {
     position: absolute;

@@ -3,7 +3,6 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Icon } from './brand/icon';
 import { BackToTop } from './brand/back-to-top';
 import { Logo } from './brand/logo';
-import { FavoritesStore } from './favorites/favorites.store';
 import { SearchStore } from './search/search.store';
 
 @Component({
@@ -15,7 +14,6 @@ import { SearchStore } from './search/search.store';
 })
 export class App {
   private readonly search = inject(SearchStore);
-  protected readonly favorites = inject(FavoritesStore);
   /** For the copyright line in the footer. */
   protected readonly year = new Date().getFullYear();
 
