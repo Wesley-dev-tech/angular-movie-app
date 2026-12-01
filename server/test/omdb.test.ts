@@ -40,3 +40,21 @@ describe('OMDb cache', () => {
     assert.equal(omdb.calls(), 2);
   });
 });
+
+describe('several API keys', () => {
+  test('when the first key hits its limit, the next key is used', async () => {
+    const used: string[] = [];
+    const fn = (async (url: URL) => {
+      const key = new URL(url).searchParams.get('apikey') ?? '';
+      used.push(key);
+      const body = key === 'a' ? { Response: 'False', Error: 'Request limit reached!' } : movie;
+      return new Response(JSON.stringify(body));
+    }) as unknown as typeof fetch;
+    const client = new OmdbClient({ apiKey: 'a, b', fetchFn: fn });
+    assert.equal((await client.details('tt0816692')).title, 'Interstellar');
+    assert.deepEqual(used, ['a', 'b']);
+    // The used-up key rests: the next request goes straight to the second key.
+    await client.details('tt1375666');
+    assert.deepEqual(used, ['a', 'b', 'b']);
+  });
+});

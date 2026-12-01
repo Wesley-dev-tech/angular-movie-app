@@ -58,6 +58,7 @@ interface CacheEntry {
 }
 
 export interface OmdbOptions {
+  /** One key, or several separated by commas: when one hits its daily limit the next is used. */
   apiKey: string;
   /** How long a response is cached, in ms. Saves the 1,000 requests/day quota. */
   ttlMs?: number;
@@ -75,14 +76,19 @@ export interface OmdbOptions {
  * instead of an error: titles that were seen before keep working.
  */
 export class OmdbClient implements MovieSource {
-  private readonly apiKey: string;
+  private readonly keys: string[];
+  /** Key → time it may be tried again (after its daily limit or a rejection). */
+  private readonly resting = new Map<string, number>();
   private readonly ttlMs: number;
   private readonly fetchFn: typeof fetch;
   private readonly cache: JsonCollection<CacheEntry>;
 
   constructor(options: OmdbOptions) {
-    if (!options.apiKey) throw new Error('OMDB_API_KEY is not set');
-    this.apiKey = options.apiKey;
+    this.keys = options.apiKey
+      .split(',')
+      .map((k) => k.trim())
+      .filter(Boolean);
+    if (this.keys.length === 0) throw new Error('OMDB_API_KEY is not set');
     this.ttlMs = options.ttlMs ?? 3 * 24 * 60 * 60_000; // titles rarely change
     this.cache = new JsonCollection<CacheEntry>((e) => e.key, options.cacheFile);
     this.fetchFn = options.fetchFn ?? fetch;
@@ -120,13 +126,12 @@ export class OmdbClient implements MovieSource {
     const url = new URL(BASE_URL);
     for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
     const cacheKey = url.search; // without the key
-    url.searchParams.set('apikey', this.apiKey);
 
     const hit = await this.cache.get(cacheKey);
     if (hit && hit.expires > Date.now()) return hit.value as T;
 
     try {
-      const body = await this.fetchFromOmdb<T>(url, signal);
+      const body = await this.fetchWithAnyKey<T>(url, signal);
       await this.cache.set({ key: cacheKey, expires: Date.now() + this.ttlMs, value: body });
       return body;
     } catch (err) {
@@ -135,6 +140,34 @@ export class OmdbClient implements MovieSource {
       if (stale && !signal?.aborted) return hit.value as T;
       throw err;
     }
+  }
+
+  /** Is this title cached and still fresh? (used to warm the cache without double fetches) */
+  async isCached(imdbId: string): Promise<boolean> {
+    const url = new URL(BASE_URL);
+    url.searchParams.set('i', imdbId);
+    url.searchParams.set('plot', 'full');
+    const hit = await this.cache.get(url.search);
+    return !!hit && hit.expires > Date.now();
+  }
+
+  /** Tries the keys in turn; a key that hit its daily limit rests until the next UTC day. */
+  private async fetchWithAnyKey<T>(base: URL, signal?: AbortSignal): Promise<T> {
+    let lastError: unknown = new HttpError(503, 'UPSTREAM_LIMIT', 'De daglimiet van OMDb is bereikt.');
+    for (const key of this.keys) {
+      if ((this.resting.get(key) ?? 0) > Date.now()) continue;
+      const url = new URL(base);
+      url.searchParams.set('apikey', key);
+      try {
+        return await this.fetchFromOmdb<T>(url, signal);
+      } catch (err) {
+        const code = err instanceof HttpError ? err.code : '';
+        if (code !== 'UPSTREAM_LIMIT' && code !== 'UPSTREAM_AUTH') throw err;
+        this.resting.set(key, code === 'UPSTREAM_LIMIT' ? nextUtcDay() : Date.now() + 3_600_000);
+        lastError = err;
+      }
+    }
+    throw lastError;
   }
 
   private async fetchFromOmdb<T>(url: URL, signal?: AbortSignal): Promise<T> {
@@ -152,6 +185,12 @@ export class OmdbClient implements MovieSource {
     if (body.Response === 'False') throw mapOmdbError(body.Error);
     return body;
   }
+}
+
+/** Midnight UTC after now: when OMDb's daily counter starts again (roughly). */
+function nextUtcDay(): number {
+  const d = new Date();
+  return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1);
 }
 
 function mapOmdbError(message: string): HttpError {

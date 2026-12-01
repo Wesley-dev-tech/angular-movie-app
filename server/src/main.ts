@@ -4,6 +4,7 @@ import { JsonFileFavorites } from './favorites.ts';
 import { OmdbClient } from './omdb.ts';
 import { JsonFileRatings } from './ratings.ts';
 import { DeepLTranslator, MovieLocalizer } from './translate.ts';
+import { keepWarm } from './warm.ts';
 
 const port = Number(process.env['PORT'] ?? 3000);
 const apiKey = process.env['OMDB_API_KEY'] ?? '';
@@ -24,8 +25,10 @@ if (!deeplKey) {
 }
 const staticDir = fileURLToPath(new URL('../../dist/movie-search/browser', import.meta.url));
 
+const movies = new OmdbClient({ apiKey, cacheFile: dataPath('omdb-cache.json') });
+
 const app = createApp({
-  movies: new OmdbClient({ apiKey, cacheFile: dataPath('omdb-cache.json') }),
+  movies,
   favorites: new JsonFileFavorites(dataPath('favorites.json')),
   ratings: new JsonFileRatings(dataPath('ratings.json')),
   localizer: new MovieLocalizer(
@@ -37,4 +40,6 @@ const app = createApp({
 
 app.listen(port, () => {
   console.log(`Filmkompas API listening on http://localhost:${port}/api`);
+  // Every home-page title in the disk cache, so the home page loads even without quota.
+  keepWarm(movies, fileURLToPath(new URL('../../src/app/showcase/collections.ts', import.meta.url)));
 });
