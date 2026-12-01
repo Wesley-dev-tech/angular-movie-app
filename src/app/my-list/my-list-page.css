@@ -95,12 +95,11 @@
 }
 
 .sort {
-  display: flex;
   align-items: center;
-  gap: 0.6rem;
 }
 
 .sort-label {
+  padding: 0 0.6rem 0 0.85rem;
   color: var(--text-dim);
   font-size: 0.8rem;
   font-weight: 700;

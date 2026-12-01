@@ -65,28 +65,27 @@
             }
           </div>
 
-          <div class="sort">
+          <!-- One pill, like the filter above: the label "Sorteer" sits inside it. -->
+          <div class="segmented sort" role="radiogroup" aria-labelledby="sort-label">
             <span class="sort-label" id="sort-label">Sorteer</span>
-            <div class="segmented" role="radiogroup" aria-labelledby="sort-label">
-              <button
-                type="button"
-                role="radio"
-                [attr.aria-checked]="ratingSort() === 'stars'"
-                [class.active]="ratingSort() === 'stars'"
-                (click)="ratingSort.set('stars')"
-              >
-                Hoogste
-              </button>
-              <button
-                type="button"
-                role="radio"
-                [attr.aria-checked]="ratingSort() === 'recent'"
-                [class.active]="ratingSort() === 'recent'"
-                (click)="ratingSort.set('recent')"
-              >
-                Recentst
-              </button>
-            </div>
+            <button
+              type="button"
+              role="radio"
+              [attr.aria-checked]="ratingSort() === 'stars'"
+              [class.active]="ratingSort() === 'stars'"
+              (click)="ratingSort.set('stars')"
+            >
+              Hoogste
+            </button>
+            <button
+              type="button"
+              role="radio"
+              [attr.aria-checked]="ratingSort() === 'recent'"
+              [class.active]="ratingSort() === 'recent'"
+              (click)="ratingSort.set('recent')"
+            >
+              Recentst
+            </button>
           </div>
         </div>
 
