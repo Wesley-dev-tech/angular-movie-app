@@ -269,7 +269,8 @@ h2 {
     background: linear-gradient(180deg, rgb(7 14 34 / 0.6), rgb(7 14 34 / 0.92));
   }
   .inner {
-    grid-template-columns: 112px minmax(0, 1fr);
+    /* Poster about a third of the width, 2:3, so it carries the frame as on desktop. */
+    grid-template-columns: clamp(7.5rem, 34%, 9.5rem) minmax(0, 1fr);
     grid-template-areas:
       'poster head'
       'plot plot'
@@ -277,7 +278,7 @@ h2 {
     grid-template-rows: auto minmax(0, 1fr) auto;
     align-items: start;
     gap: 0 1rem;
-    --frame-h: 460px;
+    --frame-h: 500px;
     padding: 1.25rem 1.25rem 0.75rem;
   }
   .inner.no-poster {
