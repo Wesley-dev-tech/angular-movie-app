@@ -1,23 +1,30 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { App } from './app';
+import { ApiKeyStore } from './omdb/api-key.store';
 
 describe('App', () => {
   beforeEach(async () => {
+    localStorage.clear();
     await TestBed.configureTestingModule({
       imports: [App],
+      providers: [provideRouter([])],
     }).compileComponents();
   });
 
-  it('should create the app', () => {
-    const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
-  });
-
-  it('should render title', async () => {
+  it('asks for an API key when none is stored', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, movie-search');
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('app-api-key-setup')).toBeTruthy();
+  });
+
+  it('shows the router outlet once a key is set', async () => {
+    TestBed.inject(ApiKeyStore).set('abc12345');
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('app-api-key-setup')).toBeNull();
+    expect(el.querySelector('router-outlet')).toBeTruthy();
   });
 });
