@@ -284,10 +284,14 @@ h1 em {
  * 12 themes in fixed columns, so every row is full: 4 x 3 on desktop, 3 x 4 on tablets
  * (see the < 1024px query) and 2 x 6 on phones (see the <= 640px query).
  */
+/*
+ * Theme grid, compact so the twelve themes never become a long list:
+ * desktop 6 × 2, tablets 4 × 3 (3 × 4 when narrower), phones 2 × 6 slim one-line tiles.
+ */
 .theme-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.85rem;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.75rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -298,21 +302,18 @@ h1 em {
   min-width: 0;
 }
 
-/*
- * Desktop and tablet: [badge] [name / count]. align-content keeps name and count together
- * as one centred block, also when a taller neighbour stretches the tile.
- */
+/* Desktop and tablet: badge and count on top, the name below on one line. */
 .theme-tile {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   grid-template-areas:
-    'icon name'
-    'icon count';
-  align-content: center;
+    'icon count'
+    'name name';
+  align-content: start;
   align-items: center;
-  gap: 0.15rem 0.85rem;
+  gap: 0.65rem 0.5rem;
   width: 100%;
-  padding: 0.85rem 1rem;
+  padding: 0.8rem 0.85rem;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   background: var(--bg-raised);
@@ -339,10 +340,10 @@ h1 em {
   grid-area: icon;
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
+  width: 40px;
+  height: 40px;
   border: 1px solid color-mix(in srgb, var(--tint-a, var(--orange)) 45%, transparent);
-  border-radius: 14px;
+  border-radius: 12px;
   background: linear-gradient(
     135deg,
     color-mix(in srgb, var(--tint-a, var(--orange)) 32%, transparent),
@@ -359,21 +360,18 @@ h1 em {
   transform: rotate(-6deg) scale(1.08);
 }
 
-/* Never cut a theme name off: wrap to a second line, hyphenate long Dutch words. */
+/* One line, never cut: the columns are wide enough for the longest short name. */
 .theme-name {
   grid-area: name;
-  align-self: end;
-  min-width: 0;
+  font-size: 0.95rem;
   font-weight: 700;
   line-height: 1.25;
-  overflow-wrap: break-word;
-  hyphens: auto;
-  text-wrap: balance;
+  white-space: nowrap;
 }
 
 .theme-count {
   grid-area: count;
-  align-self: start;
+  justify-self: end;
   color: var(--text-dim);
   font-size: 0.8rem;
   line-height: 1.3;
@@ -566,8 +564,13 @@ h1 em {
 }
 
 /* ── tablets ──────────────────────────────────────────────── */
-/* 641px to 1023px: three theme columns, four full rows. */
+/* Tablets: four theme columns (three full rows), three when narrower (four rows). */
 @media (width < 1024px) {
+  .theme-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (width < 700px) {
   .theme-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -636,35 +639,36 @@ h1 em {
     border-radius: 0 0 var(--radius) 0;
   }
 
-  /*
-   * Theme tiles: two columns, six full rows. Badge and count share the top line, the name
-   * gets the full tile width below them and wraps there when needed.
-   */
+}
+
+/* Phones: two columns of slim one-line tiles, [badge] name; the count is left out. */
+@media (max-width: 560px) {
   .theme-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.6rem;
+    gap: 0.5rem;
   }
   .theme-tile {
-    grid-template-areas:
-      'icon count'
-      'name name';
-    align-content: start;
-    gap: 0.55rem 0.75rem;
-    padding: 0.75rem;
+    grid-template-areas: 'icon name';
+    gap: 0.55rem;
+    padding: 0.45rem 0.6rem 0.45rem 0.45rem;
   }
   .theme-icon {
-    width: 42px;
-    height: 42px;
-    border-radius: 12px;
-    font-size: 22px;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
   }
   .theme-count {
-    justify-self: end;
-    align-self: center;
+    display: none;
   }
   .theme-name {
-    align-self: start;
-    font-size: 0.95rem;
+    font-size: 0.875rem;
+  }
+}
+
+/* Very narrow phones: two columns no longer fit the longest names on one line. */
+@media (width < 360px) {
+  .theme-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
