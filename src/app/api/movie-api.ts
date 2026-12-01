@@ -42,7 +42,7 @@ export class MovieApi {
     const key = searchKey(params);
     const hit = this.searchCache.get(key);
     if (hit) return hit;
-    const result = await request<SearchResult>(`${BASE}/movies?${key}`, { signal });
+    const result = await request<SearchResult>(`${BASE}/${key}`, { signal });
     remember(this.searchCache, key, result);
     return result;
   }
@@ -139,11 +139,16 @@ export function abortableDelay(ms: number, signal: AbortSignal): Promise<void> {
   });
 }
 
+/**
+ * Path + query string for a search. Without a title it becomes a discover request
+ * (browse by type and/or year), because OMDb itself can only search by title.
+ */
 function searchKey({ query, type, year, page }: SearchParams): string {
-  const qs = new URLSearchParams({ search: query, page: String(page) });
+  const qs = new URLSearchParams(query ? { search: query } : {});
   if (type) qs.set('type', type);
   if (year) qs.set('year', year);
-  return qs.toString();
+  qs.set('page', String(page));
+  return `${query ? 'movies' : 'discover'}?${qs}`;
 }
 
 /** Insert into a Map used as a small LRU-ish cache (drops the oldest entry). */

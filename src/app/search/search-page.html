@@ -26,7 +26,7 @@
         type="search"
         autocomplete="off"
         spellcheck="false"
-        placeholder="Search a movie or series…"
+        [placeholder]="placeholder()"
         autofocus
         [value]="store.query()"
         (input)="setQuery(searchInput.value)"
@@ -92,12 +92,22 @@
     @let error = store.error();
 
     <p class="status" aria-live="polite">
-      @if (page && page.total > 0) {
+      @if (store.mode() === 'discover') {
+        <span class="discover-label">
+          Browsing <em class="display query">{{ filterLabel() }}</em>
+          @if (page) {
+            <span class="dim">&nbsp;· page {{ page.page }}</span>
+          }
+        </span>
+        <button type="button" class="btn btn-sm" (click)="store.clearFilters()">
+          ✕ Clear filters
+        </button>
+      } @else if (page && page.total) {
         <strong>{{ page.total.toLocaleString() }}</strong>
         {{ page.total === 1 ? 'result' : 'results' }} for
         <em class="display query">“{{ store.query().trim() }}”</em>
         @if (page.totalPages > 1) {
-          <span class="dim">· page {{ page.page }} of {{ page.totalPages }}</span>
+          <span class="dim">&nbsp;· page {{ page.page }} of {{ page.totalPages }}</span>
         }
       } @else if (store.tooShort()) {
         Keep typing…
@@ -131,13 +141,17 @@
           <li class="skeleton shimmer"></li>
         }
       </ul>
-    } @else if (page && page.total === 0) {
+    } @else if (page && page.items.length === 0) {
       <div class="message">
         <span class="message-icon">🔍</span>
         <h3>No titles found</h3>
-        <p>
-          Nothing matches “{{ store.query().trim() }}”. Check the spelling or loosen the filters.
-        </p>
+        @if (store.mode() === 'discover') {
+          <p>Nothing found for {{ filterLabel() }}. Try another year or type.</p>
+        } @else {
+          <p>
+            Nothing matches “{{ store.query().trim() }}”. Check the spelling or loosen the filters.
+          </p>
+        }
       </div>
     } @else if (page) {
       <ul class="grid" [class.stale]="store.loading()">
@@ -156,9 +170,12 @@
           >
             ← Previous
           </button>
-          <span class="pager-info"
-            >{{ page.page }} <span class="dim">/ {{ page.totalPages }}</span></span
-          >
+          <span class="pager-info">
+            Page {{ page.page }}
+            @if (page.total !== null) {
+              <span class="dim">/ {{ page.totalPages }}</span>
+            }
+          </span>
           <button
             type="button"
             class="btn"

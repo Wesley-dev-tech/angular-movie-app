@@ -47,8 +47,25 @@ export class SearchPage {
   protected readonly showSkeletons = computed(() => this.store.loading() && !this.store.visible());
   protected readonly skeletons = Array.from({ length: 10 }, (_, i) => i);
 
-  /** No search going on: show the curated movie and series rows instead. */
-  protected readonly isHome = computed(() => this.store.query().trim().length === 0);
+  /** No title and no filters: show the curated movie and series rows instead. */
+  protected readonly isHome = computed(() => this.store.mode() === 'home');
+
+  /** The active filters in words, e.g. "Series · 2008". */
+  protected readonly filterLabel = computed(() => {
+    const type = this.typeOptions.find((o) => o.value && o.value === this.store.type());
+    return [type?.label, this.store.validYear()].filter(Boolean).join(' · ');
+  });
+
+  protected readonly placeholder = computed(() => {
+    const nouns: Record<MediaType, string> = {
+      '': 'a movie or series',
+      movie: 'movies',
+      series: 'series',
+      episode: 'episodes by series title',
+    };
+    const year = this.store.validYear();
+    return `Search ${nouns[this.store.type()]}${year ? ` from ${year}` : ''}…`;
+  });
 
   /** Blurred poster of the first hit, used as ambient light behind the hero. */
   protected readonly ambientPoster = computed(() => {

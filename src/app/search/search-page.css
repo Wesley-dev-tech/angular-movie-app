@@ -393,3 +393,12 @@ h1 em {
     opacity: 0;
   }
 }
+
+.discover-label {
+  margin-right: 0.75rem;
+}
+
+.btn-sm {
+  padding: 0.3rem 0.8rem;
+  font-size: 0.82rem;
+}

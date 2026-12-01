@@ -16,7 +16,9 @@ export interface MovieSummary {
 
 export interface SearchResult {
   items: MovieSummary[];
-  total: number;
+  /** Unknown (null) when browsing by type/year via /api/discover. */
+  total: number | null;
+  hasMore?: boolean;
   page: number;
   totalPages: number;
 }

@@ -19,7 +19,8 @@ export class SearchStore {
   readonly year = signal('');
 
   private readonly trimmedQuery = computed(() => this.query().trim());
-  private readonly validYear = computed(() => (/^\d{4}$/.test(this.year()) ? this.year() : ''));
+  /** The year filter, only when it is a complete 4-digit year. */
+  readonly validYear = computed(() => (/^\d{4}$/.test(this.year()) ? this.year() : ''));
 
   /** Back to page 1 whenever the query or a filter changes. */
   readonly page = linkedSignal({
@@ -33,6 +34,20 @@ export class SearchStore {
     return q.length > 0 && q.length < MIN_QUERY_LENGTH;
   });
 
+  readonly hasFilters = computed(() => !!this.type() || !!this.validYear());
+
+  /**
+   * - `search`: a title is typed (type/year narrow it down)
+   * - `discover`: no title, but a type and/or year is set: browse by filter
+   * - `home`: nothing set: show the curated rows
+   */
+  readonly mode = computed<'search' | 'discover' | 'home'>(() => {
+    const q = this.trimmedQuery();
+    if (q.length >= MIN_QUERY_LENGTH) return 'search';
+    if (q.length === 0 && this.hasFilters()) return 'discover';
+    return 'home';
+  });
+
   // ── async data ──────────────────────────────────────────────
   private lastTerms = '';
 
@@ -41,11 +56,13 @@ export class SearchStore {
    * loader (via `abortSignal`) and starts a new one. The loader first waits
    * DEBOUNCE_MS, so fast typing aborts during the wait and sends no request.
    * Paging skips the wait, because a click should respond at once.
+   * Without a title, the API's discover endpoint is used (see MovieApi).
    */
   readonly results = resource({
     params: (): SearchParams | undefined => {
-      const query = this.trimmedQuery();
-      if (query.length < MIN_QUERY_LENGTH) return undefined;
+      const mode = this.mode();
+      if (mode === 'home') return undefined;
+      const query = mode === 'search' ? this.trimmedQuery() : '';
       return { query, type: this.type(), year: this.validYear(), page: this.page() };
     },
     loader: async ({ params, abortSignal }) => {
@@ -84,5 +101,10 @@ export class SearchStore {
   goToPage(page: number): void {
     const total = this.visible()?.totalPages ?? 1;
     this.page.set(Math.min(Math.max(1, page), total));
+  }
+
+  clearFilters(): void {
+    this.type.set('');
+    this.year.set('');
   }
 }
