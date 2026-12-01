@@ -314,9 +314,9 @@ h1 em {
 }
 
 /*
- * Theme badge: like an app icon. A rounded square in the theme's own colour
- * (gradient --tint-a → --tint-b, set per theme in collections.ts), a white icon,
- * a soft highlight on top and a coloured glow below.
+ * Theme badge: the theme's emoji on a soft tint of its own colour (--tint-a/-b, set
+ * per theme in collections.ts). The emoji keeps its own colours; the tint ties it to
+ * the theme and to the app's dark, rounded style.
  */
 .theme-icon {
   grid-area: icon;
@@ -324,24 +324,22 @@ h1 em {
   place-items: center;
   width: 48px;
   height: 48px;
+  border: 1px solid color-mix(in srgb, var(--tint-a, var(--orange)) 45%, transparent);
   border-radius: 14px;
-  background:
-    linear-gradient(180deg, rgb(255 255 255 / 0.22), transparent 55%),
-    linear-gradient(135deg, var(--tint-a, var(--orange)), var(--tint-b, var(--sun)));
-  color: #fff;
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.35),
-    0 8px 18px -8px var(--tint-a, var(--orange));
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--tint-a, var(--orange)) 32%, transparent),
+    color-mix(in srgb, var(--tint-b, var(--sun)) 14%, transparent)
+  );
+  font-family: var(--font-emoji);
+  font-size: 26px;
+  line-height: 1;
   transition: transform 0.25s cubic-bezier(0.3, 1.5, 0.5, 1);
-}
-
-.theme-icon app-icon {
-  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.25));
 }
 
 .theme-tile:hover .theme-icon,
 .theme-tile:focus-visible .theme-icon {
-  transform: rotate(-6deg) scale(1.06);
+  transform: rotate(-6deg) scale(1.08);
 }
 
 /* Never cut a theme name off: wrap to a second line, hyphenate long Dutch words. */
@@ -592,6 +590,7 @@ h1 em {
     width: 42px;
     height: 42px;
     border-radius: 12px;
+    font-size: 22px;
   }
   .theme-count {
     justify-self: end;

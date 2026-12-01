@@ -301,8 +301,12 @@ h2 {
     margin-top: 0.5rem;
     font-size: 0.82rem;
   }
+  /* No separators on phones: a wrapped line would start with a stray "·". */
+  .meta {
+    column-gap: 0.75rem;
+  }
   .meta span + span::before {
-    margin-right: 0.5rem;
+    content: none;
   }
   .plot {
     grid-area: plot;

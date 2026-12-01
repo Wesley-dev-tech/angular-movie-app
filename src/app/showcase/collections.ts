@@ -1,9 +1,8 @@
-import type { IconName } from '../brand/icon';
-
 /** Hand-picked titles for the home page. IMDb ids, shown in this order. */
 export interface Collection {
   id: string;
-  icon: IconName;
+  /** Emoji that sums up the theme, shown in a badge in the theme colour. */
+  emoji: string;
   title: string;
   /** Short name for the theme tiles (fits on a phone). */
   short: string;
@@ -16,7 +15,7 @@ export interface Collection {
 export const COLLECTIONS: readonly Collection[] = [
   {
     id: 'movies',
-    icon: 'theme-movies',
+    emoji: '🎬',
     title: 'Iconische films',
     short: 'Iconische films',
     tint: ['#ff7a1a', '#ffb347'],
@@ -36,7 +35,7 @@ export const COLLECTIONS: readonly Collection[] = [
   },
   {
     id: 'series',
-    icon: 'theme-series',
+    emoji: '📺',
     title: 'Series om te bingen',
     short: 'Bingeseries',
     tint: ['#3d6bff', '#7aa5ff'],
@@ -60,7 +59,7 @@ export const COLLECTIONS: readonly Collection[] = [
 export const MORE_COLLECTIONS: readonly Collection[] = [
   {
     id: 'scifi',
-    icon: 'theme-scifi',
+    emoji: '🚀',
     title: 'Verbluffende sciencefiction',
     short: 'Sciencefiction',
     tint: ['#7b5cff', '#b18cff'],
@@ -80,7 +79,7 @@ export const MORE_COLLECTIONS: readonly Collection[] = [
   },
   {
     id: 'lowlands',
-    icon: 'theme-lowlands', // a bicycle: Belgian and Dutch without a flag
+    emoji: '🚲',
     title: 'Talent uit de Lage Landen',
     short: 'Lage Landen',
     tint: ['#e6a100', '#ffd166'],
@@ -102,7 +101,7 @@ export const MORE_COLLECTIONS: readonly Collection[] = [
   },
   {
     id: 'animation',
-    icon: 'theme-animation',
+    emoji: '🎨',
     title: 'Animatie voor groot en klein',
     short: 'Animatie',
     tint: ['#14a8e6', '#6fd6ff'],
@@ -122,7 +121,7 @@ export const MORE_COLLECTIONS: readonly Collection[] = [
   },
   {
     id: 'crime',
-    icon: 'theme-crime',
+    emoji: '🕵️',
     title: 'Spannende misdaadseries',
     short: 'Misdaad',
     tint: ['#4f5f8f', '#8796c4'],
@@ -142,7 +141,7 @@ export const MORE_COLLECTIONS: readonly Collection[] = [
   },
   {
     id: 'comedy',
-    icon: 'theme-comedy',
+    emoji: '😂',
     title: 'Komedie',
     short: 'Komedie',
     tint: ['#7cbf33', '#bfe57a'],
@@ -162,7 +161,7 @@ export const MORE_COLLECTIONS: readonly Collection[] = [
   },
   {
     id: 'horror',
-    icon: 'theme-horror',
+    emoji: '👻',
     title: 'Horror',
     short: 'Horror',
     tint: ['#d93b40', '#ff7a7a'],
@@ -182,7 +181,7 @@ export const MORE_COLLECTIONS: readonly Collection[] = [
   },
   {
     id: 'romance',
-    icon: 'theme-romance',
+    emoji: '💘',
     title: 'Romantiek',
     short: 'Romantiek',
     tint: ['#ff4f81', '#ff97b4'],
@@ -202,7 +201,7 @@ export const MORE_COLLECTIONS: readonly Collection[] = [
   },
   {
     id: 'documentary',
-    icon: 'theme-documentary',
+    emoji: '🌍',
     title: 'Documentaires',
     short: 'Docu’s',
     tint: ['#1f9d66', '#5fd39c'],
@@ -222,7 +221,7 @@ export const MORE_COLLECTIONS: readonly Collection[] = [
   },
   {
     id: 'war',
-    icon: 'theme-war',
+    emoji: '🎖️',
     title: 'Oorlog & geschiedenis',
     short: 'Oorlog',
     tint: ['#7d6e43', '#b7a46a'],
@@ -242,7 +241,7 @@ export const MORE_COLLECTIONS: readonly Collection[] = [
   },
   {
     id: 'fantasy',
-    icon: 'theme-fantasy',
+    emoji: '🐉',
     title: 'Fantasy',
     short: 'Fantasy',
     tint: ['#a744d1', '#dc8cf2'],

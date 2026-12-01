@@ -8,28 +8,16 @@ import {
   faArrowLeft,
   faArrowRight,
   faArrowUpRightFromSquare,
-  faBicycle,
   faCalendarDays,
-  faChampagneGlasses,
   faCheck,
   faChevronLeft,
   faChevronRight,
-  faClapperboard,
-  faFaceGrinSquintTears,
   faFilter,
-  faFingerprint,
-  faHatWizard,
   faHeart,
   faHouse,
-  faJetFighter,
   faMagnifyingGlass,
   faPlay,
-  faSkull,
   faStar,
-  faTv,
-  faUserAstronaut,
-  faVideo,
-  faWandMagicSparkles,
   faXmark,
 } from '@fortawesome/free-solid-svg-icons';
 
@@ -52,18 +40,6 @@ export type IconName =
   | 'calendar'
   | 'filter'
   // themes
-  | 'theme-movies'
-  | 'theme-series'
-  | 'theme-scifi'
-  | 'theme-lowlands'
-  | 'theme-animation'
-  | 'theme-crime'
-  | 'theme-comedy'
-  | 'theme-horror'
-  | 'theme-romance'
-  | 'theme-documentary'
-  | 'theme-war'
-  | 'theme-fantasy'
   // brand
   | 'compass'
   | 'spotlight'
@@ -179,19 +155,6 @@ const GLYPHS: Record<IconName, Glyph> = {
   play: fa(faPlay),
   calendar: fa(faCalendarDays),
   filter: fa(faFilter),
-  // Theme icons: plain Font Awesome shapes, chosen to read at a glance.
-  'theme-movies': fa(faClapperboard),
-  'theme-series': fa(faTv),
-  'theme-scifi': fa(faUserAstronaut),
-  'theme-lowlands': fa(faBicycle), // the fiets: Belgian and Dutch without a flag
-  'theme-animation': fa(faWandMagicSparkles),
-  'theme-crime': fa(faFingerprint),
-  'theme-comedy': fa(faFaceGrinSquintTears),
-  'theme-horror': fa(faSkull),
-  'theme-romance': fa(faChampagneGlasses),
-  'theme-documentary': fa(faVideo),
-  'theme-war': fa(faJetFighter),
-  'theme-fantasy': fa(faHatWizard),
   compass: BRAND.compass,
   spotlight: BRAND.spotlight,
   reel: BRAND.reel,

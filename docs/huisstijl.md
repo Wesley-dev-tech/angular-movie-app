@@ -52,6 +52,11 @@ Alle kleuren staan als CSS-variabelen in `src/styles.css` (`--midnight`, `--oran
 
 ## Iconen
 
+**Thema's gebruiken emoji**, geen iconen: elk thema heeft een emoji die het in één oogopslag
+samenvat (🎬 📺 🚀 🚲 🎨 🕵️ 😂 👻 💘 🌍 🎖️ 🐉). Ze staan in een badge met een zachte tint van
+de themakleur (`emoji` en `tint` in `src/app/showcase/collections.ts`), zodat ze bij de
+donkere, ronde stijl van de app passen. Lettertype: `var(--font-emoji)` (native kleuremoji).
+
 Eén component voor alle iconen: `<app-icon name="heart" size="20px" />`
 (`src/app/brand/icon.ts`). Iconen zijn gevuld (solid), nemen de tekstkleur over
 (`currentColor`) en zijn decoratief (`aria-hidden`): zet de betekenis in de tekst of in een
@@ -110,18 +115,6 @@ wegspringende popcornkorrel). Regels:
 | `play`                           | FA `play`                                                   | trailer, afspelen            |
 | `calendar`                       | FA `calendar-days`                                          | jaar, releasedatum           |
 | `filter`                         | FA `filter`                                                 | filters                      |
-| `theme-movies`                   | FA `clapperboard`                                           | Iconische films              |
-| `theme-series`                   | FA `tv`                                                     | Bingeseries                  |
-| `theme-scifi`                    | FA `user-astronaut`                                         | Sciencefiction               |
-| `theme-lowlands`                 | FA `bicycle` (de fiets)                                     | Lage Landen (geen vlaggen)   |
-| `theme-animation`                | FA `wand-magic-sparkles`                                    | Animatie                     |
-| `theme-crime`                    | FA `fingerprint`                                            | Misdaad                      |
-| `theme-comedy`                   | FA `face-grin-squint-tears`                                 | Komedie                      |
-| `theme-horror`                   | FA `skull`                                                  | Horror                       |
-| `theme-romance`                  | FA `champagne-glasses`                                      | Romantiek                    |
-| `theme-documentary`              | FA `video`                                                  | Docu's                       |
-| `theme-war`                      | FA `jet-fighter`                                            | Oorlog                       |
-| `theme-fantasy`                  | FA `hat-wizard`                                             | Fantasy                      |
 | `compass`                        | eigen: kompas (naald 35°, oranje noordpunt, zoals het logo) | merk, "ontdek", richting     |
 | `spotlight`                      | eigen: spot met lichtbundel en oranje ster                  | "In de kijker"               |
 | `reel`                           | eigen: filmrol met oranje as                                | films                        |

@@ -10,7 +10,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { Icon, IconName } from '../brand/icon';
+import { Icon } from '../brand/icon';
 
 /** Pixels the pointer must move before a press becomes a drag (so clicks still work). */
 const DRAG_THRESHOLD = 6;
@@ -32,15 +32,14 @@ const DRAG_THRESHOLD = 6;
       <header>
         <div class="titles">
           <h2>
-            @if (icon(); as name) {
+            @if (emoji(); as e) {
               <span
                 class="heading-badge"
                 aria-hidden="true"
                 [style.--tint-a]="tint()?.[0]"
                 [style.--tint-b]="tint()?.[1]"
+                >{{ e }}</span
               >
-                <app-icon [name]="name" size="17px" />
-              </span>
             }
             <span>{{ heading() }}</span>
           </h2>
@@ -120,19 +119,23 @@ const DRAG_THRESHOLD = 6;
       line-height: 1.2;
       letter-spacing: -0.02em;
     }
-    /* Same badge as the theme tiles, smaller: theme colour, white icon. */
+    /* Same badge as the theme tiles, smaller: emoji on a soft tint of the theme colour. */
     .heading-badge {
       display: inline-grid;
       flex: none;
       place-items: center;
-      width: 32px;
-      height: 32px;
+      width: 34px;
+      height: 34px;
+      border: 1px solid color-mix(in srgb, var(--tint-a, var(--orange)) 45%, transparent);
       border-radius: 10px;
-      background:
-        linear-gradient(180deg, rgb(255 255 255 / 0.22), transparent 55%),
-        linear-gradient(135deg, var(--tint-a, var(--orange)), var(--tint-b, var(--sun)));
-      color: #fff;
-      box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35);
+      background: linear-gradient(
+        135deg,
+        color-mix(in srgb, var(--tint-a, var(--orange)) 32%, transparent),
+        color-mix(in srgb, var(--tint-b, var(--sun)) 14%, transparent)
+      );
+      font-family: var(--font-emoji);
+      font-size: 18px;
+      line-height: 1;
     }
     p {
       margin: 0.2rem 0 0;
@@ -254,8 +257,8 @@ const DRAG_THRESHOLD = 6;
 })
 export class ScrollRow {
   readonly heading = input.required<string>();
-  /** Optional icon, shown in orange before the heading. */
-  readonly icon = input<IconName | undefined>(undefined);
+  /** Optional emoji, shown in a badge in the theme colour before the heading. */
+  readonly emoji = input<string | undefined>(undefined);
   /** Badge colours for the icon (gradient from → to); orange → sun when not set. */
   readonly tint = input<readonly [string, string] | undefined>(undefined);
   readonly subtitle = input('');

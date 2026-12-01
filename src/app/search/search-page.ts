@@ -50,6 +50,8 @@ export class SearchPage {
   protected readonly moreCollections = MORE_COLLECTIONS;
   protected readonly spotlightIds = SPOTLIGHT_IDS;
   protected readonly themes = ALL_THEMES;
+  /** Badge colours for the "Jouw favorieten" row (rose, like the heart). */
+  protected readonly favoritesTint = ['#ff4f81', '#ff97b4'] as const;
 
   protected readonly typeOptions: TypeOption[] = [
     { value: '', label: 'Alle types' },
