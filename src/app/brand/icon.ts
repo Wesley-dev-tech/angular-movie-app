@@ -182,15 +182,15 @@ const GLYPHS: Record<IconName, Glyph> = {
     viewBox: '0 0 256 256',
     paths: [
       // Dutch flag on the left pole: red, white, blue (horizontal bands)
-      { d: 'M24,40L88,40L96,66.67L32,66.67Z', fill: '#ae1c28', opacity: 0.9 },
-      { d: 'M32,66.67L96,66.67L104,93.33L40,93.33Z', fill: '#f4f4f4', opacity: 0.9 },
-      { d: 'M40,93.33L104,93.33L112,120L48,120Z', fill: '#21468b', opacity: 0.9 },
+      { d: 'M12,32L88,32L96.67,66.67L20.67,66.67Z', fill: '#ae1c28' },
+      { d: 'M20.67,66.67L96.67,66.67L105.33,101.33L29.33,101.33Z', fill: '#f4f4f4' },
+      { d: 'M29.33,101.33L105.33,101.33L114,136L38,136Z', fill: '#21468b' },
       // Belgian flag on the right pole: black, yellow, red (bands along the pole)
-      { d: 'M168,40L189.33,40L165.33,120L144,120Z', fill: '#1b1b1b', opacity: 0.9 },
-      { d: 'M189.33,40L210.67,40L186.67,120L165.33,120Z', fill: '#fdda24', opacity: 0.9 },
-      { d: 'M210.67,40L232,40L208,120L186.67,120Z', fill: '#ef3340', opacity: 0.9 },
-      { d: 'M140.8,216L88,40H24L48,120H112', stroke: true },
-      { d: 'M115.2,216L168,40H232L208,120H144', stroke: true },
+      { d: 'M168,32L193.33,32L167.33,136L142,136Z', fill: '#1b1b1b' },
+      { d: 'M193.33,32L218.67,32L192.67,136L167.33,136Z', fill: '#fdda24' },
+      { d: 'M218.67,32L244,32L218,136L192.67,136Z', fill: '#ef3340' },
+      { d: 'M136,224L88,32H12L38,136H114', stroke: true },
+      { d: 'M120,224L168,32H244L218,136H142', stroke: true },
     ],
   },
 };
