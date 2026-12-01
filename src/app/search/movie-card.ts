@@ -2,10 +2,18 @@ import { ChangeDetectionStrategy, Component, computed, input, linkedSignal } fro
 import { RouterLink } from '@angular/router';
 import { MovieSummary } from '../api/movie.models';
 
+const TYPE_LABELS: Record<string, string> = {
+  movie: 'Movie',
+  series: 'Series',
+  episode: 'Episode',
+  game: 'Game',
+};
+
 @Component({
   selector: 'app-movie-card',
   imports: [RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[style.--i]': 'index()' },
   template: `
     @let m = movie();
     <a
@@ -17,103 +25,158 @@ import { MovieSummary } from '../api/movie.models';
         @if (posterUrl(); as src) {
           <img
             [src]="src"
-            [alt]="'Poster of ' + m.title"
+            alt=""
             loading="lazy"
             decoding="async"
             (error)="posterFailed.set(true)"
           />
         } @else {
           <div class="placeholder" aria-hidden="true">
-            <span>🎬</span>
-            {{ m.title }}
+            <svg viewBox="0 0 24 24">
+              <rect x="3" y="4" width="18" height="16" rx="2" />
+              <path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4" />
+            </svg>
+            <span>No poster</span>
           </div>
         }
-        <span class="badge">{{ m.type }}</span>
-      </div>
-      <div class="meta">
-        <h3>{{ m.title }}</h3>
-        <p>{{ m.year }}</p>
+        <div class="shade" aria-hidden="true"></div>
+
+        <span class="chip type">{{ typeLabel() }}</span>
+        @if (rating(); as r) {
+          <span class="chip rating"><b>★</b> {{ r.toFixed(1) }}</span>
+        }
+
+        <div class="caption">
+          <h3>{{ m.title }}</h3>
+          <p>{{ m.year }}</p>
+        </div>
       </div>
     </a>
   `,
   styles: `
-    .card {
-      display: flex;
-      flex-direction: column;
-      height: 100%;
-      border-radius: var(--radius);
-      overflow: hidden;
-      background: var(--bg-raised);
-      border: 1px solid var(--border);
-      text-decoration: none;
-      transition:
-        transform 0.2s ease,
-        border-color 0.2s,
-        box-shadow 0.2s;
+    :host {
+      display: block;
+      animation: fade-up 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+      animation-delay: calc(min(var(--i, 0), 12) * 45ms);
     }
-    .card:hover,
-    .card:focus-visible {
-      transform: translateY(-4px);
-      border-color: #3a3f52;
-      box-shadow: var(--shadow);
+    .card {
+      display: block;
+      border-radius: var(--radius);
+      text-decoration: none;
+      outline-offset: 4px;
     }
     .poster {
       position: relative;
       aspect-ratio: 2 / 3;
-      background: #1a1d26;
+      overflow: hidden;
+      border-radius: var(--radius);
+      background: var(--bg-solid);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      transition:
+        transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+        box-shadow 0.35s,
+        border-color 0.35s;
+    }
+    .card:hover .poster,
+    .card:focus-visible .poster {
+      transform: translateY(-6px) scale(1.02);
+      border-color: rgb(255 181 71 / 0.45);
+      box-shadow: var(--glow);
     }
     img {
       width: 100%;
       height: 100%;
       object-fit: cover;
+      transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+    .card:hover img {
+      transform: scale(1.07);
     }
     .placeholder {
       display: grid;
       place-content: center;
+      justify-items: center;
       gap: 0.5rem;
       height: 100%;
-      padding: 1rem;
+      padding: 1.25rem 1.25rem 5rem;
       text-align: center;
-      color: var(--text-dim);
-      font-size: 0.85rem;
+      background:
+        radial-gradient(circle at 30% 20%, rgb(255 181 71 / 0.25), transparent 55%),
+        radial-gradient(circle at 80% 90%, rgb(124 92 255 / 0.3), transparent 55%), var(--bg-solid);
+    }
+    .placeholder svg {
+      width: 40px;
+      fill: none;
+      stroke: rgb(255 255 255 / 0.45);
+      stroke-width: 1.4;
     }
     .placeholder span {
-      font-size: 2rem;
+      color: var(--text-dim);
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
     }
-    .badge {
+    .shade {
       position: absolute;
-      top: 0.5rem;
-      left: 0.5rem;
-      padding: 0.1rem 0.5rem;
+      inset: 0;
+      background: linear-gradient(
+        to top,
+        rgb(5 6 10 / 0.95) 0%,
+        rgb(5 6 10 / 0.4) 32%,
+        transparent 55%
+      );
+    }
+    .chip {
+      position: absolute;
+      top: 0.6rem;
+      padding: 0.15rem 0.55rem;
       border-radius: 999px;
-      background: rgb(0 0 0 / 0.7);
-      backdrop-filter: blur(6px);
+      background: rgb(8 9 14 / 0.6);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgb(255 255 255 / 0.12);
       font-size: 0.7rem;
       font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.03em;
     }
-    .meta {
-      padding: 0.7rem 0.8rem 0.9rem;
+    .type {
+      left: 0.6rem;
+      text-transform: uppercase;
+    }
+    .rating {
+      right: 0.6rem;
+    }
+    .rating b {
+      color: var(--accent);
+    }
+    .caption {
+      position: absolute;
+      inset: auto 0 0;
+      padding: 0.9rem;
     }
     h3 {
       margin: 0;
-      font-size: 0.95rem;
-      line-height: 1.3;
+      font-size: 0.98rem;
+      font-weight: 600;
+      line-height: 1.25;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
     p {
-      margin: 0.2rem 0 0;
+      margin: 0.15rem 0 0;
       color: var(--text-muted);
-      font-size: 0.85rem;
+      font-size: 0.82rem;
     }
   `,
 })
 export class MovieCard {
   readonly movie = input.required<MovieSummary>();
+  /** Optional IMDb rating (only known for full details, not for search hits). */
+  readonly rating = input<number | null>(null);
+  /** Position in a list, used to stagger the fade-in. */
+  readonly index = input(0);
 
   /** Resets to false whenever the card gets a different movie. */
   protected readonly posterFailed = linkedSignal({
@@ -123,4 +186,8 @@ export class MovieCard {
 
   /** The poster URL, or null when there is none or it failed to load. */
   protected readonly posterUrl = computed(() => (this.posterFailed() ? null : this.movie().poster));
+
+  protected readonly typeLabel = computed(
+    () => TYPE_LABELS[this.movie().type] ?? this.movie().type,
+  );
 }
