@@ -80,7 +80,12 @@ import { RatingsStore } from '../ratings/ratings.store';
     </article>
   `,
   styles: `
+    /*
+     * One inset for everything in the card (chips, heart, title, meta), so all edges line
+     * up; the type chip (28px) is centred on the heart (36px) by sitting 4px lower.
+     */
     :host {
+      --inset: 12px;
       display: block;
       animation: fade-up 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
       animation-delay: calc(min(var(--i, 0), 12) * 45ms);
@@ -162,10 +167,10 @@ import { RatingsStore } from '../ratings/ratings.store';
     /* Chips on the poster: type top-left (opposite the heart), your score bottom-left. */
     .chip {
       position: absolute;
-      left: 0.6rem;
+      left: var(--inset);
       display: inline-flex;
       align-items: center;
-      height: 24px;
+      height: 28px;
       padding: 0 0.6rem;
       border-radius: 999px;
       font-size: 0.68rem;
@@ -174,7 +179,7 @@ import { RatingsStore } from '../ratings/ratings.store';
       letter-spacing: 0.04em;
     }
     .type {
-      top: 0.6rem;
+      top: calc(var(--inset) + 4px);
       border: 1px solid rgb(255 255 255 / 0.14);
       background: rgb(7 14 34 / 0.62);
       backdrop-filter: blur(8px);
@@ -182,7 +187,7 @@ import { RatingsStore } from '../ratings/ratings.store';
       text-transform: uppercase;
     }
     .mine {
-      bottom: 0.6rem;
+      bottom: var(--inset);
       background: var(--orange);
       color: var(--accent-ink);
       box-shadow: 0 4px 12px -4px rgb(0 0 0 / 0.6);
@@ -195,7 +200,7 @@ import { RatingsStore } from '../ratings/ratings.store';
     .body {
       display: grid;
       gap: 0.45rem;
-      padding: 0.8rem 0.9rem 0.85rem;
+      padding: 0.8rem var(--inset) 0.85rem;
     }
     .title {
       margin: 0;
@@ -242,8 +247,8 @@ import { RatingsStore } from '../ratings/ratings.store';
 
     .actions {
       position: absolute;
-      top: 0.6rem;
-      right: 0.6rem;
+      top: var(--inset);
+      right: var(--inset);
     }
   `,
 })
