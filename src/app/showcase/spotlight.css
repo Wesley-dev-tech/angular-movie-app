@@ -318,7 +318,7 @@ h2 {
   .actions {
     display: grid;
     grid-area: actions;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.5rem), 1fr));
+    grid-template-columns: 1fr 1fr; /* side by side; the favorite button uses its short label here */
     gap: 0.5rem;
     margin-top: 1rem;
   }

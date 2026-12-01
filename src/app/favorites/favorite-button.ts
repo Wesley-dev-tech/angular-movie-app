@@ -22,11 +22,25 @@ import { FavoritesStore } from './favorites.store';
         />
       </svg>
       @if (variant() === 'full') {
-        <span>{{ active() ? 'Bewaard als favoriet' : 'Bewaar als favoriet' }}</span>
+        <span class="long">{{ active() ? 'Bewaard als favoriet' : 'Bewaar als favoriet' }}</span>
+        @if (shortOnPhone()) {
+          <span class="short">{{ active() ? 'Bewaard' : 'Bewaren' }}</span>
+        }
       }
     </button>
   `,
   styles: `
+    .short {
+      display: none;
+    }
+    @media (max-width: 640px) {
+      .long:has(+ .short) {
+        display: none;
+      }
+      .short {
+        display: inline;
+      }
+    }
     :host {
       display: contents;
     }
@@ -115,6 +129,8 @@ export class FavoriteButton {
 
   readonly movie = input.required<MovieSummary>();
   readonly variant = input<'icon' | 'full'>('icon');
+  /** On phones show "Bewaren" / "Bewaard" instead of the long label (e.g. next to another button). */
+  readonly shortOnPhone = input(false);
 
   protected readonly active = computed(() => this.store.ids().has(this.movie().imdbId));
   protected readonly label = computed(() =>

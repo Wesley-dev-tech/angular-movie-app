@@ -77,7 +77,9 @@ const ROTATE_MS = 8000;
               <a class="btn btn-primary" [routerLink]="['/title', d.imdbId]">
                 Meer info <app-icon name="arrow-right" />
               </a>
-              <span class="fav"><app-favorite-button [movie]="d" variant="full" /></span>
+              <span class="fav"
+                ><app-favorite-button [movie]="d" variant="full" [shortOnPhone]="true"
+              /></span>
             </div>
           </div>
         </div>

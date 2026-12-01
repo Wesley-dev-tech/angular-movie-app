@@ -103,7 +103,13 @@
               [style.--tint-b]="theme.tint[1]"
               (click)="goToTheme(theme.id)"
             >
-              <span class="theme-icon" aria-hidden="true">{{ theme.emoji }}</span>
+              <span class="theme-icon" aria-hidden="true">
+                @if (theme.flag; as flag) {
+                  <span class="flag" [style.background]="flag"></span>
+                } @else {
+                  {{ theme.emoji }}
+                }
+              </span>
               <span class="theme-name">{{ theme.short }}</span>
               <span class="theme-count">{{ theme.ids.length }} titels</span>
             </button>

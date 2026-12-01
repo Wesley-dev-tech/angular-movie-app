@@ -38,8 +38,13 @@ const DRAG_THRESHOLD = 6;
                 aria-hidden="true"
                 [style.--tint-a]="tint()?.[0]"
                 [style.--tint-b]="tint()?.[1]"
-                >{{ e }}</span
               >
+                @if (flag(); as f) {
+                  <span class="flag" [style.background]="f"></span>
+                } @else {
+                  {{ e }}
+                }
+              </span>
             }
             <span>{{ heading() }}</span>
           </h2>
@@ -136,6 +141,25 @@ const DRAG_THRESHOLD = 6;
       font-family: var(--font-emoji);
       font-size: 18px;
       line-height: 1;
+    }
+    .flag {
+      position: relative;
+      width: 20px;
+      height: 14px;
+      overflow: hidden;
+      border-radius: 3px;
+      box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+    }
+    .flag::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        160deg,
+        rgb(255 255 255 / 0.3),
+        transparent 45%,
+        rgb(0 0 0 / 0.15)
+      );
     }
     p {
       margin: 0.2rem 0 0;
@@ -259,6 +283,8 @@ export class ScrollRow {
   readonly heading = input.required<string>();
   /** Optional emoji, shown in a badge in the theme colour before the heading. */
   readonly emoji = input<string | undefined>(undefined);
+  /** Optional CSS-drawn flag shown instead of the emoji (flag emoji don't render on Windows). */
+  readonly flag = input<string | undefined>(undefined);
   /** Badge colours for the icon (gradient from → to); orange → sun when not set. */
   readonly tint = input<readonly [string, string] | undefined>(undefined);
   readonly subtitle = input('');
