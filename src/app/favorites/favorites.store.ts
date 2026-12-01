@@ -1,27 +1,27 @@
 import { Injectable, computed, inject, linkedSignal, resource, signal } from '@angular/core';
-import { MovieApi } from '../api/movie-api';
 import { ApiError, Favorite, FavoritePatch, MovieSummary } from '../api/movie.models';
 import { syncQueue } from '../api/sync-queue';
+import { UserData } from '../api/user-data';
 
-/** One change waiting to be sent to the REST API. */
+/** One change waiting to be saved (REST API locally, the browser online). */
 type Mutation =
-  | { kind: 'add'; imdbId: string }
+  | { kind: 'add'; imdbId: string; movie: MovieSummary }
   | { kind: 'update'; imdbId: string; patch: FavoritePatch }
   | { kind: 'remove'; imdbId: string };
 
 /**
  * Favorites, fully signal-driven:
- * - `list` (resource) loads GET /api/favorites
+ * - `list` (resource) loads the saved favorites (UserData: REST API or browser)
  * - `items` (linkedSignal) is the local copy; changes show at once (optimistic)
  *   and it resets whenever the list reloads from the server
- * - changes go to the server one by one through a syncQueue
+ * - changes are saved one by one through a syncQueue
  */
 @Injectable({ providedIn: 'root' })
 export class FavoritesStore {
-  private readonly api = inject(MovieApi);
+  private readonly data = inject(UserData);
 
   private readonly list = resource({
-    loader: ({ abortSignal }) => this.api.listFavorites(abortSignal),
+    loader: ({ abortSignal }) => this.data.listFavorites(abortSignal),
   });
 
   readonly items = linkedSignal<Favorite[]>(() => (this.list.hasValue() ? this.list.value() : []));
@@ -67,7 +67,7 @@ export class FavoritesStore {
       { imdbId, title, year, type, poster, note: '', watched: false, addedAt: now, updatedAt: now },
       ...list,
     ]);
-    this.push({ kind: 'add', imdbId });
+    this.push({ kind: 'add', imdbId, movie });
   }
 
   update(imdbId: string, patch: FavoritePatch): void {
@@ -94,11 +94,11 @@ export class FavoritesStore {
     try {
       switch (m.kind) {
         case 'add':
-          return await this.api.addFavorite(m.imdbId);
+          return await this.data.addFavorite(m.movie);
         case 'update':
-          return await this.api.updateFavorite(m.imdbId, m.patch);
+          return await this.data.updateFavorite(m.imdbId, m.patch);
         case 'remove':
-          await this.api.removeFavorite(m.imdbId);
+          await this.data.removeFavorite(m.imdbId);
           return null;
       }
     } catch (err) {

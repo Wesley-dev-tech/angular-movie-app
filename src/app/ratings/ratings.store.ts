@@ -1,9 +1,11 @@
 import { Injectable, computed, inject, linkedSignal, resource, signal } from '@angular/core';
-import { MovieApi } from '../api/movie-api';
 import { ApiError, MovieSummary, UserRating } from '../api/movie.models';
 import { syncQueue } from '../api/sync-queue';
+import { UserData } from '../api/user-data';
 
-type Mutation = { kind: 'set'; imdbId: string; stars: number } | { kind: 'remove'; imdbId: string };
+type Mutation =
+  | { kind: 'set'; imdbId: string; movie: MovieSummary; stars: number }
+  | { kind: 'remove'; imdbId: string };
 
 /** Short Dutch word per star count, shown next to the stars. */
 export const STAR_WORDS = ['', 'Slecht', 'Matig', 'Oké', 'Goed', 'Geweldig'] as const;
@@ -14,10 +16,10 @@ export const STAR_WORDS = ['', 'Slecht', 'Matig', 'Oké', 'Goed', 'Geweldig'] as
  */
 @Injectable({ providedIn: 'root' })
 export class RatingsStore {
-  private readonly api = inject(MovieApi);
+  private readonly data = inject(UserData);
 
   private readonly list = resource({
-    loader: ({ abortSignal }) => this.api.listRatings(abortSignal),
+    loader: ({ abortSignal }) => this.data.listRatings(abortSignal),
   });
 
   readonly items = linkedSignal<UserRating[]>(() =>
@@ -66,7 +68,7 @@ export class RatingsStore {
       return [next, ...list.filter((r) => r.imdbId !== imdbId)];
     });
     this.error.set('');
-    this.sync.push({ kind: 'set', imdbId, stars });
+    this.sync.push({ kind: 'set', imdbId, movie, stars });
   }
 
   clear(imdbId: string): void {
@@ -76,9 +78,9 @@ export class RatingsStore {
   }
 
   private async send(m: Mutation): Promise<UserRating | null> {
-    if (m.kind === 'set') return this.api.setRating(m.imdbId, m.stars);
+    if (m.kind === 'set') return this.data.setRating(m.movie, m.stars);
     try {
-      await this.api.removeRating(m.imdbId);
+      await this.data.removeRating(m.imdbId);
     } catch (err) {
       if (!(err instanceof ApiError && err.status === 404)) throw err; // 404: already gone
     }

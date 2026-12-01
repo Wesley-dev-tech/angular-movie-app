@@ -47,6 +47,11 @@
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true
+            },
+            "vercel": {
+              "define": {
+                "USER_DATA_IN_BROWSER": "true"
+              }
             }
           },
           "defaultConfiguration": "production"
