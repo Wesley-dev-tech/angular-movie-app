@@ -106,10 +106,9 @@ import { FavoritesStore } from './favorites.store';
     .full:active {
       transform: scale(0.97);
     }
-    /* In a narrow column the label may wrap rather than overflow the pill. */
+    /* The label always stays on one line (where two buttons do not fit, they stack). */
     .full span {
-      min-width: 0;
-      text-wrap: balance;
+      white-space: nowrap;
     }
     svg {
       flex: none;
