@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, linkedSignal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { hasPoster } from '../omdb/omdb.client';
-import { MovieSummary } from '../omdb/omdb.models';
+import { MovieSummary } from '../api/movie.models';
 
 @Component({
   selector: 'app-movie-card',
@@ -9,12 +8,16 @@ import { MovieSummary } from '../omdb/omdb.models';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let m = movie();
-    <a class="card" [routerLink]="['/title', m.imdbID]" [attr.aria-label]="m.Title + ' (' + m.Year + ')'">
+    <a
+      class="card"
+      [routerLink]="['/title', m.imdbId]"
+      [attr.aria-label]="m.title + ' (' + m.year + ')'"
+    >
       <div class="poster">
-        @if (showPoster()) {
+        @if (posterUrl(); as src) {
           <img
-            [src]="m.Poster"
-            [alt]="'Poster of ' + m.Title"
+            [src]="src"
+            [alt]="'Poster of ' + m.title"
             loading="lazy"
             decoding="async"
             (error)="posterFailed.set(true)"
@@ -22,14 +25,14 @@ import { MovieSummary } from '../omdb/omdb.models';
         } @else {
           <div class="placeholder" aria-hidden="true">
             <span>🎬</span>
-            {{ m.Title }}
+            {{ m.title }}
           </div>
         }
-        <span class="badge">{{ m.Type }}</span>
+        <span class="badge">{{ m.type }}</span>
       </div>
       <div class="meta">
-        <h3>{{ m.Title }}</h3>
-        <p>{{ m.Year }}</p>
+        <h3>{{ m.title }}</h3>
+        <p>{{ m.year }}</p>
       </div>
     </a>
   `,
@@ -114,11 +117,10 @@ export class MovieCard {
 
   /** Resets to false whenever the card gets a different movie. */
   protected readonly posterFailed = linkedSignal({
-    source: () => this.movie().Poster,
+    source: () => this.movie().poster,
     computation: () => false,
   });
 
-  protected readonly showPoster = computed(
-    () => hasPoster(this.movie().Poster) && !this.posterFailed(),
-  );
+  /** The poster URL, or null when there is none or it failed to load. */
+  protected readonly posterUrl = computed(() => (this.posterFailed() ? null : this.movie().poster));
 }

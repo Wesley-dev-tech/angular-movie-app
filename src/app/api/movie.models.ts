@@ -1,0 +1,71 @@
+/**
+ * Shapes returned by our own REST API (server/src/types.ts).
+ * The server normalises OMDb: camelCase fields, null instead of "N/A".
+ */
+
+/** Media type filter. Empty string = all types. */
+export type MediaType = '' | 'movie' | 'series' | 'episode';
+
+export interface MovieSummary {
+  imdbId: string;
+  title: string;
+  year: string;
+  type: string;
+  poster: string | null;
+}
+
+export interface SearchResult {
+  items: MovieSummary[];
+  total: number;
+  page: number;
+  totalPages: number;
+}
+
+export interface Rating {
+  source: string;
+  value: string;
+}
+
+export interface MovieDetail extends MovieSummary {
+  rated: string | null;
+  released: string | null;
+  runtime: string | null;
+  genres: string[];
+  directors: string[];
+  writers: string[];
+  actors: string[];
+  plot: string | null;
+  languages: string[];
+  countries: string[];
+  awards: string | null;
+  ratings: Rating[];
+  metascore: number | null;
+  imdbRating: number | null;
+  imdbVotes: number | null;
+  boxOffice: string | null;
+  totalSeasons: number | null;
+}
+
+export interface Favorite extends MovieSummary {
+  note: string;
+  watched: boolean;
+  addedAt: string;
+  updatedAt: string;
+}
+
+export interface FavoritePatch {
+  note?: string;
+  watched?: boolean;
+}
+
+/** Error thrown for any non-2xx answer; `code` comes from the API's error body. */
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+    readonly code: string,
+  ) {
+    super(message);
+    this.name = 'ApiError';
+  }
+}

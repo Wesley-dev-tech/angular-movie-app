@@ -10,10 +10,8 @@ import {
 } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
-import { OmdbClient, hasPoster } from '../omdb/omdb.client';
-import { MovieDetail, OmdbApiError } from '../omdb/omdb.models';
-
-const NA = 'N/A';
+import { MovieApi } from '../api/movie-api';
+import { ApiError, MovieDetail } from '../api/movie.models';
 
 @Component({
   selector: 'app-movie-detail-page',
@@ -23,7 +21,7 @@ const NA = 'N/A';
   styleUrl: './movie-detail-page.css',
 })
 export class MovieDetailPage {
-  private readonly client = inject(OmdbClient);
+  private readonly api = inject(MovieApi);
   private readonly title = inject(Title);
 
   /** Bound from the `:imdbId` route param via withComponentInputBinding(). */
@@ -31,7 +29,7 @@ export class MovieDetailPage {
 
   protected readonly movie = resource({
     params: () => this.imdbId(),
-    loader: ({ params, abortSignal }) => this.client.details(params, abortSignal),
+    loader: ({ params, abortSignal }) => this.api.details(params, abortSignal),
   });
 
   /** Safe accessor: `value()` throws while the resource is in an error state. */
@@ -42,51 +40,39 @@ export class MovieDetailPage {
   protected readonly errorMessage = computed(() => {
     const err = this.movie.error();
     if (!err) return '';
-    if (err instanceof OmdbApiError) {
-      return err.kind === 'not-found' || /incorrect imdb id/i.test(err.message)
-        ? 'We could not find this title.'
-        : err.message;
+    if (err instanceof ApiError && (err.status === 404 || err.status === 400)) {
+      return 'We could not find this title.';
     }
-    return 'Could not reach OMDb. Check your connection.';
+    return err instanceof ApiError ? err.message : 'Something went wrong.';
   });
 
   protected readonly posterFailed = linkedSignal({
-    source: () => this.detail()?.Poster,
+    source: () => this.detail()?.poster,
     computation: () => false,
   });
 
-  protected readonly poster = computed(() => {
-    const p = this.detail()?.Poster;
-    return hasPoster(p) && !this.posterFailed() ? p : undefined;
-  });
-
-  protected readonly genres = computed(() => list(this.detail()?.Genre));
+  protected readonly poster = computed(() => (this.posterFailed() ? null : this.detail()?.poster));
 
   protected readonly subtitle = computed(() => {
     const d = this.detail();
-    return d ? [d.Year, d.Rated, d.Runtime, d.Type].filter(known) : [];
+    return d ? [d.year, d.rated, d.runtime, d.type].filter((v): v is string => !!v) : [];
   });
 
   protected readonly ratings = computed(() => {
     const labels: Record<string, string> = { 'Internet Movie Database': 'IMDb' };
-    return (this.detail()?.Ratings ?? []).map((r) => ({
-      source: labels[r.Source] ?? r.Source,
-      value: r.Value,
+    return (this.detail()?.ratings ?? []).map((r) => ({
+      source: labels[r.source] ?? r.source,
+      value: r.value,
     }));
-  });
-
-  protected readonly imdbVotes = computed(() => {
-    const v = this.detail()?.imdbVotes;
-    return known(v) ? v : '';
   });
 
   protected readonly credits = computed(() => {
     const d = this.detail();
     if (!d) return [];
     return rows([
-      ['Director', d.Director],
-      ['Writer', d.Writer],
-      ['Cast', d.Actors],
+      [d.directors.length > 1 ? 'Directors' : 'Director', d.directors.join(', ')],
+      [d.writers.length > 1 ? 'Writers' : 'Writer', d.writers.join(', ')],
+      ['Cast', d.actors.join(', ')],
     ]);
   });
 
@@ -94,31 +80,25 @@ export class MovieDetailPage {
     const d = this.detail();
     if (!d) return [];
     return rows([
-      ['Released', d.Released],
-      ['Seasons', d.totalSeasons],
-      ['Language', d.Language],
-      ['Country', d.Country],
-      ['Box office', d.BoxOffice],
-      ['Awards', d.Awards],
+      ['Released', d.released],
+      ['Seasons', d.totalSeasons?.toString()],
+      ['Language', d.languages.join(', ')],
+      ['Country', d.countries.join(', ')],
+      ['Box office', d.boxOffice],
+      ['Awards', d.awards],
     ]);
   });
 
   constructor() {
     effect(() => {
       const d = this.detail();
-      if (d) this.title.setTitle(`${d.Title} (${d.Year}) · Reelfinder`);
+      if (d) this.title.setTitle(`${d.title} (${d.year}) · Reelfinder`);
     });
   }
 }
 
-function known(value: string | undefined): value is string {
-  return !!value && value !== NA;
-}
-
-function list(value: string | undefined): string[] {
-  return known(value) ? value.split(',').map((s) => s.trim()) : [];
-}
-
-function rows(pairs: [string, string | undefined][]): { label: string; value: string }[] {
-  return pairs.filter(([, v]) => known(v)).map(([label, value]) => ({ label, value: value! }));
+function rows(pairs: [string, string | null | undefined][]): { label: string; value: string }[] {
+  return pairs
+    .filter((pair): pair is [string, string] => !!pair[1])
+    .map(([label, value]) => ({ label, value }));
 }

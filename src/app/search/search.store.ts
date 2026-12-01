@@ -1,7 +1,6 @@
 import { Injectable, computed, inject, linkedSignal, resource, signal } from '@angular/core';
-import { ApiKeyStore } from '../omdb/api-key.store';
-import { OmdbClient, SearchParams, abortableDelay } from '../omdb/omdb.client';
-import { MediaType, OmdbApiError, SearchPage } from '../omdb/omdb.models';
+import { MovieApi, SearchParams, abortableDelay } from '../api/movie-api';
+import { ApiError, MediaType, SearchResult } from '../api/movie.models';
 
 const DEBOUNCE_MS = 400;
 const MIN_QUERY_LENGTH = 2;
@@ -12,8 +11,7 @@ const MIN_QUERY_LENGTH = 2;
  */
 @Injectable({ providedIn: 'root' })
 export class SearchStore {
-  private readonly client = inject(OmdbClient);
-  private readonly apiKey = inject(ApiKeyStore);
+  private readonly api = inject(MovieApi);
 
   // ── user input ──────────────────────────────────────────────
   readonly query = signal('');
@@ -39,29 +37,30 @@ export class SearchStore {
   private lastTerms = '';
 
   /**
-   * The search itself. Whenever `params` changes, Angular aborts the in-flight
+   * The search itself. Whenever `params` changes, Angular aborts the running
    * loader (via `abortSignal`) and starts a new one. The loader first waits
-   * DEBOUNCE_MS, so typing quickly aborts during the wait and no request is sent.
+   * DEBOUNCE_MS, so fast typing aborts during the wait and sends no request.
    * Paging skips the wait, because a click should respond at once.
    */
   readonly results = resource({
     params: (): SearchParams | undefined => {
       const query = this.trimmedQuery();
-      if (!this.apiKey.hasKey() || query.length < MIN_QUERY_LENGTH) return undefined;
-      // Read the key so a new key re-runs the search.
-      this.apiKey.key();
+      if (query.length < MIN_QUERY_LENGTH) return undefined;
       return { query, type: this.type(), year: this.validYear(), page: this.page() };
     },
     loader: async ({ params, abortSignal }) => {
       const terms = `${params.query}|${params.type}|${params.year}`;
       if (terms !== this.lastTerms) await abortableDelay(DEBOUNCE_MS, abortSignal);
       this.lastTerms = terms;
-      return this.client.search(params, abortSignal);
+      return this.api.search(params, abortSignal);
     },
   });
 
   /** Keeps the previous page visible while the next one loads, so nothing flickers. */
-  readonly visible = linkedSignal<{ status: string; page: SearchPage | undefined }, SearchPage | undefined>({
+  readonly visible = linkedSignal<
+    { status: string; page: SearchResult | undefined },
+    SearchResult | undefined
+  >({
     source: () => ({
       status: this.results.status(),
       page: this.results.hasValue() ? this.results.value() : undefined,
@@ -75,19 +74,12 @@ export class SearchStore {
   readonly error = computed(() => {
     const err = this.results.error();
     if (!err) return undefined;
-    if (err instanceof OmdbApiError) return err;
-    return new OmdbApiError('Could not reach OMDb. Check your connection.', 'other');
+    return err instanceof ApiError ? err : new ApiError('Something went wrong.', 0, 'UNKNOWN');
   });
 
   // ── actions ─────────────────────────────────────────────────
   goToPage(page: number): void {
     const total = this.visible()?.totalPages ?? 1;
     this.page.set(Math.min(Math.max(1, page), total));
-  }
-
-  reset(): void {
-    this.query.set('');
-    this.type.set('');
-    this.year.set('');
   }
 }

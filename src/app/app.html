@@ -5,22 +5,19 @@
       Reel<span>finder</span>
     </a>
 
-    @if (!apiKey.showSetup()) {
-      <button type="button" class="btn key-btn" (click)="apiKey.edit()" title="Change your OMDb API key">
-        API key
-      </button>
-    }
+    <nav class="nav" aria-label="Main">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
+        >Search</a
+      >
+    </nav>
   </div>
 </header>
 
 <main>
-  @if (!apiKey.showSetup()) {
-    <router-outlet />
-  } @else {
-    <app-api-key-setup />
-  }
+  <router-outlet />
 </main>
 
 <footer class="container footer">
-  Data &amp; posters from <a href="https://www.omdbapi.com" target="_blank" rel="noopener">OMDb API</a>.
+  Data &amp; posters from
+  <a href="https://www.omdbapi.com" target="_blank" rel="noopener">OMDb API</a>.
 </footer>

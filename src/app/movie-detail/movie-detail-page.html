@@ -11,23 +11,23 @@
     <article class="detail">
       <div class="poster">
         @if (poster(); as src) {
-          <img [src]="src" [alt]="'Poster of ' + d.Title" (error)="posterFailed.set(true)" />
+          <img [src]="src" [alt]="'Poster of ' + d.title" (error)="posterFailed.set(true)" />
         } @else {
           <div class="placeholder" aria-hidden="true">🎬</div>
         }
       </div>
 
       <div class="info">
-        <h1>{{ d.Title }}</h1>
+        <h1>{{ d.title }}</h1>
         <p class="subtitle">
           @for (part of subtitle(); track $index) {
             <span>{{ part }}</span>
           }
         </p>
 
-        @if (genres().length) {
+        @if (d.genres.length) {
           <ul class="genres">
-            @for (genre of genres(); track genre) {
+            @for (genre of d.genres; track genre) {
               <li>{{ genre }}</li>
             }
           </ul>
@@ -39,16 +39,16 @@
               <li>
                 <strong>{{ r.value }}</strong>
                 <span>{{ r.source }}</span>
-                @if (r.source === 'IMDb' && imdbVotes()) {
-                  <small>{{ imdbVotes() }} votes</small>
+                @if (r.source === 'IMDb' && d.imdbVotes) {
+                  <small>{{ d.imdbVotes.toLocaleString() }} votes</small>
                 }
               </li>
             }
           </ul>
         }
 
-        @if (d.Plot !== 'N/A') {
-          <p class="plot">{{ d.Plot }}</p>
+        @if (d.plot) {
+          <p class="plot">{{ d.plot }}</p>
         }
 
         <dl class="credits">
@@ -69,7 +69,12 @@
           </dl>
         }
 
-        <a class="btn" [href]="'https://www.imdb.com/title/' + d.imdbID + '/'" target="_blank" rel="noopener">
+        <a
+          class="btn"
+          [href]="'https://www.imdb.com/title/' + d.imdbId + '/'"
+          target="_blank"
+          rel="noopener"
+        >
           View on IMDb ↗
         </a>
       </div>

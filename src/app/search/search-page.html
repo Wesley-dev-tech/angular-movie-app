@@ -67,7 +67,7 @@
   @let error = store.error();
 
   <p class="status" aria-live="polite">
-    @if (page) {
+    @if (page && page.total > 0) {
       <strong>{{ page.total.toLocaleString() }}</strong>
       {{ page.total === 1 ? 'result' : 'results' }} for “{{ store.query().trim() }}”
       @if (page.totalPages > 1) {
@@ -80,22 +80,16 @@
 
   @if (error) {
     <div class="message" role="alert">
-      @switch (error.kind) {
-        @case ('not-found') {
-          <span class="message-icon">🔍</span>
-          <h3>No titles found</h3>
-          <p>Nothing matches “{{ store.query().trim() }}”. Check the spelling or loosen the filters.</p>
-        }
-        @case ('too-many') {
+      @switch (error.code) {
+        @case ('TOO_MANY_RESULTS') {
           <span class="message-icon">🎞️</span>
           <h3>Too many matches</h3>
           <p>Add a few more letters to narrow it down.</p>
         }
-        @case ('invalid-key') {
-          <span class="message-icon">🔑</span>
-          <h3>Your API key was rejected</h3>
-          <p>{{ error.message }}</p>
-          <button type="button" class="btn btn-primary" (click)="apiKey.edit()">Change API key</button>
+        @case ('UPSTREAM_LIMIT') {
+          <span class="message-icon">⏳</span>
+          <h3>Daily limit reached</h3>
+          <p>{{ error.message }} Try again tomorrow.</p>
         }
         @default {
           <span class="message-icon">⚠️</span>
@@ -108,19 +102,33 @@
   } @else if (showSkeletons()) {
     <ul class="grid" aria-hidden="true">
       @for (i of skeletons; track i) {
-        <li class="skeleton"><div></div><span></span><span></span></li>
+        <li class="skeleton">
+          <div></div>
+          <span></span><span></span>
+        </li>
       }
     </ul>
+  } @else if (page && page.total === 0) {
+    <div class="message">
+      <span class="message-icon">🔍</span>
+      <h3>No titles found</h3>
+      <p>Nothing matches “{{ store.query().trim() }}”. Check the spelling or loosen the filters.</p>
+    </div>
   } @else if (page) {
     <ul class="grid" [class.stale]="store.loading()">
-      @for (movie of page.items; track movie.imdbID) {
+      @for (movie of page.items; track movie.imdbId) {
         <li><app-movie-card [movie]="movie" /></li>
       }
     </ul>
 
     @if (page.totalPages > 1) {
       <nav class="pager" aria-label="Pagination">
-        <button type="button" class="btn" [disabled]="page.page <= 1" (click)="goToPage(page.page - 1)">
+        <button
+          type="button"
+          class="btn"
+          [disabled]="page.page <= 1"
+          (click)="goToPage(page.page - 1)"
+        >
           ← Previous
         </button>
         <span>{{ page.page }} / {{ page.totalPages }}</span>

@@ -6,8 +6,7 @@ import {
   inject,
   viewChild,
 } from '@angular/core';
-import { ApiKeyStore } from '../omdb/api-key.store';
-import { MediaType } from '../omdb/omdb.models';
+import { MediaType } from '../api/movie.models';
 import { MovieCard } from './movie-card';
 import { SearchStore } from './search.store';
 
@@ -28,7 +27,6 @@ interface TypeOption {
 })
 export class SearchPage {
   protected readonly store = inject(SearchStore);
-  protected readonly apiKey = inject(ApiKeyStore);
 
   private readonly searchInput = viewChild.required<ElementRef<HTMLInputElement>>('searchInput');
 
@@ -39,7 +37,14 @@ export class SearchPage {
     { value: 'episode', label: 'Episodes' },
   ];
 
-  protected readonly suggestions = ['Inception', 'The Matrix', 'Interstellar', 'Breaking Bad', 'Amélie', 'Spirited Away'];
+  protected readonly suggestions = [
+    'Inception',
+    'The Matrix',
+    'Interstellar',
+    'Breaking Bad',
+    'Amélie',
+    'Spirited Away',
+  ];
 
   /** Skeleton cards only on the very first load, when there is nothing to show yet. */
   protected readonly showSkeletons = computed(() => this.store.loading() && !this.store.visible());
