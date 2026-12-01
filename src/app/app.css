@@ -130,6 +130,11 @@ main {
   flex: 1;
 }
 
+/* main gets focus from the back-to-top button; no outline for that programmatic focus. */
+main:focus {
+  outline: none;
+}
+
 /* ── footer ───────────────────────────────────────────────── */
 .footer {
   margin-top: 4rem;

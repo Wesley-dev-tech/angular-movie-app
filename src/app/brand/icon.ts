@@ -7,6 +7,7 @@ import {
 import {
   faArrowLeft,
   faArrowRight,
+  faArrowUp,
   faArrowUpRightFromSquare,
   faCalendarDays,
   faCheck,
@@ -27,6 +28,7 @@ export type IconName =
   | 'chevron-right'
   | 'arrow-left'
   | 'arrow-right'
+  | 'arrow-up'
   | 'close'
   | 'search'
   | 'external'
@@ -143,6 +145,7 @@ const GLYPHS: Record<IconName, Glyph> = {
   'chevron-right': fa(faChevronRight),
   'arrow-left': fa(faArrowLeft),
   'arrow-right': fa(faArrowRight),
+  'arrow-up': fa(faArrowUp),
   close: fa(faXmark),
   search: fa(faMagnifyingGlass),
   external: fa(faArrowUpRightFromSquare),

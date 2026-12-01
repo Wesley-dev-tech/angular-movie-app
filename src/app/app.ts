@@ -1,13 +1,14 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Icon } from './brand/icon';
+import { BackToTop } from './brand/back-to-top';
 import { Logo } from './brand/logo';
 import { FavoritesStore } from './favorites/favorites.store';
 import { SearchStore } from './search/search.store';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Logo, Icon],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Logo, Icon, BackToTop],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './app.html',
   styleUrl: './app.css',
