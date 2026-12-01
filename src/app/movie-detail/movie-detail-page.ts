@@ -9,7 +9,8 @@ import {
   resource,
 } from '@angular/core';
 import { Title } from '@angular/platform-browser';
-import { RouterLink } from '@angular/router';
+import { Location } from '@angular/common';
+import { Router } from '@angular/router';
 import { MovieApi } from '../api/movie-api';
 import { Icon } from '../brand/icon';
 import { FavoriteButton } from '../favorites/favorite-button';
@@ -20,7 +21,7 @@ import { SearchStore } from '../search/search.store';
 
 @Component({
   selector: 'app-movie-detail-page',
-  imports: [RouterLink, Icon, FavoriteButton, StarRating],
+  imports: [Icon, FavoriteButton, StarRating],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './movie-detail-page.html',
   styleUrl: './movie-detail-page.css',
@@ -29,6 +30,8 @@ export class MovieDetailPage {
   private readonly api = inject(MovieApi);
   private readonly title = inject(Title);
   private readonly search = inject(SearchStore);
+  private readonly router = inject(Router);
+  private readonly location = inject(Location);
 
   /** Bound from the `:imdbId` route param via withComponentInputBinding(). */
   readonly imdbId = input.required<string>();
@@ -127,6 +130,20 @@ export class MovieDetailPage {
       ['Prijzen', d.awards],
     ]);
   });
+
+  /**
+   * "Terug" goes back in history when you came from inside the app, so the router restores
+   * the scroll position of the page you left (the theme row or results you were in).
+   * Opened directly (shared link, new tab)? Then it simply goes to the home page.
+   */
+  protected goBack(event: Event): void {
+    event.preventDefault();
+    if (this.router.lastSuccessfulNavigation()?.previousNavigation) {
+      this.location.back();
+    } else {
+      void this.router.navigateByUrl('/');
+    }
+  }
 
   constructor() {
     effect(() => {
