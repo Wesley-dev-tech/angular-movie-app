@@ -7,7 +7,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { MediaType } from '../api/movie.models';
-import { ALL_THEMES, COLLECTIONS, MORE_COLLECTIONS, SPOTLIGHT_IDS } from '../showcase/collections';
+import { ALL_THEMES, COLLECTIONS, MORE_COLLECTIONS, pickSpotlight } from '../showcase/collections';
 import { Spotlight } from '../showcase/spotlight';
 import { FavoritesStore } from '../favorites/favorites.store';
 import { ScrollRow } from '../showcase/scroll-row';
@@ -45,7 +45,8 @@ export class SearchPage {
 
   protected readonly collections = COLLECTIONS;
   protected readonly moreCollections = MORE_COLLECTIONS;
-  protected readonly spotlightIds = SPOTLIGHT_IDS;
+  /** A fresh pick from all themes on every visit (see pickSpotlight). */
+  protected readonly spotlightIds = pickSpotlight();
   protected readonly themes = ALL_THEMES;
   /** Badge colours for the "Jouw favorieten" row (rose, like the heart). */
   protected readonly favoritesTint = ['#ff4f81', '#ff97b4'] as const;

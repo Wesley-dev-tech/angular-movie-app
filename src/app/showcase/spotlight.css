@@ -269,7 +269,7 @@ h2 {
     background: linear-gradient(180deg, rgb(7 14 34 / 0.6), rgb(7 14 34 / 0.92));
   }
   .inner {
-    grid-template-columns: 96px minmax(0, 1fr);
+    grid-template-columns: 112px minmax(0, 1fr);
     grid-template-areas:
       'poster head'
       'plot plot'
@@ -291,9 +291,10 @@ h2 {
     grid-area: poster;
     border-radius: 10px;
   }
+  /* As on the detail page: the title block ends on the poster's bottom edge. */
   .head {
     grid-area: head;
-    align-self: center;
+    align-self: end;
     min-width: 0;
     animation: fade-up 0.6s 0.08s ease both;
   }

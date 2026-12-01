@@ -264,14 +264,14 @@ export const MORE_COLLECTIONS: readonly Collection[] = [
   },
 ];
 
-/** Titles that take turns in the "In de kijker" spotlight. */
-export const SPOTLIGHT_IDS: readonly string[] = [
-  'tt15239678', // Dune: Part Two
-  'tt11280740', // Severance
-  'tt0816692', // Interstellar
-  'tt7366338', // Chernobyl
-  'tt4633694', // Spider-Man: Into the Spider-Verse
-];
-
 /** Every theme on the home page, in the order of the rows. */
 export const ALL_THEMES: readonly Collection[] = [...COLLECTIONS, ...MORE_COLLECTIONS];
+
+/**
+ * Five titles for "In de kijker", picked at random from every theme on each visit, so
+ * the spotlight keeps changing. At most one per theme, so films and series alternate.
+ */
+export function pickSpotlight(count = 5, random: () => number = Math.random): string[] {
+  const themes = [...ALL_THEMES].sort(() => random() - 0.5).slice(0, count);
+  return themes.map((t) => t.ids[Math.floor(random() * t.ids.length)]);
+}
