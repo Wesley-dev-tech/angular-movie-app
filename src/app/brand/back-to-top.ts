@@ -45,13 +45,15 @@ const SHOW_AFTER_PX = 400;
       padding: 0;
       border: 0;
       border-radius: 50%;
-      background: rgb(255 255 255 / 0.1);
+      /* Liquid glass with a light orange tint and an orange arrow: noticeable, not loud. */
+      background: rgb(255 122 26 / 0.16);
       box-shadow:
-        var(--glass-rest-shadow),
+        inset 0 0 0 1px rgb(255 122 26 / 0.35),
+        inset 0 1px 0 rgb(255 255 255 / 0.3),
         0 10px 24px -10px rgb(0 0 0 / 0.7);
       -webkit-backdrop-filter: var(--glass-blur);
       backdrop-filter: var(--glass-blur);
-      color: var(--text);
+      color: var(--orange);
       cursor: pointer;
       opacity: 0;
       transform: translateY(16px) scale(0.9);
@@ -67,9 +69,11 @@ const SHOW_AFTER_PX = 400;
     }
     @media (hover: hover) {
       .to-top:hover {
-        border-color: transparent;
-        background: var(--glass-bg);
-        box-shadow: var(--glass-shadow);
+        background: rgb(255 122 26 / 0.26);
+        box-shadow:
+          inset 0 0 0 1px rgb(255 122 26 / 0.55),
+          inset 0 1px 0 rgb(255 255 255 / 0.45),
+          0 10px 24px -10px rgb(0 0 0 / 0.7);
         color: #fff;
       }
     }
