@@ -59,60 +59,17 @@
   align-items: start;
 }
 
-@media (max-width: 760px) {
-  .detail {
-    grid-template-columns: 1fr;
-    gap: 2rem;
-  }
-  .poster-wrap {
-    position: static;
-    grid-template-columns: minmax(110px, 34%) 1fr;
-    align-items: end;
-    gap: 0.6rem 1rem;
-  }
-  .poster-wrap .poster {
-    grid-row: span 2;
-  }
-  .detail > .poster {
-    max-width: 200px;
-  }
-  .page {
-    padding-top: 1rem;
-  }
-  .back {
-    margin-bottom: 1.25rem;
-  }
-  .scores {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.5rem;
-  }
-  .score {
-    min-height: 64px;
-    padding-right: 0.75rem;
-    gap: 0.6rem;
-  }
-  .score small {
-    font-size: 0.72rem;
-  }
-  .my-score {
-    display: flex;
-  }
-  .credits {
-    grid-template-columns: 1fr;
-    gap: 0.1rem;
-  }
-  .credits dd {
-    margin-bottom: 0.6rem;
-  }
-}
-
 .poster-wrap {
   position: sticky;
   top: calc(68px + 1.5rem); /* below the sticky header */
   display: grid;
   gap: 0.75rem;
   animation: fade-up 0.6s ease both;
+}
+
+.actions {
+  display: grid;
+  gap: 0.75rem;
 }
 
 .poster {
@@ -139,6 +96,7 @@
   padding: 1.5rem;
   font-size: 2rem;
   text-align: center;
+  overflow-wrap: anywhere;
 }
 
 .imdb {
@@ -146,6 +104,7 @@
 }
 
 .info {
+  min-width: 0;
   animation: fade-up 0.6s 0.1s ease both;
 }
 
@@ -173,6 +132,7 @@ h1 {
   font-weight: 800;
   line-height: 1.02;
   letter-spacing: -0.04em;
+  overflow-wrap: break-word;
 }
 
 .genres {
@@ -216,6 +176,7 @@ h1 {
 .score-text {
   display: grid;
   gap: 0.1rem;
+  min-width: 0;
   line-height: 1.2;
 }
 
@@ -231,9 +192,10 @@ h1 {
 /* Ring and number share one grid cell, so the number is exactly centred. */
 .ring-wrap {
   display: grid;
+  flex: none;
   place-items: center;
-  width: 56px;
-  height: 56px;
+  width: var(--badge, 56px);
+  height: var(--badge, 56px);
 }
 
 .ring-wrap > * {
@@ -241,8 +203,8 @@ h1 {
 }
 
 .ring {
-  width: 56px;
-  height: 56px;
+  width: 100%;
+  height: 100%;
   rotate: -90deg;
 }
 
@@ -271,9 +233,10 @@ h1 {
 .meta,
 .other {
   display: grid;
+  flex: none;
   place-items: center;
-  min-width: 56px;
-  height: 56px;
+  min-width: var(--badge, 56px);
+  height: var(--badge, 56px);
   padding-inline: 0.5rem;
   border-radius: 50%;
   font-weight: 800;
@@ -301,10 +264,31 @@ h1 {
   font-size: 0.95rem;
 }
 
+/* ── your own score ───────────────────────────────────────── */
+.my-score {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-top: 1.5rem;
+  padding: 0.85rem 1.25rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: rgb(9 17 40 / 0.55);
+  backdrop-filter: blur(12px);
+}
+
+.my-score .section-title {
+  margin: 0;
+}
+
 /* ── text ─────────────────────────────────────────────────── */
 .section {
   margin-top: 2.25rem;
   max-width: 68ch;
+}
+
+.section-wide {
+  max-width: none;
 }
 
 .section-title {
@@ -341,8 +325,10 @@ h1 {
   margin-top: 0.6rem;
 }
 
+/* The padding/negative margin pair gives a ~44px tap area without moving the text. */
 .link-btn {
-  padding: 0;
+  margin-block: -0.6rem;
+  padding: 0.6rem 0;
   border: 0;
   background: none;
   color: var(--accent);
@@ -372,6 +358,7 @@ dt {
 
 dd {
   margin: 0;
+  overflow-wrap: break-word;
 }
 
 .facts {
@@ -416,6 +403,11 @@ dd {
   font-size: 3rem;
 }
 
+.inline-error {
+  margin-top: 1.5rem;
+  color: var(--text-muted);
+}
+
 .sk {
   border-radius: var(--radius-sm);
 }
@@ -449,28 +441,181 @@ dd {
   }
 }
 
-.inline-error {
-  margin-top: 1.5rem;
-  color: var(--text-muted);
+/*
+ * ── responsive ──────────────────────────────────────────────
+ * Kept after the base rules on purpose: same specificity, so the later rule wins.
+ */
+
+/* Tablets: a slimmer poster column leaves the text room to breathe. */
+@media (max-width: 1024px) {
+  .detail {
+    grid-template-columns: 240px minmax(0, 1fr);
+  }
 }
 
-.section-wide {
-  max-width: none;
+/* Small tablets and phones: one column, poster beside the action buttons. */
+@media (max-width: 760px) {
+  .page {
+    padding-top: 1rem;
+  }
+
+  .back {
+    min-height: 40px;
+    margin-bottom: 1.25rem;
+  }
+
+  .detail {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem;
+  }
+
+  /* Flex: the poster gives way first, so the buttons never overflow. */
+  .poster-wrap {
+    position: static;
+    display: flex;
+    align-items: flex-end;
+    gap: 0.875rem;
+  }
+
+  .poster-wrap .poster {
+    flex: 0 1 32%;
+    min-width: 5.5rem;
+    max-width: 11rem;
+    border-radius: var(--radius-sm);
+    box-shadow:
+      0 24px 48px -16px rgb(0 0 0 / 0.9),
+      0 0 40px -16px rgb(255 122 26 / 0.4);
+  }
+
+  .detail > .poster {
+    width: clamp(5.5rem, 32%, 11rem);
+    border-radius: var(--radius-sm);
+  }
+
+  .actions {
+    flex: 1 0 auto;
+    max-width: 20rem;
+    gap: 0.6rem;
+  }
+
+  .placeholder {
+    padding: 0.75rem;
+    font-size: 1rem;
+  }
+
+  /* Score pills: equal halves, equal heights, smaller badges. */
+  .scores {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+  }
+
+  .score {
+    --badge: 46px;
+    gap: 0.55rem;
+    min-width: 0;
+    min-height: 0;
+    padding: 0.375rem 0.75rem 0.375rem 0.375rem;
+  }
+
+  .score-text {
+    overflow-wrap: anywhere;
+  }
+
+  .score strong {
+    font-size: 0.875rem;
+  }
+
+  .score small {
+    font-size: 0.72rem;
+  }
+
+  .ring-label {
+    font-size: 0.95rem;
+  }
+
+  .meta {
+    font-size: 1.05rem;
+  }
+
+  .other {
+    padding-inline: 0.4rem;
+    font-size: 0.85rem;
+  }
+
+  /* Full-width card; bigger stars for thumbs (5 × 38px). */
+  .my-score {
+    --star-size: 38px;
+    display: flex;
+    gap: 0.4rem;
+    margin-top: 1rem;
+    padding: 0.85rem 1rem;
+  }
+
+  .my-score app-star-rating {
+    flex-wrap: wrap;
+    row-gap: 0.25rem;
+  }
+
+  .section {
+    margin-top: 2rem;
+  }
+
+  .plot {
+    font-size: 1rem;
+    line-height: 1.65;
+  }
+
+  /* Credits: label above value. */
+  .credits {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.15rem;
+  }
+
+  .credits dd + dt {
+    margin-top: 0.75rem;
+  }
+
+  .facts {
+    gap: 1rem 1.25rem;
+    padding: 1.1rem 1.25rem;
+    border-radius: var(--radius-sm);
+  }
 }
 
-/* ── your own score ───────────────────────────────────────── */
-.my-score {
-  display: inline-flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  margin-top: 1.5rem;
-  padding: 0.85rem 1.25rem 0.75rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: rgb(9 17 40 / 0.55);
-  backdrop-filter: blur(12px);
-}
+/* Phones. */
+@media (max-width: 560px) {
+  h1 {
+    font-size: clamp(1.85rem, 8.5vw, 2.25rem);
+    line-height: 1.05;
+  }
 
-.my-score .section-title {
-  margin: 0;
+  .kicker {
+    gap: 0.5rem;
+    font-size: 0.75rem;
+  }
+
+  .kicker span:not(:last-child)::after {
+    margin-left: 0.5rem;
+  }
+
+  .genres {
+    gap: 0.4rem;
+    margin-top: 0.9rem;
+  }
+
+  .genres li {
+    padding: 0.25rem 0.75rem;
+    font-size: 0.8rem;
+  }
+
+  .facts {
+    padding: 1rem;
+  }
+
+  .message {
+    margin-block: 1.5rem;
+    padding: 2.25rem 1.25rem;
+  }
 }

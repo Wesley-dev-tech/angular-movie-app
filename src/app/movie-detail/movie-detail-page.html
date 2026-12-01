@@ -20,15 +20,17 @@
             <div class="placeholder display" aria-hidden="true">{{ h.title }}</div>
           }
         </div>
-        <app-favorite-button [movie]="h" variant="full" />
-        <a
-          class="btn imdb"
-          [href]="'https://www.imdb.com/title/' + h.imdbId + '/'"
-          target="_blank"
-          rel="noopener"
-        >
-          Bekijk op IMDb <app-icon name="external" size="1em" />
-        </a>
+        <div class="actions">
+          <app-favorite-button [movie]="h" variant="full" />
+          <a
+            class="btn imdb"
+            [href]="'https://www.imdb.com/title/' + h.imdbId + '/'"
+            target="_blank"
+            rel="noopener"
+          >
+            Bekijk op IMDb <app-icon name="external" size="1em" />
+          </a>
+        </div>
       </div>
 
       <div class="info">
