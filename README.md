@@ -42,7 +42,7 @@ _Nederlandstalige versie: [docs/README.nl.md](docs/README.nl.md)_
 | Backend  | Node.js 24+ running TypeScript natively (no build step), Express 5                                                      |
 | Data     | [OMDb API](https://www.omdbapi.com) for titles and posters; JSON files for favorites, ratings and the translation cache |
 | Language | [DeepL API Free](https://www.deepl.com/pro-api) for Dutch plot translations (optional)                                  |
-| Icons    | [Font Awesome Free](https://fontawesome.com) SVG data (no webfont), plus a few custom icons on the same 512 grid        |
+| Icons    | [Phosphor Icons](https://phosphoricons.com) SVG data (duotone, bold for buttons), generated into `phosphor.ts`          |
 | Tooling  | TypeScript 6, Prettier                                                                                                  |
 
 ## Signals, no RxJS
@@ -177,23 +177,26 @@ docs/            brand guide (huisstijl.md), Dutch README
 
 ## Deployment
 
-GitHub Pages only hosts static files. It can serve the Angular build, but **not** the
-Express API, and the app does not work without the API (it holds the keys, the cache and
-the favorites and ratings). Two realistic options:
+The app runs on **Vercel**: the Angular build as static files and the Express API as one
+serverless function, from this same repository. Every push to `main` deploys.
 
-1. **One Node host for everything** (simplest): build the app and run `npm --prefix server start`
-   on a Node host such as Render, Railway or Fly.io. The API serves the built app.
-2. **Split**: host the API on a Node host and the static build elsewhere (e.g. GitHub Pages),
-   and point the frontend at the API's URL. This also needs CORS on the API and a base URL
-   setting in the frontend, which the project does not have yet.
-
-Either way, favorites and ratings are stored in JSON files, so the host needs a persistent
-disk (or the storage needs to move to a database).
+- `vercel.json` installs the app and the server and runs `scripts/vercel-build.mjs`, which
+  writes Vercel's Build Output API: the app (`ng build --configuration production,vercel`),
+  the API bundled by esbuild from `server/src/vercel.ts`, and the routes (`/api/*` to the
+  function, every other path to the app).
+- **Favorites and ratings** live in each visitor's browser (localStorage) in the online
+  version, so every visitor has their own list. Locally they go to the REST API as before.
+  The `vercel` build configuration switches this (`USER_DATA_IN_BROWSER`).
+- **Caching:** search, discover and title details are cached on Vercel's CDN for a day
+  (cleared on every deploy), so most visitors never reach OMDb or DeepL. The OMDb and
+  translation caches of a running function live in `/tmp`.
+- **Keys** are environment variables in the Vercel project: `OMDB_API_KEY` (several keys
+  separated by commas) and `DEEPL_API_KEY` (optional; without it plots stay in English).
 
 ## Credits
 
 - Movie data and posters: [OMDb API](https://www.omdbapi.com) (CC BY-NC 4.0).
-- Icons: [Font Awesome Free](https://fontawesome.com), icons CC BY 4.0, code MIT.
+- Icons: [Phosphor Icons](https://phosphoricons.com), MIT.
 - Dutch translations: [DeepL API](https://www.deepl.com/pro-api).
 - Built as a course project at Syntra.
 

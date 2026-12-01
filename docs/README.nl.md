@@ -53,6 +53,20 @@ npm test          # Angular-unittests (Vitest)
 npm run test:api  # API-tests (Node test runner, met een nep-OMDb: geen echte verzoeken)
 ```
 
+## Online (Vercel)
+
+De app staat op **Vercel**: de Angular-build als statische bestanden en de Express-API als
+één serverless functie, uit deze repository. Elke push naar `main` gaat automatisch online.
+
+- `scripts/vercel-build.mjs` bouwt de app (`--configuration production,vercel`) en bundelt de
+  API (`server/src/vercel.ts`) met esbuild.
+- **Favorieten en scores** staan online in de browser van elke bezoeker (localStorage): ieder
+  zijn eigen lijst. Lokaal gaan ze zoals voorheen naar de REST API.
+- Zoekresultaten en titels worden een dag op Vercels CDN bewaard (gewist bij elke deploy),
+  zodat de meeste bezoekers OMDb en DeepL niet aanspreken.
+- De sleutels staan als omgevingsvariabelen in het Vercel-project: `OMDB_API_KEY` (meerdere
+  sleutels gescheiden door komma's) en `DEEPL_API_KEY`.
+
 ## REST API
 
 Alle antwoorden zijn JSON. Fouten hebben altijd de vorm `{ "error": { "code", "message" } }`.
