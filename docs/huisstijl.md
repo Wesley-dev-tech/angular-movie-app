@@ -65,9 +65,11 @@ decoratief (`aria-hidden`): zet de betekenis in de tekst of in een `aria-label` 
 - **Phosphor Icons** (`@phosphor-icons/core` 2.1.1, MIT), gewicht **duotone**: een dunne lijn
   met een zachte vulling van 20%. Alleen de gebruikte iconen staan in
   `src/app/brand/phosphor.ts` (gegenereerd uit het pakket).
+- **Iconen op knoppen** (pijlen, vinkje, sluiten, zoeken, filter, kalender, menu) gebruiken het
+  gewicht **bold**: steviger en goed leesbaar waar je klikt. Duotone blijft voor de grotere
+  type- en thema-iconen in hun tegel.
 - Een "aan"-staat (bewaard hart, gegeven ster) gebruikt het gewicht **fill** van hetzelfde
-  icoon: dezelfde vorm, ingevuld. De pijltjes ‹ › gebruiken het lijngewicht, omdat de
-  duotone-vulling ze op afspeelknoppen doet lijken.
+  icoon: dezelfde vorm, ingevuld.
 - Lage Landen is zelf getekend in dezelfde stijl (256-raster, lijnen van 16, ronde hoeken).
 - Alle iconen hebben dezelfde kleur: room (`--icon-color`) op dezelfde neutrale tegel
   (`--icon-tile-bg`, `--icon-tile-border`). Alleen een geselecteerde of gehoverde optie
@@ -89,15 +91,15 @@ knop staat.
 
 | Naam                             | Bron (Phosphor)                     | Gebruik                      |
 | -------------------------------- | ----------------------------------- | ---------------------------- |
-| `chevron-left` / `chevron-right` | `caret-left` / `caret-right` (lijn) | scrollen in rijen, carrousel |
+| `chevron-left` / `chevron-right` | `caret-left` / `caret-right` (bold) | scrollen in rijen, carrousel |
 | `arrow-left` / `arrow-right`     | `arrow-left` / `arrow-right`        | terug, "meer info"           |
 | `arrow-up`                       | `arrow-up`                          | naar boven                   |
 | `close`                          | `x`                                 | sluiten, wissen              |
 | `search`                         | `magnifying-glass`                  | zoeken                       |
 | `external`                       | `arrow-square-out`                  | externe link (IMDb, …)       |
 | `home`                           | `house`                             | startpagina                  |
-| `heart` / `heart-outline`        | `heart` fill / duotone              | favoriet aan / uit           |
-| `star` / `star-outline`          | `star` fill / duotone               | score, beoordeling           |
+| `heart` / `heart-outline`        | `heart` fill / bold                 | favoriet aan / uit           |
+| `star` / `star-outline`          | `star` fill / bold                  | score, beoordeling           |
 | `check`                          | `check`                             | bevestiging, gekozen         |
 | `play`                           | `play`                              | trailer, afspelen            |
 | `calendar`                       | `calendar-blank`                    | jaar, releasedatum           |
