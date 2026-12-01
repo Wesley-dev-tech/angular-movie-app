@@ -11,8 +11,8 @@ export const COLLECTIONS: readonly Collection[] = [
   {
     id: 'movies',
     icon: '🎬',
-    title: 'Iconic movies',
-    subtitle: 'Films everyone should see at least once',
+    title: 'Iconische films',
+    subtitle: 'Films die iedereen minstens één keer gezien moet hebben',
     ids: [
       'tt1375666', // Inception
       'tt0816692', // Interstellar
@@ -29,8 +29,8 @@ export const COLLECTIONS: readonly Collection[] = [
   {
     id: 'series',
     icon: '📺',
-    title: 'Binge-worthy series',
-    subtitle: 'Clear your weekend',
+    title: 'Series om te bingen',
+    subtitle: 'Maak je weekend maar vrij',
     ids: [
       'tt0903747', // Breaking Bad
       'tt11280740', // Severance

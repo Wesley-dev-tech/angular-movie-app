@@ -10,11 +10,12 @@ describe('App', () => {
     }).compileComponents();
   });
 
-  it('renders the shell with a router outlet', async () => {
+  it('renders the Filmkompas shell with logo and router outlet', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('.brand')?.textContent).toContain('Reel');
+    expect(el.querySelector('.brand')?.textContent).toContain('Filmkompas');
+    expect(el.querySelector('app-logo')).toBeTruthy();
     expect(el.querySelector('router-outlet')).toBeTruthy();
   });
 
@@ -22,7 +23,7 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.textContent?.toLowerCase()).not.toContain('api key');
+    expect(el.textContent?.toLowerCase()).not.toMatch(/api[ -]?(key|sleutel)/);
     expect(el.querySelector('input#apikey')).toBeNull();
   });
 });

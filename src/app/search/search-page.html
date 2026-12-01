@@ -6,19 +6,19 @@
 
   <div class="container hero-inner">
     @if (isHome()) {
-      <p class="eyebrow"><span class="dot"></span> Movies · Series · Episodes</p>
+      <p class="eyebrow"><span class="dot"></span> Films · Series · Afleveringen</p>
       <h1>
-        Which way<br />
-        <em class="gradient-text">tonight?</em>
+        Welke kant op<br />
+        <em class="gradient-text">vanavond?</em>
       </h1>
       <p class="tagline">
-        Filmkompas points you to your next movie or series. Search as you type, or browse by type
-        and year.
+        Filmkompas wijst je de weg naar je volgende film of serie. Zoek terwijl je typt, of blader
+        op type en jaar.
       </p>
     }
 
     <form class="search" role="search" (submit)="$event.preventDefault()">
-      <label for="q" class="visually-hidden">Search titles</label>
+      <label for="q" class="visually-hidden">Zoek een titel</label>
       <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
         <circle cx="11" cy="11" r="7" />
         <path d="m20 20-3.5-3.5" />
@@ -36,9 +36,9 @@
         (keydown.escape)="clear()"
       />
       @if (store.loading()) {
-        <app-logo class="spinner" [size]="22" [spinning]="true" label="Loading" />
+        <app-logo class="spinner" [size]="22" [spinning]="true" label="Laden" />
       } @else if (store.query()) {
-        <button type="button" class="clear" (click)="clear()" aria-label="Clear search">
+        <button type="button" class="clear" (click)="clear()" aria-label="Zoekopdracht wissen">
           <app-icon name="close" />
         </button>
       }
@@ -60,12 +60,12 @@
       </div>
 
       <label class="year">
-        <span>Year</span>
+        <span>Jaar</span>
         <input
           #yearInput
           inputmode="numeric"
           maxlength="4"
-          placeholder="Any"
+          placeholder="Alle"
           [value]="store.year()"
           (input)="setYear(yearInput)"
         />
@@ -74,7 +74,7 @@
 
     @if (isHome()) {
       <div class="chips">
-        <span>Try</span>
+        <span>Probeer</span>
         @for (title of suggestions; track title) {
           <button type="button" class="chip" (click)="useSuggestion(title)">{{ title }}</button>
         }
@@ -91,7 +91,7 @@
   </div>
 } @else {
   <section class="container results" aria-labelledby="results-heading">
-    <h2 id="results-heading" class="visually-hidden">Results</h2>
+    <h2 id="results-heading" class="visually-hidden">Resultaten</h2>
 
     @let page = store.visible();
     @let error = store.error();
@@ -99,23 +99,23 @@
     <p class="status" aria-live="polite">
       @if (store.mode() === 'discover') {
         <span class="discover-label">
-          Browsing <em class="display query">{{ filterLabel() }}</em>
+          Je bladert door <em class="display query">{{ filterLabel() }}</em>
           @if (page) {
-            <span class="dim">&nbsp;· page {{ page.page }}</span>
+            <span class="dim">&nbsp;· pagina {{ page.page }}</span>
           }
         </span>
         <button type="button" class="btn btn-sm" (click)="store.clearFilters()">
-          <app-icon name="close" size="0.9em" /> Clear filters
+          <app-icon name="close" size="0.9em" /> Filters wissen
         </button>
       } @else if (page && page.total) {
-        <strong>{{ page.total.toLocaleString() }}</strong>
-        {{ page.total === 1 ? 'result' : 'results' }} for
+        <strong>{{ page.total.toLocaleString('nl-BE') }}</strong>
+        {{ page.total === 1 ? 'resultaat' : 'resultaten' }} voor
         <em class="display query">“{{ store.query().trim() }}”</em>
         @if (page.totalPages > 1) {
-          <span class="dim">&nbsp;· page {{ page.page }} of {{ page.totalPages }}</span>
+          <span class="dim">&nbsp;· pagina {{ page.page }} van {{ page.totalPages }}</span>
         }
       } @else if (store.tooShort()) {
-        Keep typing…
+        Typ nog even verder…
       }
     </p>
 
@@ -124,19 +124,21 @@
         @switch (error.code) {
           @case ('TOO_MANY_RESULTS') {
             <span class="message-icon">🎞️</span>
-            <h3>Too many matches</h3>
-            <p>Add a few more letters to narrow it down.</p>
+            <h3>Te veel treffers</h3>
+            <p>Typ nog een paar letters om het te verfijnen.</p>
           }
           @case ('UPSTREAM_LIMIT') {
             <span class="message-icon">⏳</span>
-            <h3>Daily limit reached</h3>
-            <p>{{ error.message }} Try again tomorrow.</p>
+            <h3>Daglimiet bereikt</h3>
+            <p>{{ error.message }} Probeer het morgen opnieuw.</p>
           }
           @default {
             <span class="message-icon">⚠️</span>
-            <h3>Something went wrong</h3>
+            <h3>Er ging iets mis</h3>
             <p>{{ error.message }}</p>
-            <button type="button" class="btn" (click)="store.results.reload()">Try again</button>
+            <button type="button" class="btn" (click)="store.results.reload()">
+              Opnieuw proberen
+            </button>
           }
         }
       </div>
@@ -149,12 +151,13 @@
     } @else if (page && page.items.length === 0) {
       <div class="message">
         <span class="message-icon">🔍</span>
-        <h3>No titles found</h3>
+        <h3>Geen titels gevonden</h3>
         @if (store.mode() === 'discover') {
-          <p>Nothing found for {{ filterLabel() }}. Try another year or type.</p>
+          <p>Niets gevonden voor {{ filterLabel() }}. Probeer een ander jaar of type.</p>
         } @else {
           <p>
-            Nothing matches “{{ store.query().trim() }}”. Check the spelling or loosen the filters.
+            Niets gevonden voor “{{ store.query().trim() }}”. Controleer de spelling of maak de
+            filters ruimer.
           </p>
         }
       </div>
@@ -166,17 +169,17 @@
       </ul>
 
       @if (page.totalPages > 1) {
-        <nav class="pager" aria-label="Pagination">
+        <nav class="pager" aria-label="Paginering">
           <button
             type="button"
             class="btn"
             [disabled]="page.page <= 1"
             (click)="goToPage(page.page - 1)"
           >
-            <app-icon name="arrow-left" /> Previous
+            <app-icon name="arrow-left" /> Vorige
           </button>
           <span class="pager-info">
-            Page {{ page.page }}
+            Pagina {{ page.page }}
             @if (page.total !== null) {
               <span class="dim">/ {{ page.totalPages }}</span>
             }
@@ -187,7 +190,7 @@
             [disabled]="page.page >= page.totalPages"
             (click)="goToPage(page.page + 1)"
           >
-            Next <app-icon name="arrow-right" />
+            Volgende <app-icon name="arrow-right" />
           </button>
         </nav>
       }

@@ -3,7 +3,7 @@ import { Routes } from '@angular/router';
 export const routes: Routes = [
   {
     path: '',
-    title: 'Filmkompas · Search movies',
+    title: 'Filmkompas · Zoeken',
     loadComponent: () => import('./search/search-page').then((m) => m.SearchPage),
   },
   {

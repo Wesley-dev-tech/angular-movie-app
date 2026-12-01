@@ -120,11 +120,12 @@ export class OmdbClient implements MovieSource {
       res = await this.fetchFn(url, { signal });
     } catch (err) {
       if (signal?.aborted) throw err;
-      throw new HttpError(502, 'UPSTREAM_UNAVAILABLE', 'Could not reach OMDb.');
+      throw new HttpError(502, 'UPSTREAM_UNAVAILABLE', 'OMDb is niet bereikbaar.');
     }
 
     const body = (await res.json().catch(() => null)) as RawResponse<T> | null;
-    if (!body) throw new HttpError(502, 'UPSTREAM_ERROR', `OMDb returned HTTP ${res.status}.`);
+    if (!body)
+      throw new HttpError(502, 'UPSTREAM_ERROR', `OMDb antwoordde met HTTP ${res.status}.`);
     if (body.Response === 'False') throw mapOmdbError(body.Error);
 
     this.remember(cacheKey, body);
@@ -143,22 +144,24 @@ export class OmdbClient implements MovieSource {
 
 function mapOmdbError(message: string): HttpError {
   const m = message.toLowerCase();
-  if (m.includes('not found') || m.includes('incorrect imdb id')) return notFound(message);
+  if (m.includes('not found') || m.includes('incorrect imdb id')) {
+    return notFound('Deze titel werd niet gevonden.');
+  }
   if (m.includes('too many results')) {
     return new HttpError(
       422,
       'TOO_MANY_RESULTS',
-      'Too many results. Make the search more specific.',
+      'Te veel resultaten. Maak je zoekopdracht specifieker.',
     );
   }
   if (m.includes('api key')) {
     // The server is misconfigured; do not blame the client.
-    return new HttpError(502, 'UPSTREAM_AUTH', 'The server has no valid OMDb API key.');
+    return new HttpError(502, 'UPSTREAM_AUTH', 'De server heeft geen geldige OMDb API-sleutel.');
   }
   if (m.includes('limit')) {
-    return new HttpError(503, 'UPSTREAM_LIMIT', 'The daily OMDb request limit has been reached.');
+    return new HttpError(503, 'UPSTREAM_LIMIT', 'De daglimiet van OMDb is bereikt.');
   }
-  return new HttpError(502, 'UPSTREAM_ERROR', message);
+  return new HttpError(502, 'UPSTREAM_ERROR', `OMDb gaf een fout: ${message}`);
 }
 
 // ── normalisation ───────────────────────────────────────────────

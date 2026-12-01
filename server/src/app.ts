@@ -46,7 +46,7 @@ export function createApp({ movies, favorites, staticDir }: AppDeps): express.Ex
       page: v.page(req.query['page'], MAX_DISCOVER_PAGE),
     };
     if (!query.type && !query.year) {
-      throw badRequest('Give at least a "type" or a "year" to discover.');
+      throw badRequest('Geef minstens een "type" of een "year" op om te ontdekken.');
     }
     const result = await discover(movies, query, abortOnClose(req, res));
     res.set('Cache-Control', 'public, max-age=300').json(result);
@@ -66,7 +66,7 @@ export function createApp({ movies, favorites, staticDir }: AppDeps): express.Ex
   api.get('/favorites/:imdbId', async (req, res) => {
     const id = v.imdbId(req.params['imdbId']);
     const favorite = await favorites.get(id);
-    if (!favorite) throw notFound(`${id} is not a favorite.`);
+    if (!favorite) throw notFound(`${id} staat niet bij je favorieten.`);
     res.json(favorite);
   });
 
@@ -74,7 +74,7 @@ export function createApp({ movies, favorites, staticDir }: AppDeps): express.Ex
     const body = v.object(req.body);
     const id = v.imdbId(body['imdbId']);
     const note = v.optionalNote(body['note']);
-    if (await favorites.get(id)) throw conflict(`${id} is already a favorite.`);
+    if (await favorites.get(id)) throw conflict(`${id} staat al bij je favorieten.`);
 
     // Look the title up, so we store real data (and unknown ids give a 404).
     const movie = await movies.details(id);
@@ -88,7 +88,7 @@ export function createApp({ movies, favorites, staticDir }: AppDeps): express.Ex
       },
       note,
     );
-    if (!created) throw conflict(`${id} is already a favorite.`);
+    if (!created) throw conflict(`${id} staat al bij je favorieten.`);
     res.status(201).location(`/api/favorites/${id}`).json(created);
   });
 
@@ -100,21 +100,23 @@ export function createApp({ movies, favorites, staticDir }: AppDeps): express.Ex
       watched: v.optionalBoolean(body['watched'], 'watched'),
     };
     if (patch.note === undefined && patch.watched === undefined) {
-      throw badRequest('Send at least one of "note" or "watched".');
+      throw badRequest('Stuur minstens "note" of "watched" mee.');
     }
     const updated = await favorites.update(id, patch);
-    if (!updated) throw notFound(`${id} is not a favorite.`);
+    if (!updated) throw notFound(`${id} staat niet bij je favorieten.`);
     res.json(updated);
   });
 
   api.delete('/favorites/:imdbId', async (req, res) => {
     const id = v.imdbId(req.params['imdbId']);
-    if (!(await favorites.remove(id))) throw notFound(`${id} is not a favorite.`);
+    if (!(await favorites.remove(id))) throw notFound(`${id} staat niet bij je favorieten.`);
     res.status(204).end();
   });
 
   api.use((req, _res, next) => {
-    next(new HttpError(404, 'NOT_FOUND', `No route for ${req.method} ${req.baseUrl}${req.path}.`));
+    next(
+      new HttpError(404, 'NOT_FOUND', `Geen route voor ${req.method} ${req.baseUrl}${req.path}.`),
+    );
   });
 
   app.use('/api', api);
@@ -147,14 +149,16 @@ const errorHandler: ErrorRequestHandler = (err, _req, res, next) => {
   if (res.destroyed) return;
 
   let status = 500;
-  let body: ApiErrorBody = { error: { code: 'INTERNAL', message: 'Something went wrong.' } };
+  let body: ApiErrorBody = { error: { code: 'INTERNAL', message: 'Er ging iets mis.' } };
 
   if (err instanceof HttpError) {
     status = err.status;
     body = { error: { code: err.code, message: err.message, details: err.details } };
   } else if (err?.type === 'entity.parse.failed') {
     status = 400;
-    body = { error: { code: 'INVALID_JSON', message: 'The request body is not valid JSON.' } };
+    body = {
+      error: { code: 'INVALID_JSON', message: 'De body van het verzoek is geen geldige JSON.' },
+    };
   } else {
     console.error(err);
   }

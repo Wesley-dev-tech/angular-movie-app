@@ -13,14 +13,15 @@ export function imdbId(value: unknown): string {
 /** Reads one optional string from a query string (rejects ?a=1&a=2 arrays). */
 export function queryString(value: unknown, name: string): string | undefined {
   if (value === undefined || value === '') return undefined;
-  if (typeof value !== 'string') throw badRequest(`"${name}" must be a single value.`);
+  if (typeof value !== 'string') throw badRequest(`"${name}" mag maar één waarde hebben.`);
   return value.trim();
 }
 
 export function searchTerm(value: unknown): string {
   const s = queryString(value, 'search');
-  if (!s || s.length < 2) throw badRequest('"search" is required and needs at least 2 characters.');
-  if (s.length > 100) throw badRequest('"search" may be at most 100 characters.');
+  if (!s || s.length < 2)
+    throw badRequest('"search" is verplicht en heeft minstens 2 tekens nodig.');
+  if (s.length > 100) throw badRequest('"search" mag maximaal 100 tekens lang zijn.');
   return s;
 }
 
@@ -28,7 +29,7 @@ export function mediaType(value: unknown): MediaType | undefined {
   const s = queryString(value, 'type');
   if (s === undefined) return undefined;
   if (!(MEDIA_TYPES as readonly string[]).includes(s)) {
-    throw badRequest(`"type" must be one of: ${MEDIA_TYPES.join(', ')}.`);
+    throw badRequest(`"type" moet een van deze zijn: ${MEDIA_TYPES.join(', ')}.`);
   }
   return s as MediaType;
 }
@@ -36,7 +37,7 @@ export function mediaType(value: unknown): MediaType | undefined {
 export function year(value: unknown): string | undefined {
   const s = queryString(value, 'year');
   if (s === undefined) return undefined;
-  if (!/^\d{4}$/.test(s)) throw badRequest('"year" must be a 4-digit year.');
+  if (!/^\d{4}$/.test(s)) throw badRequest('"year" moet een jaartal van 4 cijfers zijn.');
   return s;
 }
 
@@ -45,27 +46,27 @@ export function page(value: unknown, max = 100): number {
   if (s === undefined) return 1;
   const n = Number(s);
   if (!Number.isInteger(n) || n < 1 || n > max) {
-    throw badRequest(`"page" must be a whole number from 1 to ${max}.`);
+    throw badRequest(`"page" moet een geheel getal van 1 tot ${max} zijn.`);
   }
   return n;
 }
 
 export function optionalNote(value: unknown): string | undefined {
   if (value === undefined) return undefined;
-  if (typeof value !== 'string') throw badRequest('"note" must be a string.');
-  if (value.length > 500) throw badRequest('"note" may be at most 500 characters.');
+  if (typeof value !== 'string') throw badRequest('"note" moet tekst zijn.');
+  if (value.length > 500) throw badRequest('"note" mag maximaal 500 tekens lang zijn.');
   return value.trim();
 }
 
 export function optionalBoolean(value: unknown, name: string): boolean | undefined {
   if (value === undefined) return undefined;
-  if (typeof value !== 'boolean') throw badRequest(`"${name}" must be true or false.`);
+  if (typeof value !== 'boolean') throw badRequest(`"${name}" moet true of false zijn.`);
   return value;
 }
 
 export function object(value: unknown): Record<string, unknown> {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-    throw badRequest('The request body must be a JSON object.');
+    throw badRequest('De body van het verzoek moet een JSON-object zijn.');
   }
   return value as Record<string, unknown>;
 }

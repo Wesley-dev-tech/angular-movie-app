@@ -106,7 +106,7 @@ async function request<T>(
     });
   } catch (err) {
     if (signal?.aborted) throw err;
-    throw new ApiError('Could not reach the server. Is the API running?', 0, 'NETWORK');
+    throw new ApiError('De server is niet bereikbaar. Draait de API?', 0, 'NETWORK');
   }
 
   if (res.status === 204) return undefined as T;
@@ -115,7 +115,7 @@ async function request<T>(
   if (!res.ok) {
     const error = data?.error;
     throw new ApiError(
-      error?.message ?? `Request failed (HTTP ${res.status}).`,
+      error?.message ?? `Het verzoek is mislukt (HTTP ${res.status}).`,
       res.status,
       error?.code ?? 'HTTP_ERROR',
     );

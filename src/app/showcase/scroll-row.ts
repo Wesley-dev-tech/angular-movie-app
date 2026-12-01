@@ -167,8 +167,8 @@ const DRAG_THRESHOLD = 6;
 export class ScrollRow {
   readonly heading = input.required<string>();
   readonly subtitle = input('');
-  readonly prevLabel = input('Scroll left');
-  readonly nextLabel = input('Scroll right');
+  readonly prevLabel = input('Naar links scrollen');
+  readonly nextLabel = input('Naar rechts scrollen');
 
   private readonly track = viewChild.required<ElementRef<HTMLElement>>('track');
 

@@ -12,6 +12,7 @@ import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { MovieApi } from '../api/movie-api';
 import { Icon } from '../brand/icon';
+import { formatDate, typeLabel } from '../api/labels';
 import { ApiError, MovieDetail, MovieSummary } from '../api/movie.models';
 import { SearchStore } from '../search/search.store';
 
@@ -55,9 +56,9 @@ export class MovieDetailPage {
     const err = this.movie.error();
     if (!err) return '';
     if (err instanceof ApiError && (err.status === 404 || err.status === 400)) {
-      return 'We could not find this title.';
+      return 'We vonden deze titel niet terug.';
     }
-    return err instanceof ApiError ? err.message : 'Something went wrong.';
+    return err instanceof ApiError ? err.message : 'Er ging iets mis.';
   });
 
   protected readonly posterFailed = linkedSignal({
@@ -69,9 +70,9 @@ export class MovieDetailPage {
 
   protected readonly subtitle = computed(() => {
     const d = this.detail();
-    if (d) return [d.year, d.rated, d.runtime, d.type].filter((v): v is string => !!v);
+    if (d) return [d.year, d.rated, d.runtime, typeLabel(d.type)].filter((v): v is string => !!v);
     const h = this.head();
-    return h ? [h.year, h.type] : [];
+    return h ? [h.year, typeLabel(h.type)] : [];
   });
 
   /** IMDb score as 0..1, drives the SVG ring. */
@@ -101,8 +102,8 @@ export class MovieDetailPage {
     const d = this.detail();
     if (!d) return [];
     return rows([
-      [d.directors.length > 1 ? 'Directors' : 'Director', d.directors.join(', ')],
-      [d.writers.length > 1 ? 'Writers' : 'Writer', d.writers.join(', ')],
+      [d.directors.length > 1 ? 'Regisseurs' : 'Regie', d.directors.join(', ')],
+      [d.writers.length > 1 ? 'Scenaristen' : 'Scenario', d.writers.join(', ')],
       ['Cast', d.actors.join(', ')],
     ]);
   });
@@ -111,12 +112,12 @@ export class MovieDetailPage {
     const d = this.detail();
     if (!d) return [];
     return rows([
-      ['Released', d.released],
-      ['Seasons', d.totalSeasons?.toString()],
-      ['Language', d.languages.join(', ')],
-      ['Country', d.countries.join(', ')],
-      ['Box office', d.boxOffice],
-      ['Awards', d.awards],
+      ['Release', formatDate(d.released)],
+      ['Seizoenen', d.totalSeasons?.toString()],
+      ['Taal', d.languages.join(', ')],
+      ['Land', d.countries.join(', ')],
+      ['Opbrengst', d.boxOffice],
+      ['Prijzen', d.awards],
     ]);
   });
 

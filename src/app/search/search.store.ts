@@ -94,7 +94,7 @@ export class SearchStore {
   readonly error = computed(() => {
     const err = this.results.error();
     if (!err) return undefined;
-    return err instanceof ApiError ? err : new ApiError('Something went wrong.', 0, 'UNKNOWN');
+    return err instanceof ApiError ? err : new ApiError('Er ging iets mis.', 0, 'UNKNOWN');
   });
 
   // ── actions ─────────────────────────────────────────────────

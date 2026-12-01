@@ -8,7 +8,7 @@
 }
 
 <div class="container page">
-  <a routerLink="/" class="back"><app-icon name="arrow-left" /> Back to discover</a>
+  <a routerLink="/" class="back"><app-icon name="arrow-left" /> Terug naar ontdekken</a>
 
   @if (h) {
     <article class="detail">
@@ -26,7 +26,7 @@
           target="_blank"
           rel="noopener"
         >
-          Open on IMDb <app-icon name="external" size="1em" />
+          Bekijk op IMDb <app-icon name="external" size="1em" />
         </a>
       </div>
 
@@ -71,7 +71,7 @@
                 <div>
                   <strong>IMDb</strong>
                   @if (d.imdbVotes) {
-                    <small>{{ d.imdbVotes.toLocaleString() }} votes</small>
+                    <small>{{ d.imdbVotes.toLocaleString('nl-BE') }} stemmen</small>
                   }
                 </div>
               </div>
@@ -82,7 +82,7 @@
                 <span class="meta" [class]="metaTone()">{{ d.metascore }}</span>
                 <div>
                   <strong>Metascore</strong>
-                  <small>Critics</small>
+                  <small>Critici</small>
                 </div>
               </div>
             }
@@ -123,10 +123,10 @@
         } @else if (errorMessage()) {
           <div class="inline-error" role="alert">
             <p>{{ errorMessage() }}</p>
-            <button type="button" class="btn" (click)="movie.reload()">Try again</button>
+            <button type="button" class="btn" (click)="movie.reload()">Opnieuw proberen</button>
           </div>
         } @else {
-          <div aria-busy="true" aria-label="Loading details">
+          <div aria-busy="true" aria-label="Details laden">
             <div class="sk sk-line shimmer"></div>
             <div class="sk sk-block shimmer"></div>
           </div>
@@ -136,12 +136,12 @@
   } @else if (errorMessage()) {
     <div class="message" role="alert">
       <span class="message-icon">🎞️</span>
-      <h1>Scene missing</h1>
+      <h1>Scène zoek</h1>
       <p>{{ errorMessage() }}</p>
-      <button type="button" class="btn" (click)="movie.reload()">Try again</button>
+      <button type="button" class="btn" (click)="movie.reload()">Opnieuw proberen</button>
     </div>
   } @else {
-    <div class="detail" aria-busy="true" aria-label="Loading details">
+    <div class="detail" aria-busy="true" aria-label="Details laden">
       <div class="poster shimmer"></div>
       <div class="info">
         <div class="sk sk-line shimmer"></div>

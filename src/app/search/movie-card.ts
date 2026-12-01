@@ -7,15 +7,9 @@ import {
   linkedSignal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { typeLabel } from '../api/labels';
 import { MovieSummary } from '../api/movie.models';
 import { PrefetchStore } from '../api/prefetch.store';
-
-const TYPE_LABELS: Record<string, string> = {
-  movie: 'Movie',
-  series: 'Series',
-  episode: 'Episode',
-  game: 'Game',
-};
 
 @Component({
   selector: 'app-movie-card',
@@ -49,7 +43,7 @@ const TYPE_LABELS: Record<string, string> = {
               <rect x="3" y="4" width="18" height="16" rx="2" />
               <path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4" />
             </svg>
-            <span>No poster</span>
+            <span>Geen poster</span>
           </div>
         }
         <div class="shade" aria-hidden="true"></div>
@@ -202,7 +196,5 @@ export class MovieCard {
   /** The poster URL, or null when there is none or it failed to load. */
   protected readonly posterUrl = computed(() => (this.posterFailed() ? null : this.movie().poster));
 
-  protected readonly typeLabel = computed(
-    () => TYPE_LABELS[this.movie().type] ?? this.movie().type,
-  );
+  protected readonly typeLabel = computed(() => typeLabel(this.movie().type));
 }

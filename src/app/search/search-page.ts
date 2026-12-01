@@ -37,10 +37,10 @@ export class SearchPage {
   protected readonly collections = COLLECTIONS;
 
   protected readonly typeOptions: TypeOption[] = [
-    { value: '', label: 'All' },
-    { value: 'movie', label: 'Movies' },
+    { value: '', label: 'Alles' },
+    { value: 'movie', label: 'Films' },
     { value: 'series', label: 'Series' },
-    { value: 'episode', label: 'Episodes' },
+    { value: 'episode', label: 'Afleveringen' },
   ];
 
   protected readonly suggestions = ['Blade Runner', 'Ghibli', 'Star Wars', 'The Bear', 'Batman'];
@@ -60,13 +60,13 @@ export class SearchPage {
 
   protected readonly placeholder = computed(() => {
     const nouns: Record<MediaType, string> = {
-      '': 'a movie or series',
-      movie: 'movies',
+      '': 'een film of serie',
+      movie: 'films',
       series: 'series',
-      episode: 'episodes by series title',
+      episode: 'afleveringen op serietitel',
     };
     const year = this.store.validYear();
-    return `Search ${nouns[this.store.type()]}${year ? ` from ${year}` : ''}…`;
+    return `Zoek ${nouns[this.store.type()]}${year ? ` uit ${year}` : ''}…`;
   });
 
   /** Blurred poster of the first hit, used as ambient light behind the hero. */
