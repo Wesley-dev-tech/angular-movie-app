@@ -218,13 +218,15 @@
     margin-bottom: 1.25rem;
   }
 
+  /* Room inside the pill: the items never touch its edge. */
   .segmented {
-    padding: 3px;
+    gap: 2px;
+    padding: 5px;
   }
 
   .segmented button {
-    min-height: 32px;
-    padding: 0.25rem 0.7rem;
+    min-height: 30px;
+    padding: 0.25rem 0.8rem;
     font-size: 0.8rem;
   }
 
