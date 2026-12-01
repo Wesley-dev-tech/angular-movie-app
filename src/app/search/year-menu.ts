@@ -157,6 +157,30 @@ let nextId = 0;
     .trigger.is-set {
       color: var(--text);
     }
+    /* The calendar in a liquid glass circle, lit on hover and when the panel is open. */
+    .lead {
+      box-sizing: border-box;
+      width: var(--icon-btn);
+      height: var(--icon-btn);
+      padding: 8px;
+      border-radius: 50%;
+      background: var(--glass-rest);
+      box-shadow: var(--glass-rest-shadow);
+      transition:
+        background 0.2s,
+        box-shadow 0.2s,
+        color 0.2s;
+    }
+    .trigger[aria-expanded='true'] .lead {
+      background: var(--glass-bg);
+      box-shadow: var(--glass-shadow);
+    }
+    @media (hover: hover) {
+      .trigger:hover .lead {
+        background: var(--glass-bg);
+        box-shadow: var(--glass-shadow);
+      }
+    }
     .trigger.is-set .lead {
       color: var(--accent);
     }
@@ -370,6 +394,29 @@ let nextId = 0;
       .clear-slot,
       .clear {
         display: none;
+      }
+      /* Phones: the trigger itself is the glass circle. */
+      .lead,
+      .trigger[aria-expanded='true'] .lead {
+        width: var(--size);
+        height: var(--size);
+        padding: 0;
+        background: none;
+        box-shadow: none;
+      }
+      .trigger[aria-expanded='true'] {
+        background: var(--glass-bg);
+        box-shadow: var(--glass-shadow);
+      }
+      @media (hover: hover) {
+        .trigger:hover {
+          background: var(--glass-bg);
+          box-shadow: var(--glass-shadow);
+        }
+        .trigger:hover .lead {
+          background: none;
+          box-shadow: none;
+        }
       }
       .trigger.is-set::after {
         content: '';

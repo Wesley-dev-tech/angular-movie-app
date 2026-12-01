@@ -213,8 +213,32 @@ let nextId = 0;
       color: var(--text);
     }
 
-    .lead {
-      transition: color 0.2s;
+    /* The symbol (funnel or theme) in a liquid glass circle, lit on hover and when open. */
+    .lead,
+    .mini {
+      box-sizing: border-box;
+      width: var(--icon-btn);
+      height: var(--icon-btn);
+      padding: 8px;
+      border-radius: 50%;
+      background: var(--glass-rest);
+      box-shadow: var(--glass-rest-shadow);
+      transition:
+        background 0.2s,
+        box-shadow 0.2s,
+        color 0.2s;
+    }
+    :host(.is-open) .lead,
+    :host(.is-open) .mini {
+      background: var(--glass-bg);
+      box-shadow: var(--glass-shadow);
+    }
+    @media (hover: hover) {
+      .trigger:hover .lead,
+      .trigger:hover .mini {
+        background: var(--glass-bg);
+        box-shadow: var(--glass-shadow);
+      }
     }
 
     :host(.is-set) .lead {
@@ -455,6 +479,20 @@ let nextId = 0;
       .current {
         display: contents;
       }
+      .lead,
+      .mini,
+      :host(.is-open) .lead,
+      :host(.is-open) .mini {
+        width: var(--size);
+        height: var(--size);
+        padding: 0;
+        background: none;
+        box-shadow: none;
+      }
+      :host(.is-open) .trigger {
+        background: var(--glass-bg);
+        box-shadow: var(--glass-shadow);
+      }
       .text,
       .chevron,
       .clear-slot,
@@ -464,6 +502,19 @@ let nextId = 0;
       .lead,
       .mini {
         margin: 0;
+      }
+      @media (hover: hover) {
+        .trigger:hover,
+        .trigger:hover .lead,
+        .trigger:hover .mini {
+          background: var(--glass-bg);
+          box-shadow: var(--glass-shadow);
+        }
+        .trigger:hover .lead,
+        .trigger:hover .mini {
+          background: none;
+          box-shadow: none;
+        }
       }
       :host(.is-set) .trigger::after {
         content: '';

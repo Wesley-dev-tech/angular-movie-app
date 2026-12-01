@@ -128,8 +128,32 @@ h1 em {
   display: none;
 }
 
+/* The magnifier in a liquid glass circle; it lights up on hover and while typing. */
+.field-query .lead {
+  box-sizing: border-box;
+  width: var(--icon-btn);
+  height: var(--icon-btn);
+  padding: 7px;
+  border-radius: 50%;
+  background: var(--glass-rest);
+  box-shadow: var(--glass-rest-shadow);
+  transition:
+    background 0.2s,
+    box-shadow 0.2s,
+    color 0.2s;
+}
+
 .field-query:focus-within .lead {
+  background: var(--glass-bg);
+  box-shadow: var(--glass-shadow);
   color: var(--accent);
+}
+
+@media (hover: hover) {
+  .field-query:hover .lead {
+    background: var(--glass-bg);
+    box-shadow: var(--glass-shadow);
+  }
 }
 
 /* Always reserved, so the text does not jump when the spinner or ✕ appears. */
