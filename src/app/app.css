@@ -53,10 +53,11 @@
  * Desktop: pill 50px tall (1 + 4 + 40 + 4 + 1) in the 68px bar → 9px above and below.
  */
 .nav {
+  /* Desktop: a 40px pill (1 + 4 + 30 + 4 + 1), the same height as logo and name beside it. */
   --nav-pad: 4px;
-  --nav-radius: calc(var(--item-h) / 2 + var(--nav-pad) + 1px); /* 25px: fully round */
-  --item-h: 40px;
-  --item-pad: 14px;
+  --nav-radius: calc(var(--item-h) / 2 + var(--nav-pad) + 1px); /* fully round */
+  --item-h: 30px;
+  --item-pad: 12px;
   --item-gap: 7px;
   /*
    * Three equally wide slots (as wide as the widest item): the pill keeps one fixed width
@@ -85,7 +86,7 @@
   padding: 0 var(--item-pad);
   border-radius: calc(var(--nav-radius) - 1px - var(--nav-pad)); /* 20px */
   color: var(--text-muted);
-  font-size: 0.92rem;
+  font-size: 0.875rem;
   font-weight: 500; /* same weight in every state: hover/active never change the width */
   line-height: 1;
   white-space: nowrap;
