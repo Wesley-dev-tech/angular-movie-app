@@ -174,30 +174,23 @@ const GLYPHS: Record<IconName, Glyph> = {
   popcorn: BRAND.popcorn,
   ...PHOSPHOR,
   /*
-   * Lage Landen, in the Phosphor style (256 grid, 16-unit lines, round corners): the
-   * Belgian flag in front as the main flag, the Dutch flag smaller and dimmed behind it.
-   * Outlines in the theme colour like every icon; bands in the real flag colours.
+   * Lage Landen, in the Phosphor style (256 grid, 16-unit lines, round joins): two crossed
+   * flags, a sign of working together. The Dutch flag flies left, the Belgian flag right with
+   * its pole in front. Outlines in the theme colour like every icon; real flag colours.
    */
   lowlands: {
     viewBox: '0 0 256 256',
     paths: [
-      // Dutch flag, behind: smaller, dimmed, only the part next to the Belgian flag shows.
-      { d: 'M24,48H152V72H56V80H24Z', fill: '#ae1c28', opacity: 0.65 },
-      { d: 'M24,80H56V112H24Z', fill: '#f4f4f4', opacity: 0.65 },
-      { d: 'M24,112H56V144H24Z', fill: '#21468b', opacity: 0.8 },
-      {
-        d: 'M152,72V64a16,16,0,0,0-16-16H40A16,16,0,0,0,24,64v64a16,16,0,0,0,16,16H56',
-        stroke: true,
-        opacity: 0.7,
-      },
-      // Belgian flag, in front: the main flag, full size.
-      { d: 'M72,88h53.33V208H72Z', fill: '#1b1b1b', opacity: 0.9 },
-      { d: 'M125.33,88h53.34V208H125.33Z', fill: '#fdda24', opacity: 0.9 },
-      { d: 'M178.67,88H232V208H178.67Z', fill: '#ef3340', opacity: 0.9 },
-      {
-        d: 'M88,88H216a16,16,0,0,1,16,16v88a16,16,0,0,1-16,16H88a16,16,0,0,1-16-16V104A16,16,0,0,1,88,88Z',
-        stroke: true,
-      },
+      // Dutch flag on the left pole: red, white, blue (horizontal bands)
+      { d: 'M24,40L88,40L96,66.67L32,66.67Z', fill: '#ae1c28', opacity: 0.9 },
+      { d: 'M32,66.67L96,66.67L104,93.33L40,93.33Z', fill: '#f4f4f4', opacity: 0.9 },
+      { d: 'M40,93.33L104,93.33L112,120L48,120Z', fill: '#21468b', opacity: 0.9 },
+      // Belgian flag on the right pole: black, yellow, red (bands along the pole)
+      { d: 'M168,40L189.33,40L165.33,120L144,120Z', fill: '#1b1b1b', opacity: 0.9 },
+      { d: 'M189.33,40L210.67,40L186.67,120L165.33,120Z', fill: '#fdda24', opacity: 0.9 },
+      { d: 'M210.67,40L232,40L208,120L186.67,120Z', fill: '#ef3340', opacity: 0.9 },
+      { d: 'M140.8,216L88,40H24L48,120H112', stroke: true },
+      { d: 'M115.2,216L168,40H232L208,120H144', stroke: true },
     ],
   },
 };
