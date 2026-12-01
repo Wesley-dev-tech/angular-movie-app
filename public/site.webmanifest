@@ -6,8 +6,8 @@
   "lang": "nl",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0b2540",
-  "theme_color": "#0b2540",
+  "background_color": "#283618",
+  "theme_color": "#283618",
   "icons": [
     {
       "src": "icon-192.png",

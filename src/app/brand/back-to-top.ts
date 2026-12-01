@@ -46,11 +46,11 @@ const SHOW_AFTER_PX = 400;
       border: 0;
       border-radius: 50%;
       /* Liquid glass with a light orange tint and an orange arrow: noticeable, not loud. */
-      background: rgb(255 122 26 / 0.16);
+      background: rgb(188 108 37 / 0.16);
       box-shadow:
-        inset 0 0 0 1px rgb(255 122 26 / 0.35),
-        inset 0 1px 0 rgb(255 255 255 / 0.3),
-        0 10px 24px -10px rgb(0 0 0 / 0.7);
+        inset 0 0 0 1px rgb(188 108 37 / 0.35),
+        inset 0 1px 0 rgb(254 250 224 / 0.3),
+        0 10px 24px -10px rgb(14 19 8 / 0.7);
       -webkit-backdrop-filter: var(--glass-blur);
       backdrop-filter: var(--glass-blur);
       color: var(--orange);
@@ -69,19 +69,19 @@ const SHOW_AFTER_PX = 400;
     }
     @media (hover: hover) {
       .to-top:hover {
-        background: rgb(255 122 26 / 0.26);
+        background: rgb(188 108 37 / 0.26);
         box-shadow:
-          inset 0 0 0 1px rgb(255 122 26 / 0.55),
-          inset 0 1px 0 rgb(255 255 255 / 0.45),
-          0 10px 24px -10px rgb(0 0 0 / 0.7);
-        color: #fff;
+          inset 0 0 0 1px rgb(188 108 37 / 0.55),
+          inset 0 1px 0 rgb(254 250 224 / 0.45),
+          0 10px 24px -10px rgb(14 19 8 / 0.7);
+        color: #fefae0;
       }
     }
     .to-top:active {
       transform: scale(0.94);
     }
     .to-top app-icon {
-      filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.25));
+      filter: drop-shadow(0 1px 1px rgb(14 19 8 / 0.25));
     }
     /* Phones: a bit smaller and closer to the edge, clear of the home bar. */
     @media (max-width: 560px) {

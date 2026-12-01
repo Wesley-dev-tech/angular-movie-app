@@ -81,8 +81,6 @@ export class SearchPage {
   });
   protected readonly coverOf = (themeId: string): string | null =>
     this.themeCovers.hasValue() ? (this.themeCovers.value().get(themeId) ?? null) : null;
-  /** Badge colours for the "Jouw favorieten" row (rose, like the heart). */
-  protected readonly favoritesTint = ['#ff4f81', '#ff97b4'] as const;
 
   protected readonly typeOptions: TypeOption[] = [
     { value: '', label: 'Alle types' },

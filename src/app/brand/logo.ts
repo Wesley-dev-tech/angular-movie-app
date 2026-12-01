@@ -37,7 +37,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
       overflow: visible;
     }
     .ring {
-      fill: rgb(236 237 240 / 0.06);
+      fill: rgb(254 250 224 / 0.06);
       stroke: var(--mist);
       stroke-width: 2;
     }

@@ -9,8 +9,6 @@ export interface Collection {
   title: string;
   /** Short name for the theme tiles (fits on a phone). */
   short: string;
-  /** Badge colours (gradient from → to), each theme its own hue within the brand palette. */
-  tint: readonly [string, string];
   subtitle: string;
   ids: readonly string[];
 }
@@ -21,7 +19,6 @@ export const COLLECTIONS: readonly Collection[] = [
     icon: 'ph-trophy',
     title: 'Iconische films',
     short: 'Iconische films',
-    tint: ['#ff7a1a', '#ffb347'],
     subtitle: 'Films die iedereen minstens één keer gezien moet hebben',
     ids: [
       'tt1375666', // Inception
@@ -41,7 +38,6 @@ export const COLLECTIONS: readonly Collection[] = [
     icon: 'ph-popcorn',
     title: 'Series om te bingen',
     short: 'Bingeseries',
-    tint: ['#3d6bff', '#7aa5ff'],
     subtitle: 'Maak je weekend maar vrij',
     ids: [
       'tt0903747', // Breaking Bad
@@ -65,7 +61,6 @@ export const MORE_COLLECTIONS: readonly Collection[] = [
     icon: 'ph-planet',
     title: 'Verbluffende sciencefiction',
     short: 'Sciencefiction',
-    tint: ['#14b8a6', '#5eead4'],
     subtitle: 'Andere werelden, grote vragen',
     ids: [
       'tt1856101', // Blade Runner 2049
@@ -85,7 +80,6 @@ export const MORE_COLLECTIONS: readonly Collection[] = [
     icon: 'lowlands',
     title: 'Talent uit de Lage Landen',
     short: 'Lage Landen',
-    tint: ['#e6a100', '#ffd166'],
     subtitle: 'Belgische en Nederlandse films en series',
     ids: [
       'tt9660502', // Close
@@ -107,7 +101,6 @@ export const MORE_COLLECTIONS: readonly Collection[] = [
     icon: 'ph-palette',
     title: 'Animatie voor groot en klein',
     short: 'Animatie',
-    tint: ['#14a8e6', '#6fd6ff'],
     subtitle: 'Van Ghibli tot Pixar',
     ids: [
       'tt4633694', // Spider-Man: Into the Spider-Verse
@@ -127,7 +120,6 @@ export const MORE_COLLECTIONS: readonly Collection[] = [
     icon: 'ph-fingerprint',
     title: 'Spannende misdaadseries',
     short: 'Misdaad',
-    tint: ['#4f5f8f', '#8796c4'],
     subtitle: 'Eén aflevering is er nooit één',
     ids: [
       'tt0306414', // The Wire
@@ -147,7 +139,6 @@ export const MORE_COLLECTIONS: readonly Collection[] = [
     icon: 'ph-smiley',
     title: 'Komedie',
     short: 'Komedie',
-    tint: ['#7cbf33', '#bfe57a'],
     subtitle: 'Gegarandeerd lachen',
     ids: [
       'tt2278388', // The Grand Budapest Hotel
@@ -167,7 +158,6 @@ export const MORE_COLLECTIONS: readonly Collection[] = [
     icon: 'ph-ghost',
     title: 'Horror',
     short: 'Horror',
-    tint: ['#d93b40', '#ff7a7a'],
     subtitle: 'Met het licht aan kijken',
     ids: [
       'tt5052448', // Get Out
@@ -187,7 +177,6 @@ export const MORE_COLLECTIONS: readonly Collection[] = [
     icon: 'ph-heart',
     title: 'Romantiek',
     short: 'Romantiek',
-    tint: ['#ff4f81', '#ff97b4'],
     subtitle: 'Voor een avond in de zetel',
     ids: [
       'tt3783958', // La La Land
@@ -207,7 +196,6 @@ export const MORE_COLLECTIONS: readonly Collection[] = [
     icon: 'ph-globe-hemisphere-west',
     title: 'Documentaires',
     short: 'Docu’s',
-    tint: ['#1f9d66', '#5fd39c'],
     subtitle: 'Echte verhalen, straffer dan fictie',
     ids: [
       'tt5491994', // Planet Earth II
@@ -227,7 +215,6 @@ export const MORE_COLLECTIONS: readonly Collection[] = [
     icon: 'ph-medal-military',
     title: 'Oorlog & geschiedenis',
     short: 'Oorlog',
-    tint: ['#7d6e43', '#b7a46a'],
     subtitle: 'Verhalen die je niet vergeet',
     ids: [
       'tt15398776', // Oppenheimer
@@ -247,7 +234,6 @@ export const MORE_COLLECTIONS: readonly Collection[] = [
     icon: 'ph-castle-turret',
     title: 'Fantasy',
     short: 'Fantasy',
-    tint: ['#c2853a', '#e8b97a'],
     subtitle: 'Draken, magie en andere werelden',
     ids: [
       'tt0120737', // The Lord of the Rings: The Fellowship of the Ring

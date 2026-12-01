@@ -71,13 +71,7 @@
     <!-- Same row as the other themes: arrows on wide screens, swipe on touch screens. -->
     <app-scroll-row heading="Thema's" subtitle="Spring meteen naar wat je zin hebt.">
       @for (theme of themes; track theme.id) {
-        <button
-          type="button"
-          class="theme-tile"
-          [style.--tint-a]="theme.tint[0]"
-          [style.--tint-b]="theme.tint[1]"
-          (click)="goToTheme(theme.id)"
-        >
+        <button type="button" class="theme-tile" (click)="goToTheme(theme.id)">
           <span class="theme-art" aria-hidden="true">
             @if (coverOf(theme.id); as cover) {
               <app-poster-image [src]="cover" />
@@ -100,7 +94,6 @@
       <app-scroll-row
         heading="Jouw favorieten"
         icon="ph-heart"
-        [tint]="favoritesTint"
         subtitle="Wat je bewaarde, klaar om te kijken"
       >
         @for (fav of favorites.items(); track fav.imdbId; let i = $index) {

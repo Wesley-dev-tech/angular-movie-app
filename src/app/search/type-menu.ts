@@ -24,7 +24,6 @@ interface MenuOption {
   /** Name on the trigger: the theme's short name, or the label for a media type. */
   readonly short: string;
   readonly icon: IconName;
-  readonly tint?: readonly [string, string];
 }
 
 const TYPE_OPTIONS: readonly MenuOption[] = [
@@ -74,11 +73,11 @@ let nextId = 0;
       (keydown)="onTriggerKey($event)"
     >
       <!-- One symbol in front: the funnel, or the theme's own symbol when a theme is chosen. -->
-      @if (!current.tint) {
+      @if (!current.value.startsWith('theme:')) {
         <app-icon class="lead" name="filter" size="16px" />
       }
       <span class="current">
-        @if (current.tint) {
+        @if (current.value.startsWith('theme:')) {
           <span class="mini" aria-hidden="true">
             <app-icon [name]="current.icon" size="16px" />
           </span>
@@ -155,12 +154,10 @@ let nextId = 0;
                 [class.selected]="i === selectedIndex()"
                 [attr.aria-selected]="i === selectedIndex()"
                 [attr.tabindex]="i === active() ? 0 : -1"
-                [style.--tint-a]="o.tint?.[0]"
-                [style.--tint-b]="o.tint?.[1]"
                 (click)="select(o)"
                 (focus)="active.set(i)"
               >
-                <span class="badge tinted" aria-hidden="true">
+                <span class="badge" aria-hidden="true">
                   <app-icon [name]="o.icon" size="18px" />
                 </span>
                 <span class="label">{{ o.label }}</span>
@@ -259,11 +256,10 @@ let nextId = 0;
     }
 
     .mini {
-      --icon-tone: var(--tint-a, var(--orange));
       display: inline-grid;
       flex: none;
       place-items: center;
-      color: var(--tint-b, var(--orange));
+      color: var(--icon-color);
       line-height: 1;
     }
 
@@ -321,7 +317,7 @@ let nextId = 0;
       text-align: left;
       white-space: normal;
       scrollbar-width: thin;
-      scrollbar-color: rgb(255 255 255 / 0.18) transparent;
+      scrollbar-color: rgb(254 250 224 / 0.18) transparent;
       transform-origin: top right;
       animation: menu-in 150ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
     }
@@ -412,33 +408,26 @@ let nextId = 0;
       color: var(--orange);
     }
 
-    /* 28px chip: a line icon on a plain tile (types) or in the theme's own colour (themes). */
+    /* 28px chip: the same icon tile as everywhere else. */
     .badge {
       display: grid;
       flex: none;
       place-items: center;
       width: 28px;
       height: 28px;
-      border: 1px solid var(--border);
+      border: 1px solid var(--icon-tile-border);
       border-radius: 9px;
-      background: var(--bg-raised);
-      color: var(--text-muted);
+      background: var(--icon-tile-bg);
+      color: var(--icon-color);
       line-height: 1;
     }
-    .option.selected .badge:not(.tinted) {
+    .option.selected .badge {
       color: var(--orange);
     }
     @media (hover: hover) {
-      .option:hover .badge:not(.tinted) {
+      .option:hover .badge {
         color: var(--orange);
       }
-    }
-
-    .badge.tinted {
-      --icon-tone: var(--tint-a, var(--orange));
-      color: var(--tint-b, var(--sun));
-      border-color: color-mix(in srgb, var(--tint-a, var(--orange)) 45%, transparent);
-      background: color-mix(in srgb, var(--tint-a, var(--orange)) 22%, transparent);
     }
 
     /* Desktop: a steady width, so the bar does not jump when the choice changes. */
@@ -467,10 +456,10 @@ let nextId = 0;
         min-height: 0;
         padding: 0;
         border-radius: 50%;
-        background: rgb(255 255 255 / 0.12);
+        background: rgb(254 250 224 / 0.12);
         box-shadow:
-          inset 0 0 0 1px rgb(255 255 255 / 0.22),
-          inset 0 1px 0 rgb(255 255 255 / 0.38);
+          inset 0 0 0 1px rgb(254 250 224 / 0.22),
+          inset 0 1px 0 rgb(254 250 224 / 0.38);
         -webkit-backdrop-filter: var(--glass-blur);
         backdrop-filter: var(--glass-blur);
       }
@@ -586,7 +575,7 @@ let nextId = 0;
       .clear:hover {
         background: var(--glass-bg);
         box-shadow: var(--glass-shadow);
-        color: #fff;
+        color: #fefae0;
       }
     }
     @media (max-width: 760px) {
@@ -632,7 +621,6 @@ export class TypeMenu {
       label: t.short,
       short: t.short,
       icon: t.icon,
-      tint: t.tint,
     })),
   );
 

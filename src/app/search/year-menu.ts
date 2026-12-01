@@ -317,7 +317,7 @@ let nextId = 0;
       overflow-y: auto;
       overscroll-behavior: contain;
       scrollbar-width: thin;
-      scrollbar-color: rgb(236 237 240 / 0.2) transparent;
+      scrollbar-color: rgb(254 250 224 / 0.2) transparent;
     }
     .year {
       position: relative;
@@ -382,10 +382,10 @@ let nextId = 0;
         min-height: 0;
         padding: 0;
         border-radius: 50%;
-        background: rgb(255 255 255 / 0.12);
+        background: rgb(254 250 224 / 0.12);
         box-shadow:
-          inset 0 0 0 1px rgb(255 255 255 / 0.22),
-          inset 0 1px 0 rgb(255 255 255 / 0.38);
+          inset 0 0 0 1px rgb(254 250 224 / 0.22),
+          inset 0 1px 0 rgb(254 250 224 / 0.38);
         -webkit-backdrop-filter: var(--glass-blur);
         backdrop-filter: var(--glass-blur);
       }
@@ -471,7 +471,7 @@ let nextId = 0;
       .clear:hover {
         background: var(--glass-bg);
         box-shadow: var(--glass-shadow);
-        color: #fff;
+        color: #fefae0;
       }
     }
     @media (max-width: 760px) {

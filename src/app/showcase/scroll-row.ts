@@ -33,12 +33,7 @@ const DRAG_THRESHOLD = 6;
         <div class="titles">
           <h2>
             @if (icon(); as i) {
-              <span
-                class="heading-badge"
-                aria-hidden="true"
-                [style.--tint-a]="tint()?.[0]"
-                [style.--tint-b]="tint()?.[1]"
-              >
+              <span class="heading-badge" aria-hidden="true">
                 <app-icon [name]="i" size="20px" />
               </span>
             }
@@ -120,18 +115,17 @@ const DRAG_THRESHOLD = 6;
       line-height: 1.2;
       letter-spacing: -0.02em;
     }
-    /* Same badge as the theme tiles, smaller: the line icon in the theme colour. */
+    /* The same icon tile as everywhere else. */
     .heading-badge {
       display: inline-grid;
       flex: none;
       place-items: center;
       width: 34px;
       height: 34px;
-      border: 1px solid color-mix(in srgb, var(--tint-a, var(--orange)) 45%, transparent);
+      border: 1px solid var(--icon-tile-border);
       border-radius: 10px;
-      background: color-mix(in srgb, var(--tint-a, var(--orange)) 22%, transparent);
-      --icon-tone: var(--tint-a, var(--orange));
-      color: var(--tint-b, var(--sun));
+      background: var(--icon-tile-bg);
+      color: var(--icon-color);
       line-height: 1;
     }
     p {
@@ -171,7 +165,7 @@ const DRAG_THRESHOLD = 6;
         border-color: transparent;
         background: var(--glass-bg);
         box-shadow: var(--glass-shadow);
-        color: #fff;
+        color: #fefae0;
       }
     }
     .arrow:disabled {
@@ -200,13 +194,13 @@ const DRAG_THRESHOLD = 6;
       scroll-snap-type: x proximity;
       scroll-padding-inline: var(--gutter);
       scrollbar-width: thin;
-      scrollbar-color: rgb(255 255 255 / 0.18) transparent;
+      scrollbar-color: rgb(254 250 224 / 0.18) transparent;
       cursor: grab;
       mask-image: linear-gradient(
         to right,
         transparent,
-        #000 var(--fade-start),
-        #000 calc(100% - var(--fade-end)),
+        #0e1308 var(--fade-start),
+        #0e1308 calc(100% - var(--fade-end)),
         transparent
       );
     }
@@ -265,8 +259,6 @@ export class ScrollRow {
   readonly heading = input.required<string>();
   /** Optional line icon, shown in a badge in the theme colour before the heading. */
   readonly icon = input<IconName | undefined>(undefined);
-  /** Badge colours for the icon (gradient from → to); orange → sun when not set. */
-  readonly tint = input<readonly [string, string] | undefined>(undefined);
   readonly subtitle = input('');
   readonly prevLabel = input('Naar links scrollen');
   readonly nextLabel = input('Naar rechts scrollen');

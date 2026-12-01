@@ -119,7 +119,7 @@ import { RatingsStore } from '../ratings/ratings.store';
         transform: translateY(-6px);
       }
       .frame:hover .card {
-        box-shadow: 0 28px 50px -20px rgb(0 0 0 / 0.95);
+        box-shadow: 0 28px 50px -20px rgb(14 19 8 / 0.95);
       }
     }
 
@@ -128,8 +128,10 @@ import { RatingsStore } from '../ratings/ratings.store';
       display: block;
       overflow: hidden;
       border-radius: var(--radius);
-      background: #143a5e;
-      box-shadow: var(--shadow);
+      background: var(--bg-solid);
+      /* No shadow at rest (like the theme tiles); it appears with the lift on hover. */
+      box-shadow: none;
+      transition: box-shadow 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
       color: var(--text);
       text-decoration: none;
       outline-offset: 4px;
@@ -172,7 +174,7 @@ import { RatingsStore } from '../ratings/ratings.store';
     .placeholder svg {
       width: 40px;
       fill: none;
-      stroke: rgb(236 237 240 / 0.4);
+      stroke: rgb(254 250 224 / 0.4);
       stroke-width: 1.4;
     }
     .placeholder span {
@@ -190,9 +192,9 @@ import { RatingsStore } from '../ratings/ratings.store';
       left: var(--inset);
       height: 28px;
       padding: 0 0.55rem;
-      border: 1px solid rgb(255 255 255 / 0.14);
+      border: 1px solid rgb(254 250 224 / 0.14);
       border-radius: 999px;
-      background: rgb(5 19 34 / 0.78);
+      background: rgb(40 54 24 / 0.78);
       color: var(--text);
       font-size: 0.68rem;
       font-weight: 800;
@@ -217,11 +219,11 @@ import { RatingsStore } from '../ratings/ratings.store';
       padding: 2.5rem var(--inset) var(--inset);
       background: linear-gradient(
         to top,
-        rgb(5 19 34 / 0.97) 0%,
-        rgb(5 19 34 / 0.9) 60%,
-        rgb(5 19 34 / 0) 100%
+        rgb(40 54 24 / 0.97) 0%,
+        rgb(40 54 24 / 0.9) 60%,
+        rgb(40 54 24 / 0) 100%
       );
-      color: #fff;
+      color: #fefae0;
     }
     /*
      * One line, never "…" and never a second line. A title that is too long fades out at
@@ -237,13 +239,13 @@ import { RatingsStore } from '../ratings/ratings.store';
       line-height: 1.25;
       letter-spacing: -0.01em;
       white-space: nowrap;
-      text-shadow: 0 1px 2px rgb(0 0 0 / 0.5);
+      text-shadow: 0 1px 2px rgb(14 19 8 / 0.5);
     }
     .title-text {
       display: inline-block;
     }
     .title.long {
-      mask-image: linear-gradient(to right, #000 calc(100% - 1.75rem), transparent);
+      mask-image: linear-gradient(to right, #0e1308 calc(100% - 1.75rem), transparent);
     }
     .card:focus-visible .title.long {
       mask-image: none;
@@ -291,7 +293,7 @@ import { RatingsStore } from '../ratings/ratings.store';
       gap: 0.5rem;
       height: 22px;
       margin: 0;
-      color: rgb(236 237 240 / 0.75);
+      color: rgb(254 250 224 / 0.75);
       font-size: 0.82rem;
       line-height: 1;
       font-variant-numeric: tabular-nums;
@@ -315,8 +317,8 @@ import { RatingsStore } from '../ratings/ratings.store';
       white-space: nowrap;
     }
     .imdb {
-      border: 1px solid rgb(255 209 102 / 0.28);
-      background: rgb(5 19 34 / 0.6);
+      border: 1px solid rgb(221 161 94 / 0.28);
+      background: rgb(40 54 24 / 0.6);
       color: var(--sun);
     }
     .mine {

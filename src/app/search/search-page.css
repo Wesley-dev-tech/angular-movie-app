@@ -55,24 +55,33 @@ h1 em {
   align-items: stretch;
   max-width: none; /* as wide as the rest of the page (same container edges) */
   margin-inline: auto;
-  --panel-bg: linear-gradient(#0f2f4f 0 0) padding-box;
-  border: 1.5px solid transparent;
+  /* No fill at rest, only a hairline edge; liquid glass on hover and while typing. */
+  border: 1.5px solid var(--border-strong);
   border-radius: 999px;
-  /* Two layers: the solid panel inside, the "border" layer showing only in the border. */
-  background:
-    var(--panel-bg),
-    linear-gradient(var(--border-strong) 0 0) border-box;
-  box-shadow: var(--shadow);
+  background: transparent;
   text-align: left;
-  transition: box-shadow 0.3s;
+  transition:
+    background 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
   animation: fade-up 0.6s 0.16s ease both;
 }
 
-/* Focus: only the edge gets a little lighter. No colour, no glow. */
+@media (hover: hover) {
+  .search-panel:hover {
+    background: var(--glass-panel);
+    box-shadow: var(--glass-shadow);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+  }
+}
+
 .search-panel:focus-within {
-  background:
-    var(--panel-bg),
-    linear-gradient(rgb(236 237 240 / 0.38) 0 0) border-box;
+  border-color: rgb(254 250 224 / 0.38);
+  background: var(--glass-panel);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
 }
 
 .field {
@@ -192,7 +201,7 @@ h1 em {
   .clear:hover {
     background: var(--glass-bg);
     box-shadow: var(--glass-shadow);
-    color: #fff;
+    color: #fefae0;
   }
 }
 
@@ -312,7 +321,7 @@ h1 em {
 @media (hover: hover) {
   .theme-tile:hover {
     transform: translateY(-6px);
-    box-shadow: 0 28px 50px -20px rgb(0 0 0 / 0.95);
+    box-shadow: 0 28px 50px -20px rgb(14 19 8 / 0.95);
   }
 }
 
@@ -346,24 +355,23 @@ h1 em {
   padding: 2.25rem 0.7rem 0.7rem;
   background: linear-gradient(
     to top,
-    rgb(5 19 34 / 0.96) 0%,
-    rgb(5 19 34 / 0.85) 55%,
-    rgb(5 19 34 / 0) 100%
+    rgb(40 54 24 / 0.96) 0%,
+    rgb(40 54 24 / 0.85) 55%,
+    rgb(40 54 24 / 0) 100%
   );
-  color: #fff;
+  color: #fefae0;
 }
 
 .theme-icon {
-  --icon-tone: var(--tint-a, var(--orange));
   display: grid;
   flex: none;
   place-items: center;
   width: 34px;
   height: 34px;
-  border: 1px solid color-mix(in srgb, var(--tint-a, var(--orange)) 55%, transparent);
+  border: 1px solid var(--icon-tile-border);
   border-radius: 10px;
-  background: color-mix(in srgb, var(--tint-a, var(--orange)) 35%, rgb(5 19 34 / 0.6));
-  color: var(--tint-b, var(--sun));
+  background: var(--icon-tile-bg);
+  color: var(--icon-color);
 }
 
 .theme-text {
@@ -379,7 +387,7 @@ h1 em {
 }
 
 .theme-count {
-  color: rgb(236 237 240 / 0.7);
+  color: rgb(254 250 224 / 0.7);
   font-size: 0.75rem;
   white-space: nowrap;
 }
@@ -552,7 +560,7 @@ h1 em {
   box-shadow: var(--glass-shadow);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
-  color: var(--orange);
+  color: var(--accent-text);
   cursor: default;
 }
 

@@ -23,16 +23,20 @@ Niet doen: het logo vervormen, de naald recht naar boven zetten, andere kleuren 
 
 ## Kleuren
 
-| Naam         | Hex       | Rol                                         |
-| ------------ | --------- | ------------------------------------------- |
-| Middernacht  | `#0B1530` | basis, achtergrond, kaart                   |
-| Diepe nacht  | `#070E22` | onderste laag van de achtergrond            |
-| Kompasoranje | `#FF7A1A` | accent, actieve staat, primaire knop, naald |
-| Zon          | `#FFD166` | tweede accent, verloop met oranje, sterren  |
-| Mist         | `#E8ECF7` | tekst, lijnen, zuidnaald                    |
+Palet van coolors.co: [606c38-283618-fefae0-dda15e-bc6c25](https://coolors.co/palette/606c38-283618-fefae0-dda15e-bc6c25).
+Er komt geen kleur buiten dit palet in de app (alleen transparantie en donkere tinten van de achtergrond).
 
-Verloop (`--gradient`): oranje `#FF7A1A` → `#FFA23D` → zon `#FFD166`, 120°.
-Status: goed `#3DDC84`, gemengd = zon, slecht `#FF6B6B` (alleen voor Metascore).
+| Naam     | Hex       | Rol                                                       |
+| -------- | --------- | --------------------------------------------------------- |
+| Bosgroen | `#283618` | achtergrond                                               |
+| Olijf    | `#606C38` | vlakken (met bosgroen gemengd), score goed                |
+| Room     | `#FEFAE0` | tekst, iconen, lijnen, liquid glass                       |
+| Karamel  | `#DDA15E` | kleine accenttekst (contrast), sterren, score gemengd     |
+| Koper    | `#BC6C25` | accent: actieve staat, vullingen, iconen, grote merktekst |
+
+Liquid glass: in rust heeft een knop **geen vulling**, alleen een haarlijn. De lichte glaslaag
+(`--glass-bg`, voor grote kaders `--glass-panel`) verschijnt pas bij hover, selectie of de
+actieve pagina. Posters hebben in rust geen schaduw; die komt pas met de lift bij hover.
 
 Alle kleuren staan als CSS-variabelen in `src/styles.css` (`--midnight`, `--orange`, …).
 
@@ -52,28 +56,22 @@ Alle kleuren staan als CSS-variabelen in `src/styles.css` (`--midnight`, `--oran
 
 ## Iconen
 
-**Thema's gebruiken emoji**, geen iconen: elk thema heeft een emoji die het in één oogopslag
-samenvat (🎬 📺 🚀 🍟 🎨 🕵️ 😂 👻 💘 🌍 🎖️ 🐉). Ze staan in een badge met een zachte tint van
-de themakleur (`emoji` en `tint` in `src/app/showcase/collections.ts`), zodat ze bij de
-donkere, ronde stijl van de app passen. Lettertype: `var(--font-emoji)` (native kleuremoji).
-
 Eén component voor alle iconen: `<app-icon name="heart" size="20px" />`
-(`src/app/brand/icon.ts`). Iconen zijn gevuld (solid), nemen de tekstkleur over
-(`currentColor`) en zijn decoratief (`aria-hidden`): zet de betekenis in de tekst of in een
-`aria-label` op de knop.
+(`src/app/brand/icon.ts`). Iconen nemen de tekstkleur over (`currentColor`) en zijn
+decoratief (`aria-hidden`): zet de betekenis in de tekst of in een `aria-label` op de knop.
 
-**Twee bronnen, één stijl**
+**Eén bron, één stijl, één kleur**
 
-- **Font Awesome Free** (v7) voor de gewone UI- en thema-iconen. We gebruiken alleen de
-  SVG-data uit `@fortawesome/free-solid-svg-icons` en `@fortawesome/free-regular-svg-icons`
-  (geen webfont, geen CSS, geen `angular-fontawesome`). Alleen de iconen die `icon.ts`
-  importeert, komen in de bundel.
-  Licentie: iconen **CC BY 4.0**, code **MIT**. Bronvermelding: _Icons by Font Awesome
-  (fontawesome.com), CC BY 4.0_. De licentie zit ook in de SVG-pakketten zelf.
-- **Eigen Filmkompas-iconen** voor wat eigen is aan het merk: kompas, spotlight, filmrol,
-  ticket en popcorn. Ze volgen het raster van
-  Font Awesome: 512×512, gevulde vormen, ronde hoeken, hetzelfde visuele gewicht. Zo
-  staan ze naast elkaar zonder dat je het verschil ziet.
+- **Phosphor Icons** (`@phosphor-icons/core` 2.1.1, MIT), gewicht **duotone**: een dunne lijn
+  met een zachte vulling van 20%. Alleen de gebruikte iconen staan in
+  `src/app/brand/phosphor.ts` (gegenereerd uit het pakket).
+- Een "aan"-staat (bewaard hart, gegeven ster) gebruikt het gewicht **fill** van hetzelfde
+  icoon: dezelfde vorm, ingevuld. De pijltjes ‹ › gebruiken het lijngewicht, omdat de
+  duotone-vulling ze op afspeelknoppen doet lijken.
+- Lage Landen is zelf getekend in dezelfde stijl (256-raster, lijnen van 16, ronde hoeken).
+- Alle iconen hebben dezelfde kleur: room (`--icon-color`) op dezelfde neutrale tegel
+  (`--icon-tile-bg`, `--icon-tile-border`). Alleen een geselecteerde of gehoverde optie
+  kleurt koper. Geen kleur per thema.
 
 **Maten**
 
@@ -84,46 +82,32 @@ Eén component voor alle iconen: `<app-icon name="heart" size="20px" />`
 | `22–28px`           | themategels, lege toestanden                       |
 | `48px+`             | grote illustratieve plekken (bv. "niets gevonden") |
 
-Font Awesome-iconen zijn niet allemaal vierkant; `<app-icon>` centreert ze in een vierkant
-vak, zodat ze altijd netjes in het midden van een knop staan.
-
-**Accentkleur**
-
-Eigen iconen mogen tweekleurig zijn: de vorm in `currentColor`, één klein detail in
-**kompasoranje** (de noordpunt van de naald, de ster op het ticket, de as van de filmrol, een
-wegspringende popcornkorrel). Regels:
-
-- Het accent is altijd klein: het icoon moet ook zonder accent herkenbaar blijven.
-- Op een oranje achtergrond (primaire knop, actieve chip) gebruik je `[mono]="true"`: dan is
-  alles `currentColor`. Een andere accentkleur kan via de CSS-variabele `--icon-accent`.
-- Font Awesome-iconen zijn altijd éénkleurig.
-- De spotlight gebruikt daarnaast 40% dekking voor de lichtbundel (zoals FA Duotone).
+`<app-icon>` zet elk icoon in een vierkant vak, zodat het altijd netjes in het midden van een
+knop staat.
 
 **Namen**
 
-| Naam                             | Bron                                                        | Gebruik                      |
-| -------------------------------- | ----------------------------------------------------------- | ---------------------------- |
-| `chevron-left` / `chevron-right` | FA `chevron-left` / `chevron-right`                         | scrollen in rijen, carrousel |
-| `arrow-left` / `arrow-right`     | FA `arrow-left` / `arrow-right`                             | terug, "meer info"           |
-| `close`                          | FA `xmark`                                                  | sluiten, wissen              |
-| `search`                         | FA `magnifying-glass`                                       | zoeken                       |
-| `external`                       | FA `arrow-up-right-from-square`                             | externe link (IMDb, …)       |
-| `home`                           | FA `house`                                                  | startpagina                  |
-| `heart` / `heart-outline`        | FA `heart` solid / regular                                  | favoriet aan / uit           |
-| `star` / `star-outline`          | FA `star` solid / regular                                   | score, beoordeling           |
-| `check`                          | FA `check`                                                  | bevestiging, gekozen         |
-| `play`                           | FA `play`                                                   | trailer, afspelen            |
-| `calendar`                       | FA `calendar-days`                                          | jaar, releasedatum           |
-| `filter`                         | FA `filter`                                                 | filters                      |
-| `compass`                        | eigen: kompas (naald 35°, oranje noordpunt, zoals het logo) | merk, "ontdek", richting     |
-| `spotlight`                      | eigen: spot met lichtbundel en oranje ster                  | "In de kijker"               |
-| `reel`                           | eigen: filmrol met oranje as                                | films                        |
-| `ticket`                         | eigen: bioscoopticket met perforatie en oranje ster         | bioscoop, aanraders          |
-| `popcorn`                        | eigen: gestreepte popcornbak, oranje korrel springt eruit   | filmavond, lege toestanden   |
+| Naam                             | Bron (Phosphor)                     | Gebruik                      |
+| -------------------------------- | ----------------------------------- | ---------------------------- |
+| `chevron-left` / `chevron-right` | `caret-left` / `caret-right` (lijn) | scrollen in rijen, carrousel |
+| `arrow-left` / `arrow-right`     | `arrow-left` / `arrow-right`        | terug, "meer info"           |
+| `arrow-up`                       | `arrow-up`                          | naar boven                   |
+| `close`                          | `x`                                 | sluiten, wissen              |
+| `search`                         | `magnifying-glass`                  | zoeken                       |
+| `external`                       | `arrow-square-out`                  | externe link (IMDb, …)       |
+| `home`                           | `house`                             | startpagina                  |
+| `heart` / `heart-outline`        | `heart` fill / duotone              | favoriet aan / uit           |
+| `star` / `star-outline`          | `star` fill / duotone               | score, beoordeling           |
+| `check`                          | `check`                             | bevestiging, gekozen         |
+| `play`                           | `play`                              | trailer, afspelen            |
+| `calendar`                       | `calendar-blank`                    | jaar, releasedatum           |
+| `filter`                         | `funnel`                            | filters                      |
+| `ph-…`                           | duotone, zelfde naam                | types, thema's, meldingen    |
+| `lowlands`                       | eigen tekening in de Phosphor-stijl | thema Lage Landen            |
 
-Een nieuw icoon nodig? Kies eerst een passend icoon uit Font Awesome Free (solid), importeer
-het bij naam in `icon.ts` en voeg een naam toe aan `IconName`. Alleen voor wat echt
-Filmkompas is, teken je een eigen icoon op het 512-raster.
+Een nieuw icoon nodig? Kies het op phosphoricons.com (duotone) en voeg het toe aan de lijst
+in het generatiescript, zodat `phosphor.ts` opnieuw wordt opgebouwd uit
+`@phosphor-icons/core`. Teken geen eigen iconen in een andere stijl.
 
 ## Toon
 

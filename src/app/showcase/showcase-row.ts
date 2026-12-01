@@ -10,7 +10,7 @@ import { ShowcaseTile } from './showcase-tile';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let c = collection();
-    <app-scroll-row [icon]="c.icon" [tint]="c.tint" [heading]="c.title" [subtitle]="c.subtitle">
+    <app-scroll-row [icon]="c.icon" [heading]="c.title" [subtitle]="c.subtitle">
       @for (id of c.ids; track id; let i = $index) {
         <app-showcase-tile [imdbId]="id" [index]="i" />
       }

@@ -34,7 +34,7 @@
     border-color: transparent;
     background: var(--glass-bg);
     box-shadow: var(--glass-shadow);
-    color: #fff;
+    color: #fefae0;
   }
 }
 
@@ -70,7 +70,7 @@
   overflow: hidden;
   border-radius: var(--radius);
   background: var(--bg-solid);
-  box-shadow: 0 30px 60px -24px rgb(0 0 0 / 0.85);
+  /* No drop shadow behind posters at rest (same rule as the cards). */
   animation: fade-up 0.6s ease both;
 }
 
@@ -131,7 +131,7 @@
   flex-wrap: wrap;
   gap: 0.6rem;
   margin: 0 0 0.6rem;
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: 0.82rem;
   font-weight: 600;
   letter-spacing: 0.12em;
@@ -167,7 +167,7 @@ h1 {
   line-height: 1.4;
   border: 1px solid var(--border-strong);
   border-radius: 999px;
-  background: rgb(255 255 255 / 0.05);
+  background: rgb(254 250 224 / 0.05);
   font-size: 0.85rem;
 }
 
@@ -273,7 +273,7 @@ h1 {
 }
 
 .ring-track {
-  stroke: rgb(255 255 255 / 0.08);
+  stroke: rgb(254 250 224 / 0.08);
 }
 
 .ring-value {
@@ -303,21 +303,21 @@ h1 {
 
 .meta.good {
   background: var(--good);
-  color: #062b14;
+  color: var(--cream);
 }
 
 .meta.mixed {
   background: var(--mixed);
-  color: #2b2206;
+  color: var(--forest);
 }
 
 .meta.bad {
   background: var(--danger);
-  color: #2b0606;
+  color: var(--cream);
 }
 
 .other {
-  background: rgb(255 255 255 / 0.08);
+  background: rgb(254 250 224 / 0.08);
   font-size: 0.95rem;
 }
 
@@ -337,7 +337,7 @@ h1 {
 
 .plot {
   margin: 0;
-  color: #d9deec;
+  color: #e9e6cc;
   font-size: 1.02rem;
   line-height: 1.7;
 }
@@ -346,7 +346,7 @@ h1 {
 .plot.clamped {
   max-height: calc(4 * 1.7em);
   overflow: hidden;
-  mask-image: linear-gradient(to bottom, #000 calc(100% - 1.7em), transparent);
+  mask-image: linear-gradient(to bottom, #0e1308 calc(100% - 1.7em), transparent);
 }
 
 /* Padding gives a ~44px tap area; the top padding doubles as the gap below the plot. */
@@ -355,7 +355,7 @@ h1 {
   padding: 0.6rem 0;
   border: 0;
   background: none;
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 600;
   cursor: pointer;
 }
@@ -407,7 +407,7 @@ dt {
 
 dd {
   margin: 0;
-  color: #d9deec;
+  color: #e9e6cc;
   font-size: 0.95rem;
   line-height: 1.5;
   overflow-wrap: break-word;
@@ -605,7 +605,6 @@ dd {
 
   .poster {
     border-radius: var(--radius-sm);
-    box-shadow: 0 20px 40px -18px rgb(0 0 0 / 0.85);
   }
 
   .placeholder {

@@ -52,7 +52,7 @@ import { FavoritesStore } from './favorites.store';
       gap: 0.5rem;
       /* Liquid glass, a little darker so the heart stays readable on bright posters. */
       border: 1px solid transparent;
-      background: rgb(5 19 34 / 0.35);
+      background: rgb(40 54 24 / 0.35);
       box-shadow: var(--glass-rest-shadow);
       -webkit-backdrop-filter: var(--glass-blur);
       backdrop-filter: var(--glass-blur);
@@ -123,7 +123,7 @@ import { FavoritesStore } from './favorites.store';
     .icon.on {
       border-color: transparent;
       background: var(--orange);
-      color: #fff;
+      color: #fefae0;
     }
     /*
      * Saved, as a wide button (detail page, In de kijker): quiet on purpose, so the orange

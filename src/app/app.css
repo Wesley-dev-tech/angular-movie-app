@@ -12,7 +12,7 @@
   padding-top: env(safe-area-inset-top);
   border-bottom: 1px solid var(--border);
   /* Liquid glass header: the page scrolls visibly underneath it. */
-  background: rgb(11 37 64 / 0.62);
+  background: rgb(40 54 24 / 0.62);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
   view-transition-name: topbar;
