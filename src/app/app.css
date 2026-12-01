@@ -95,8 +95,14 @@
   text-box: trim-both cap alphabetic;
 }
 
+/*
+ * Optical tweaks: the heart and star glyphs are drawn smaller inside their box than the
+ * house, so they get an 18px box (all three look 16px tall), and the icons sit 1px lower
+ * to meet the visual middle of mostly lower-case labels.
+ */
 .nav app-icon {
   align-self: center;
+  translate: 0 1px;
 }
 
 .badge {

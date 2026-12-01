@@ -16,7 +16,7 @@
         <span class="label">Home</span>
       </a>
       <a routerLink="/favorieten" routerLinkActive="active">
-        <app-icon name="heart" size="16px" />
+        <app-icon name="heart" size="18px" />
         <span class="label">Favorieten</span>
         @if (favorites.count(); as n) {
           <span class="badge" [attr.aria-label]="n + (n === 1 ? ' favoriet' : ' favorieten')">{{
@@ -25,7 +25,7 @@
         }
       </a>
       <a routerLink="/scores" routerLinkActive="active">
-        <app-icon name="star" size="16px" />
+        <app-icon name="star" size="18px" />
         <span class="label">Scores</span>
       </a>
     </nav>
