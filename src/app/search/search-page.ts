@@ -60,6 +60,14 @@ export class SearchPage {
     { value: 'episode', label: 'Afleveringen' },
   ];
 
+  /**
+   * The type dropdown holds both the media types and the themes, so one value encodes
+   * either: "type:movie" or "theme:horror".
+   */
+  protected readonly typeValue = computed(() =>
+    this.store.theme() ? `theme:${this.store.theme()}` : `type:${this.store.type()}`,
+  );
+
   /** Every year from now back to FIRST_YEAR, newest first. Built once. */
   protected readonly years = yearsSince(FIRST_YEAR);
 
@@ -73,7 +81,8 @@ export class SearchPage {
   /** The active filters in words, e.g. "Series · 2008". */
   protected readonly filterLabel = computed(() => {
     const type = this.typeOptions.find((o) => o.value && o.value === this.store.type());
-    return [type?.label, this.store.validYear()].filter(Boolean).join(' · ');
+    const theme = this.store.themeCollection()?.title;
+    return [theme ?? type?.label, this.store.validYear()].filter(Boolean).join(' · ');
   });
 
   protected readonly placeholder = computed(() => {
@@ -84,7 +93,21 @@ export class SearchPage {
       episode: 'afleveringen op serietitel',
     };
     const year = this.store.validYear();
+    const theme = this.store.themeCollection();
+    if (theme) return `Zoek in ${theme.short}${year ? ` uit ${year}` : ''}…`;
     return `Zoek ${nouns[this.store.type()]}${year ? ` uit ${year}` : ''}…`;
+  });
+
+  /** "Niets in Horror voor “zzz” uit 2018. …": built here so the punctuation sits right. */
+  protected readonly themeEmptyText = computed(() => {
+    const query = this.store.query().trim();
+    const year = this.store.validYear();
+    return (
+      `Niets in ${this.store.themeCollection()?.title ?? 'dit thema'}` +
+      (query ? ` voor “${query}”` : '') +
+      (year ? ` uit ${year}` : '') +
+      '. Maak je zoekopdracht of het jaar ruimer.'
+    );
   });
 
   /** Blurred poster of the first hit, used as ambient light behind the hero. */
@@ -97,9 +120,14 @@ export class SearchPage {
     this.store.query.set(value);
   }
 
-  /** Only values from the list, so the signal keeps its MediaType type. */
+  /** "type:…" sets the media type, "theme:…" picks a theme; only known values are accepted. */
   protected setType(value: string): void {
-    this.store.type.set(this.typeOptions.find((o) => o.value === value)?.value ?? '');
+    const [kind, id = ''] = value.split(':');
+    const theme = kind === 'theme' ? this.themes.find((t) => t.id === id) : undefined;
+    this.store.theme.set(theme?.id ?? '');
+    this.store.type.set(
+      kind === 'type' ? (this.typeOptions.find((o) => o.value === id)?.value ?? '') : '',
+    );
   }
 
   protected setYear(value: string): void {

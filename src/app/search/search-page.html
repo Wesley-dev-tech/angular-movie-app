@@ -48,20 +48,35 @@
         </span>
       </div>
 
-      <div class="field field-select" [class.is-set]="store.type()">
+      <div class="field field-select" [class.is-set]="store.type() || store.theme()">
         <label for="filter-type" class="visually-hidden">Type</label>
         <app-icon class="lead" name="filter" size="18px" />
         <select
           #typeSelect
           id="filter-type"
-          [value]="store.type()"
+          [value]="typeValue()"
           (change)="setType(typeSelect.value)"
         >
-          @for (opt of typeOptions; track opt.value) {
-            <option [value]="opt.value" [selected]="store.type() === opt.value">
-              {{ opt.label }}
-            </option>
-          }
+          <optgroup label="Type">
+            @for (opt of typeOptions; track opt.value) {
+              <option
+                [value]="'type:' + opt.value"
+                [selected]="typeValue() === 'type:' + opt.value"
+              >
+                {{ opt.label }}
+              </option>
+            }
+          </optgroup>
+          <optgroup label="Thema's">
+            @for (theme of themes; track theme.id) {
+              <option
+                [value]="'theme:' + theme.id"
+                [selected]="typeValue() === 'theme:' + theme.id"
+              >
+                {{ theme.title }}
+              </option>
+            }
+          </optgroup>
         </select>
         <app-icon class="chevron" name="chevron-right" size="16px" />
       </div>
@@ -160,7 +175,25 @@
     @let error = store.error();
 
     <p class="status" aria-live="polite">
-      @if (store.mode() === 'discover') {
+      @if (store.mode() === 'theme') {
+        <span class="status-text">
+          Thema <em class="display query">{{ store.themeCollection()?.title }}</em>
+          @if (page) {
+            <span class="dim">
+              · {{ page.total }} {{ page.total === 1 ? 'titel' : 'titels' }}
+              @if (store.query().trim()) {
+                met “{{ store.query().trim() }}”
+              }
+              @if (store.validYear()) {
+                uit {{ store.validYear() }}
+              }
+            </span>
+          }
+        </span>
+        <button type="button" class="btn btn-sm" (click)="store.clearFilters()">
+          <app-icon name="close" size="0.9em" /> Filters wissen
+        </button>
+      } @else if (store.mode() === 'discover') {
         <span class="status-text">
           Je bladert door <em class="display query">{{ filterLabel() }}</em>
           @if (page) {
@@ -217,7 +250,9 @@
       <div class="message">
         <span class="message-icon">🔍</span>
         <h3>Geen titels gevonden</h3>
-        @if (store.mode() === 'discover') {
+        @if (store.mode() === 'theme') {
+          <p>{{ themeEmptyText() }}</p>
+        } @else if (store.mode() === 'discover') {
           <p>Niets gevonden voor {{ filterLabel() }}. Probeer een ander jaar of type.</p>
         } @else {
           <p>

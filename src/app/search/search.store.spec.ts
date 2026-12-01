@@ -40,10 +40,25 @@ describe('SearchStore', () => {
     expect(store.page()).toBe(1);
   });
 
+  it('picks a theme from the type dropdown, even with text typed', () => {
+    store.query.set('the');
+    store.theme.set('horror');
+    expect(store.mode()).toBe('theme');
+    expect(store.themeCollection()?.title).toBe('Horror');
+    store.clearFilters();
+    expect(store.mode()).toBe('search');
+  });
+
+  it('ignores an unknown theme id', () => {
+    store.theme.set('does-not-exist');
+    expect(store.mode()).toBe('home');
+  });
+
   it('reset() clears title and filters', () => {
     store.query.set('alien');
     store.type.set('movie');
     store.year.set('1979');
+    store.theme.set('horror');
     store.reset();
     expect(store.mode()).toBe('home');
     expect([store.query(), store.type(), store.year()]).toEqual(['', '', '']);

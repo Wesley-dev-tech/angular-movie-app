@@ -1,6 +1,7 @@
 import { Injectable, computed, inject, linkedSignal, resource, signal } from '@angular/core';
 import { MovieApi, SearchParams, abortableDelay } from '../api/movie-api';
-import { ApiError, MediaType, SearchResult } from '../api/movie.models';
+import { ApiError, MediaType, MovieDetail, SearchResult } from '../api/movie.models';
+import { ALL_THEMES } from '../showcase/collections';
 
 const DEBOUNCE_MS = 250;
 const MIN_QUERY_LENGTH = 2;
@@ -17,6 +18,11 @@ export class SearchStore {
   readonly query = signal('');
   readonly type = signal<MediaType>('');
   readonly year = signal('');
+  /** Selected theme (collection id) from the type dropdown; '' = none. */
+  readonly theme = signal('');
+
+  /** The selected theme's collection, if any. */
+  readonly themeCollection = computed(() => ALL_THEMES.find((t) => t.id === this.theme()));
 
   private readonly trimmedQuery = computed(() => this.query().trim());
   /** The year filter, only when it is a complete 4-digit year. */
@@ -24,7 +30,7 @@ export class SearchStore {
 
   /** Back to page 1 whenever the query or a filter changes. */
   readonly page = linkedSignal({
-    source: () => [this.trimmedQuery(), this.type(), this.validYear()] as const,
+    source: () => [this.trimmedQuery(), this.type(), this.validYear(), this.theme()] as const,
     computation: () => 1,
     equal: () => false,
   });
@@ -34,14 +40,16 @@ export class SearchStore {
     return q.length > 0 && q.length < MIN_QUERY_LENGTH;
   });
 
-  readonly hasFilters = computed(() => !!this.type() || !!this.validYear());
+  readonly hasFilters = computed(() => !!this.type() || !!this.validYear() || !!this.theme());
 
   /**
+   * - `theme`: a theme is chosen: its titles, narrowed by what you type and the year
    * - `search`: a title is typed (type/year narrow it down)
    * - `discover`: no title, but a type and/or year is set: browse by filter
    * - `home`: nothing set: show the curated rows
    */
-  readonly mode = computed<'search' | 'discover' | 'home'>(() => {
+  readonly mode = computed<'theme' | 'search' | 'discover' | 'home'>(() => {
+    if (this.themeCollection()) return 'theme';
     const q = this.trimmedQuery();
     if (q.length >= MIN_QUERY_LENGTH) return 'search';
     if (q.length === 0 && this.hasFilters()) return 'discover';
@@ -61,7 +69,7 @@ export class SearchStore {
   readonly results = resource({
     params: (): SearchParams | undefined => {
       const mode = this.mode();
-      if (mode === 'home') return undefined;
+      if (mode === 'home' || mode === 'theme') return undefined;
       const query = mode === 'search' ? this.trimmedQuery() : '';
       return { query, type: this.type(), year: this.validYear(), page: this.page() };
     },
@@ -76,8 +84,36 @@ export class SearchStore {
     },
   });
 
+  /**
+   * All titles of the chosen theme. MovieApi caches details, so titles you saw in the
+   * home rows come back at once. A title that fails to load is simply left out.
+   */
+  private readonly themeTitles = resource({
+    params: () => this.themeCollection()?.ids,
+    loader: async ({ params }) => {
+      const settled = await Promise.allSettled(params.map((id) => this.api.details(id)));
+      return settled
+        .filter((r): r is PromiseFulfilledResult<MovieDetail> => r.status === 'fulfilled')
+        .map((r) => r.value);
+    },
+  });
+
+  /** The theme's titles, narrowed locally by the typed text and the year filter. */
+  private readonly themeResult = computed<SearchResult | undefined>(() => {
+    if (!this.themeTitles.hasValue()) return undefined;
+    const needle = normalise(this.trimmedQuery());
+    const year = this.validYear();
+    const type = this.type();
+    const items = this.themeTitles
+      .value()
+      .filter((m) => !needle || normalise(m.title).includes(needle))
+      .filter((m) => !year || coversYear(m.year, Number(year)))
+      .filter((m) => !type || m.type === type);
+    return { items, total: items.length, page: 1, totalPages: 1 };
+  });
+
   /** Keeps the previous page visible while the next one loads, so nothing flickers. */
-  readonly visible = linkedSignal<
+  private readonly searchVisible = linkedSignal<
     { status: string; page: SearchResult | undefined },
     SearchResult | undefined
   >({
@@ -89,10 +125,17 @@ export class SearchStore {
       status === 'loading' || status === 'reloading' ? (page ?? previous?.value) : page,
   });
 
-  readonly loading = this.results.isLoading;
+  /** What the results grid shows: the theme's titles or the search/discover page. */
+  readonly visible = computed(() =>
+    this.mode() === 'theme' ? this.themeResult() : this.searchVisible(),
+  );
+
+  readonly loading = computed(() =>
+    this.mode() === 'theme' ? this.themeTitles.isLoading() : this.results.isLoading(),
+  );
 
   readonly error = computed(() => {
-    const err = this.results.error();
+    const err = this.mode() === 'theme' ? this.themeTitles.error() : this.results.error();
     if (!err) return undefined;
     return err instanceof ApiError ? err : new ApiError('Er ging iets mis.', 0, 'UNKNOWN');
   });
@@ -112,5 +155,22 @@ export class SearchStore {
   clearFilters(): void {
     this.type.set('');
     this.year.set('');
+    this.theme.set('');
   }
+}
+
+/** Lower case without accents, so "amelie" finds "Amélie". */
+function normalise(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase();
+}
+
+/** "1999", "2008–2013" or "2014–" (still running): does it include `year`? */
+function coversYear(range: string, year: number): boolean {
+  const [from, to] = range.split(/[–-]/).map((part) => part.trim());
+  const start = Number(from);
+  const end = to === undefined ? start : to === '' ? new Date().getFullYear() : Number(to);
+  return year >= start && year <= end;
 }
