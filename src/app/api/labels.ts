@@ -18,9 +18,10 @@ export function formatDate(value: string | null): string | null {
   if (!value) return null;
   const date = new Date(`${value} UTC`);
   if (Number.isNaN(date.getTime())) return value;
+  // 18/02/2022: the usual Belgian notation, compact and easy to scan.
   return date.toLocaleDateString(LOCALE, {
-    day: 'numeric',
-    month: 'long',
+    day: '2-digit',
+    month: '2-digit',
     year: 'numeric',
     timeZone: 'UTC',
   });

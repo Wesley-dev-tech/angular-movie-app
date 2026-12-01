@@ -15,7 +15,7 @@ describe('Dutch labels', () => {
   });
 
   it('formats OMDb dates in Dutch', () => {
-    expect(formatDate('31 Mar 1999')).toBe('31 maart 1999');
+    expect(formatDate('31 Mar 1999')).toBe('31/03/1999');
     expect(formatDate(null)).toBeNull();
     expect(formatDate('not a date')).toBe('not a date');
   });

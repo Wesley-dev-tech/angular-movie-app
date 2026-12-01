@@ -46,6 +46,8 @@
   --font-emoji: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
 
   font-family: var(--font-sans);
+  /* Plus Jakarta Sans sets words close together: a little extra air between them. */
+  word-spacing: 0.08em;
   font-size: 16px;
   line-height: 1.5;
   background: var(--bg);
