@@ -1,0 +1,108 @@
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { MovieSummary } from '../api/movie.models';
+import { FavoritesStore } from './favorites.store';
+
+/** Heart toggle. `icon` sits on a poster; `full` is a wide button with a label. */
+@Component({
+  selector: 'app-favorite-button',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <button
+      type="button"
+      [class]="variant()"
+      [class.on]="active()"
+      [attr.aria-pressed]="active()"
+      [attr.aria-label]="label()"
+      [title]="label()"
+      (click)="toggle($event)"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 7 4.5c2.1 0 3.6 1.2 5 3 1.4-1.8 2.9-3 5-3 3.6 0 5.6 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2Z"
+        />
+      </svg>
+      @if (variant() === 'full') {
+        <span>{{ active() ? 'In je favorieten' : 'Toevoegen aan favorieten' }}</span>
+      }
+    </button>
+  `,
+  styles: `
+    :host {
+      display: contents;
+    }
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      border: 1px solid rgb(255 255 255 / 0.16);
+      background: rgb(7 14 34 / 0.6);
+      backdrop-filter: blur(8px);
+      color: var(--text);
+      cursor: pointer;
+      transition:
+        transform 0.2s,
+        background 0.2s,
+        border-color 0.2s;
+    }
+    button:hover {
+      border-color: rgb(255 122 26 / 0.7);
+    }
+    button:active {
+      transform: scale(0.9);
+    }
+    .icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+    }
+    .full {
+      width: 100%;
+      padding: 0.6rem 1.1rem;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    svg {
+      width: 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linejoin: round;
+    }
+    .on {
+      border-color: transparent;
+      background: var(--accent-2);
+      color: #fff;
+      box-shadow: 0 8px 24px -8px rgb(255 122 26 / 0.8);
+    }
+    .on svg {
+      fill: currentColor;
+      animation: pop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+    }
+    @keyframes pop {
+      from {
+        transform: scale(0.4);
+      }
+    }
+  `,
+})
+export class FavoriteButton {
+  private readonly store = inject(FavoritesStore);
+
+  readonly movie = input.required<MovieSummary>();
+  readonly variant = input<'icon' | 'full'>('icon');
+
+  protected readonly active = computed(() => this.store.ids().has(this.movie().imdbId));
+  protected readonly label = computed(() =>
+    this.active()
+      ? `${this.movie().title} uit je favorieten halen`
+      : `${this.movie().title} toevoegen aan je favorieten`,
+  );
+
+  protected toggle(event: Event): void {
+    // The button can sit inside a clickable card: do not open the detail page.
+    event.preventDefault();
+    event.stopPropagation();
+    this.store.toggle(this.movie());
+  }
+}
