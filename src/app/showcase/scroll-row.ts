@@ -157,7 +157,9 @@ const DRAG_THRESHOLD = 6;
     .flags .flag:first-child {
       top: 0;
       left: 0;
-      rotate: -6deg;
+      rotate: -8deg;
+      scale: 0.85;
+      filter: brightness(0.7) saturate(0.85);
     }
     .flags .flag:last-child {
       right: 0;

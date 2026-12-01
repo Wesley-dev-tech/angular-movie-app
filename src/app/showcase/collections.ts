@@ -91,7 +91,8 @@ export const MORE_COLLECTIONS: readonly Collection[] = [
   {
     id: 'lowlands',
     emoji: '🇧🇪🇳🇱',
-    flags: [BELGIAN_FLAG, DUTCH_FLAG], // both (BE on top, NL below): Belgian and Dutch titles
+    // Back to front: NL smaller in the background, BE in front as the main flag.
+    flags: [DUTCH_FLAG, BELGIAN_FLAG],
     title: 'Talent uit de Lage Landen',
     short: 'Lage Landen',
     tint: ['#e6a100', '#ffd166'],
