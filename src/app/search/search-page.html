@@ -139,13 +139,18 @@
     @let page = store.visible();
     @let error = store.error();
 
-    <p class="status" aria-live="polite">
+    <!--
+      What you are looking at, as a small heading: label, the term itself, details below.
+      The clear button sits on the right, apart from the text.
+    -->
+    <div class="status" aria-live="polite">
       @if (store.mode() === 'theme') {
-        <span class="status-text">
-          Thema <em class="display query">{{ store.themeCollection()?.title }}</em>
+        <div class="status-text">
+          <span class="eyebrow">Thema</span>
+          <strong class="query">{{ store.themeCollection()?.title }}</strong>
           @if (page) {
-            <span class="dim">
-              · {{ page.total }} {{ page.total === 1 ? 'titel' : 'titels' }}
+            <span class="sub">
+              {{ page.total }} {{ page.total === 1 ? 'titel' : 'titels' }}
               @if (store.query().trim()) {
                 met “{{ store.query().trim() }}”
               }
@@ -154,33 +159,39 @@
               }
             </span>
           }
-        </span>
+        </div>
         <button type="button" class="btn btn-sm" (click)="store.clearFilters()">
           <app-icon name="close" size="0.9em" /> Filters wissen
         </button>
       } @else if (store.mode() === 'discover') {
-        <span class="status-text">
-          Je bladert door <em class="display query">{{ filterLabel() }}</em>
+        <div class="status-text">
+          <span class="eyebrow">Je bladert door</span>
+          <strong class="query">{{ filterLabel() }}</strong>
           @if (page) {
-            <span class="dim"> · pagina {{ page.page }}</span>
+            <span class="sub">Pagina {{ page.page }}</span>
           }
-        </span>
+        </div>
         <button type="button" class="btn btn-sm" (click)="store.clearFilters()">
           <app-icon name="close" size="0.9em" /> Filters wissen
         </button>
       } @else if (page && page.total) {
-        <span class="status-text">
-          <strong>{{ page.total.toLocaleString('nl-BE') }}</strong>
-          {{ page.total === 1 ? 'resultaat' : 'resultaten' }} voor
-          <em class="display query">“{{ store.query().trim() }}”</em>
-          @if (page.totalPages > 1) {
-            <span class="dim"> · pagina {{ page.page }} van {{ page.totalPages }}</span>
-          }
-        </span>
+        <div class="status-text">
+          <span class="eyebrow">Zoekresultaten</span>
+          <strong class="query">“{{ store.query().trim() }}”</strong>
+          <span class="sub">
+            {{ page.total.toLocaleString('nl-BE') }}
+            {{ page.total === 1 ? 'resultaat' : 'resultaten' }}
+            @if (page.totalPages > 1) {
+              · pagina {{ page.page }} van {{ page.totalPages }}
+            }
+          </span>
+        </div>
       } @else if (store.tooShort()) {
-        <span class="status-text">Typ nog minstens 2 letters</span>
+        <div class="status-text">
+          <span class="sub">Typ nog minstens 2 letters</span>
+        </div>
       }
-    </p>
+    </div>
 
     @if (error) {
       <div class="message" role="alert">
