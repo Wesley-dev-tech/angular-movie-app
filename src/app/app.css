@@ -219,9 +219,9 @@ main:focus {
   .topbar-inner {
     height: 60px;
   }
-  /* The compass mark is recognisable on its own. */
+  /* The name stays next to the logo, as on desktop, a little smaller to leave room for the menu. */
   .wordmark {
-    display: none;
+    font-size: 1.1rem;
   }
   /* Pill 54px tall (1 + 4 + 44 + 4 + 1) in the 60px bar → 3px above and below. */
   .nav {
@@ -257,6 +257,19 @@ main:focus {
     align-items: flex-start;
     gap: 0.6rem;
     padding-top: 1.5rem;
+  }
+}
+
+/* Small phones: logo, name and menu still on one line, a little more compact. */
+@media (width < 380px) {
+  .brand {
+    gap: 0.45rem;
+  }
+  .wordmark {
+    font-size: 1rem;
+  }
+  .nav {
+    --item-pad: 5px;
   }
 }
 
