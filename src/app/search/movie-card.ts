@@ -38,6 +38,8 @@ import { RatingsStore } from '../ratings/ratings.store';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[style.--i]': 'index()',
+    // No poster (or it failed to load): the card is hidden, see styles.css.
+    '[class.no-poster]': '!posterUrl()',
     '(mouseenter)': 'prefetch.target.set(movie().imdbId)',
     '(focusin)': 'prefetch.target.set(movie().imdbId)',
     '(mouseleave)': 'prefetch.target.set(undefined)',
@@ -74,9 +76,7 @@ import { RatingsStore } from '../ratings/ratings.store';
               <span class="year">{{ yearLabel(m.year) }}</span>
               <span class="pills" aria-hidden="true">
                 @if (rating(); as r) {
-                  <span class="pill imdb"
-                    ><span class="star">★</span>{{ scoreLabel(r) }}</span
-                  >
+                  <span class="pill imdb"><span class="star">★</span>{{ scoreLabel(r) }}</span>
                 }
                 @if (myStars(); as mine) {
                   <span class="pill mine"><span class="who">Jij</span>★ {{ mine }}</span>

@@ -245,3 +245,13 @@ textarea {
     --gutter: 0.875rem;
   }
 }
+
+/*
+ * Never an empty frame: a title without a poster (or whose poster fails to load) is left
+ * out, together with the list item or row tile around it.
+ */
+app-movie-card.no-poster,
+li:has(app-movie-card.no-poster),
+app-showcase-tile:has(app-movie-card.no-poster) {
+  display: none;
+}

@@ -71,3 +71,19 @@ describe('daily budget', () => {
     assert.equal(omdb.calls(), 1);
   });
 });
+
+describe('search results', () => {
+  test('titles without a poster are left out', async () => {
+    const page = {
+      Response: 'True',
+      totalResults: '2',
+      Search: [
+        { imdbID: 'tt1', Title: 'With', Year: '2020', Type: 'movie', Poster: 'https://img/1.jpg' },
+        { imdbID: 'tt2', Title: 'Without', Year: '2020', Type: 'movie', Poster: 'N/A' },
+      ],
+    };
+    const client = new OmdbClient({ apiKey: 'k', fetchFn: fakeFetch(page).fn });
+    const result = await client.search({ search: 'x', page: 1 });
+    assert.deepEqual(result.items.map((m) => m.title), ['With']);
+  });
+});

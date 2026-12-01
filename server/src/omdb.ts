@@ -121,7 +121,8 @@ export class OmdbClient implements MovieSource {
       const raw = await this.get<{ Search: RawSummary[]; totalResults: string }>(params, signal);
       const total = Number(raw.totalResults) || 0;
       return {
-        items: dedupe(raw.Search.map(toSummary)),
+        // Only titles with a poster: the app never shows an empty frame.
+        items: dedupe(raw.Search.map(toSummary)).filter((m) => m.poster),
         total,
         page: query.page,
         totalPages: Math.min(Math.ceil(total / PAGE_SIZE), MAX_PAGE),
