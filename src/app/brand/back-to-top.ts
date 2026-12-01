@@ -27,7 +27,7 @@ const SHOW_AFTER_PX = 400;
       title="Terug naar boven"
       (click)="toTop()"
     >
-      <app-icon name="arrow-up" size="18px" />
+      <app-icon name="arrow-up" size="1em" />
     </button>
   `,
   styles: `
@@ -38,8 +38,10 @@ const SHOW_AFTER_PX = 400;
       z-index: 40;
       display: grid;
       place-items: center;
-      width: 52px;
-      height: 52px;
+      /* In proportion with the rest of the buttons: 40px, the arrow 16px (36px / 14px on phones). */
+      width: 40px;
+      height: 40px;
+      font-size: 16px;
       padding: 0;
       border: 0;
       border-radius: 50%;
@@ -82,8 +84,9 @@ const SHOW_AFTER_PX = 400;
       .to-top {
         right: max(0.875rem, env(safe-area-inset-right));
         bottom: max(0.875rem, calc(env(safe-area-inset-bottom) + 0.5rem));
-        width: 44px;
-        height: 44px;
+        width: 36px;
+        height: 36px;
+        font-size: 14px;
       }
     }
     @media (prefers-reduced-motion: reduce) {
