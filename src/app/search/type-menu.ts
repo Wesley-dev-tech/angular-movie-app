@@ -239,10 +239,12 @@ let nextId = 0;
       min-width: 0;
     }
 
+    /* Never cut off: a long choice wraps to a second line inside the field. */
     .text {
       min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      line-height: 1.15;
+      white-space: normal;
+      overflow-wrap: break-word;
     }
 
     .mini {

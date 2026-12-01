@@ -125,14 +125,15 @@ h2 {
   font-weight: 400;
 }
 
+/* Three lines, the last one fading out (no "…"; the full plot is on the detail page). */
 .plot {
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
+  --lines: 3;
+  max-height: calc(var(--lines) * 1.6em);
   overflow: hidden;
   margin: 1rem 0 0;
   color: #d9deec;
   line-height: 1.6;
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 1.6em), transparent);
 }
 
 .actions {
@@ -310,7 +311,9 @@ h2 {
   }
   .plot {
     grid-area: plot;
-    -webkit-line-clamp: 4;
+    --lines: 4;
+    max-height: calc(var(--lines) * 1.55em);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 1.55em), transparent);
     margin-top: 1rem;
     font-size: 0.92rem;
     line-height: 1.55;

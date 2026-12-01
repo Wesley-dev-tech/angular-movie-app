@@ -91,8 +91,8 @@ export class SearchPage {
     };
     const year = this.store.validYear();
     const theme = this.store.themeCollection();
-    if (theme) return `Zoek in ${theme.short}${year ? ` uit ${year}` : ''}…`;
-    return `Zoek ${nouns[this.store.type()]}${year ? ` uit ${year}` : ''}…`;
+    if (theme) return `Zoek in ${theme.short}${year ? ` uit ${year}` : ''}`;
+    return `Zoek ${nouns[this.store.type()]}${year ? ` uit ${year}` : ''}`;
   });
 
   /** "Niets in Horror voor “zzz” uit 2018. …": built here so the punctuation sits right. */

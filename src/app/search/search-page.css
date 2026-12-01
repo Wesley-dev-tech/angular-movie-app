@@ -139,7 +139,6 @@ h1 em {
   border: 0;
   background: none;
   font-size: 1.05rem;
-  text-overflow: ellipsis;
 }
 
 .field-query input:focus {
@@ -614,7 +613,6 @@ h1 em {
     height: 48px;
     padding: 0 2.1rem 0 2.45rem;
     font-size: 0.9rem;
-    text-overflow: ellipsis;
   }
   .field-select .lead {
     left: 0.85rem;

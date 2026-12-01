@@ -171,15 +171,14 @@ import { RatingsStore } from '../ratings/ratings.store';
       text-transform: uppercase;
     }
 
-    /* Type chip top-left, opposite the heart; on narrow cards it ellipsises before the heart. */
+    /* Type chip top-left, opposite the heart. Its longest text (AFLEVERING) fits next to
+       the heart even on the narrowest card, so it is never cut off. */
     .type {
       position: absolute;
       top: calc(var(--inset) + 4px);
       left: var(--inset);
-      max-width: calc(100% - 2 * var(--inset) - 36px - 8px);
       height: 28px;
-      overflow: hidden;
-      padding: 0 0.6rem;
+      padding: 0 0.55rem;
       border: 1px solid rgb(255 255 255 / 0.14);
       border-radius: 999px;
       background: rgb(7 14 34 / 0.62);
@@ -190,14 +189,13 @@ import { RatingsStore } from '../ratings/ratings.store';
       line-height: 26px; /* 28px minus the border */
       letter-spacing: 0.04em;
       white-space: nowrap;
-      text-overflow: ellipsis;
       text-transform: uppercase;
     }
 
     /*
      * Info band over the bottom of the poster: 2.5rem of fade above the text, then the
-     * title (20px) and the meta row (22px), 0.4rem apart, with the inset at the sides and
-     * the bottom. Every band is the same height (about 100px), with or without pills.
+     * title and the meta row, 0.4rem apart, with the inset at the sides and the bottom.
+     * Text is never cut off: a long title wraps and the band grows upwards.
      */
     .info {
       position: absolute;
@@ -217,33 +215,30 @@ import { RatingsStore } from '../ratings/ratings.store';
     }
     .title {
       margin: 0;
-      overflow: hidden;
       font-size: 1rem;
       font-weight: 700;
       line-height: 1.25;
       letter-spacing: -0.01em;
-      white-space: nowrap;
-      text-overflow: ellipsis;
+      overflow-wrap: break-word;
+      hyphens: auto;
+      text-wrap: balance;
       text-shadow: 0 1px 2px rgb(0 0 0 / 0.5);
     }
     .meta {
       display: flex;
+      flex-wrap: wrap; /* on a narrow card the pills go to a second line, nothing is cut */
       align-items: center;
       justify-content: space-between;
-      gap: 0.5rem;
-      height: 22px;
+      gap: 0.35rem 0.5rem;
+      min-height: 22px;
       margin: 0;
       color: rgb(232 236 247 / 0.75);
       font-size: 0.82rem;
       line-height: 1;
       font-variant-numeric: tabular-nums;
     }
-    /* The year gives way (ellipsis) before the pills do. */
     .year {
-      min-width: 0;
-      overflow: hidden;
       white-space: nowrap;
-      text-overflow: ellipsis;
     }
     .pills {
       display: flex;
