@@ -11,7 +11,8 @@ import {
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { MovieApi } from '../api/movie-api';
-import { ApiError, MovieDetail } from '../api/movie.models';
+import { ApiError, MovieDetail, MovieSummary } from '../api/movie.models';
+import { SearchStore } from '../search/search.store';
 
 @Component({
   selector: 'app-movie-detail-page',
@@ -23,19 +24,31 @@ import { ApiError, MovieDetail } from '../api/movie.models';
 export class MovieDetailPage {
   private readonly api = inject(MovieApi);
   private readonly title = inject(Title);
+  private readonly search = inject(SearchStore);
 
   /** Bound from the `:imdbId` route param via withComponentInputBinding(). */
   readonly imdbId = input.required<string>();
 
   protected readonly movie = resource({
     params: () => this.imdbId(),
-    loader: ({ params, abortSignal }) => this.api.details(params, abortSignal),
+    loader: ({ params }) => this.api.details(params),
   });
 
   /** Safe accessor: `value()` throws while the resource is in an error state. */
   protected readonly detail = computed<MovieDetail | undefined>(() =>
     this.movie.hasValue() ? this.movie.value() : undefined,
   );
+
+  /**
+   * What we can show right now: the full details, or else the summary we already
+   * have from the search results, so poster and title appear without waiting.
+   */
+  protected readonly head = computed<MovieSummary | undefined>(() => {
+    const d = this.detail();
+    if (d) return d;
+    const id = this.imdbId();
+    return this.search.visible()?.items.find((m) => m.imdbId === id);
+  });
 
   protected readonly errorMessage = computed(() => {
     const err = this.movie.error();
@@ -47,15 +60,17 @@ export class MovieDetailPage {
   });
 
   protected readonly posterFailed = linkedSignal({
-    source: () => this.detail()?.poster,
+    source: () => this.head()?.poster,
     computation: () => false,
   });
 
-  protected readonly poster = computed(() => (this.posterFailed() ? null : this.detail()?.poster));
+  protected readonly poster = computed(() => (this.posterFailed() ? null : this.head()?.poster));
 
   protected readonly subtitle = computed(() => {
     const d = this.detail();
-    return d ? [d.year, d.rated, d.runtime, d.type].filter((v): v is string => !!v) : [];
+    if (d) return [d.year, d.rated, d.runtime, d.type].filter((v): v is string => !!v);
+    const h = this.head();
+    return h ? [h.year, h.type] : [];
   });
 
   /** IMDb score as 0..1, drives the SVG ring. */

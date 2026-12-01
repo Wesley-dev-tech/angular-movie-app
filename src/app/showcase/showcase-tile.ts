@@ -41,7 +41,7 @@ export class ShowcaseTile {
 
   protected readonly movie = resource({
     params: () => this.imdbId(),
-    loader: ({ params, abortSignal }) => this.api.details(params, abortSignal),
+    loader: ({ params }) => this.api.details(params),
   });
 
   protected readonly detail = computed<MovieDetail | undefined>(() =>

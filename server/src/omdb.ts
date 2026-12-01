@@ -73,7 +73,7 @@ export class OmdbClient implements MovieSource {
   constructor(options: OmdbOptions) {
     if (!options.apiKey) throw new Error('OMDB_API_KEY is not set');
     this.apiKey = options.apiKey;
-    this.ttlMs = options.ttlMs ?? 10 * 60_000;
+    this.ttlMs = options.ttlMs ?? 6 * 60 * 60_000; // titles rarely change
     this.maxEntries = options.maxEntries ?? 500;
     this.fetchFn = options.fetchFn ?? fetch;
   }

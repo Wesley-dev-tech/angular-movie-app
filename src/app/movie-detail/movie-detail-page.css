@@ -344,3 +344,8 @@ dd {
     stroke-dashoffset: 163.4;
   }
 }
+
+.inline-error {
+  margin-top: 1.5rem;
+  color: var(--text-muted);
+}

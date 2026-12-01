@@ -1,4 +1,5 @@
 @let d = detail();
+@let h = head();
 
 @if (poster(); as backdrop) {
   <div class="backdrop" aria-hidden="true">
@@ -9,19 +10,19 @@
 <div class="container page">
   <a routerLink="/" class="back"><span aria-hidden="true">←</span> Back to discover</a>
 
-  @if (d) {
+  @if (h) {
     <article class="detail">
       <div class="poster-wrap">
         <div class="poster">
           @if (poster(); as src) {
-            <img [src]="src" [alt]="'Poster of ' + d.title" (error)="posterFailed.set(true)" />
+            <img [src]="src" [alt]="'Poster of ' + h.title" (error)="posterFailed.set(true)" />
           } @else {
-            <div class="placeholder display" aria-hidden="true">{{ d.title }}</div>
+            <div class="placeholder display" aria-hidden="true">{{ h.title }}</div>
           }
         </div>
         <a
           class="btn imdb"
-          [href]="'https://www.imdb.com/title/' + d.imdbId + '/'"
+          [href]="'https://www.imdb.com/title/' + h.imdbId + '/'"
           target="_blank"
           rel="noopener"
         >
@@ -35,88 +36,100 @@
             <span>{{ part }}</span>
           }
         </p>
-        <h1>{{ d.title }}</h1>
+        <h1>{{ h.title }}</h1>
 
-        @if (d.genres.length) {
-          <ul class="genres">
-            @for (genre of d.genres; track genre) {
-              <li>{{ genre }}</li>
+        @if (d) {
+          @if (d.genres.length) {
+            <ul class="genres">
+              @for (genre of d.genres; track genre) {
+                <li>{{ genre }}</li>
+              }
+            </ul>
+          }
+
+          <div class="scores">
+            @if (imdbScore(); as s) {
+              <div class="score">
+                <svg class="ring" viewBox="0 0 60 60" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="ring-gradient" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#ffb547" />
+                      <stop offset="100%" stop-color="#ff4f81" />
+                    </linearGradient>
+                  </defs>
+                  <circle class="ring-track" cx="30" cy="30" r="26" />
+                  <circle
+                    class="ring-value"
+                    cx="30"
+                    cy="30"
+                    r="26"
+                    [attr.stroke-dasharray]="ringLength"
+                    [attr.stroke-dashoffset]="ringLength * (1 - s.fraction)"
+                  />
+                </svg>
+                <span class="ring-label">{{ s.value.toFixed(1) }}</span>
+                <div>
+                  <strong>IMDb</strong>
+                  @if (d.imdbVotes) {
+                    <small>{{ d.imdbVotes.toLocaleString() }} votes</small>
+                  }
+                </div>
+              </div>
             }
-          </ul>
-        }
 
-        <div class="scores">
-          @if (imdbScore(); as s) {
-            <div class="score">
-              <svg class="ring" viewBox="0 0 60 60" aria-hidden="true">
-                <defs>
-                  <linearGradient id="ring-gradient" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stop-color="#ffb547" />
-                    <stop offset="100%" stop-color="#ff4f81" />
-                  </linearGradient>
-                </defs>
-                <circle class="ring-track" cx="30" cy="30" r="26" />
-                <circle
-                  class="ring-value"
-                  cx="30"
-                  cy="30"
-                  r="26"
-                  [attr.stroke-dasharray]="ringLength"
-                  [attr.stroke-dashoffset]="ringLength * (1 - s.fraction)"
-                />
-              </svg>
-              <span class="ring-label">{{ s.value.toFixed(1) }}</span>
-              <div>
-                <strong>IMDb</strong>
-                @if (d.imdbVotes) {
-                  <small>{{ d.imdbVotes.toLocaleString() }} votes</small>
-                }
+            @if (d.metascore != null) {
+              <div class="score">
+                <span class="meta" [class]="metaTone()">{{ d.metascore }}</span>
+                <div>
+                  <strong>Metascore</strong>
+                  <small>Critics</small>
+                </div>
               </div>
-            </div>
-          }
-
-          @if (d.metascore != null) {
-            <div class="score">
-              <span class="meta" [class]="metaTone()">{{ d.metascore }}</span>
-              <div>
-                <strong>Metascore</strong>
-                <small>Critics</small>
-              </div>
-            </div>
-          }
-
-          @for (r of otherRatings(); track r.source) {
-            <div class="score">
-              <span class="other">{{ r.value }}</span>
-              <div>
-                <strong>{{ r.source }}</strong>
-              </div>
-            </div>
-          }
-        </div>
-
-        @if (d.plot) {
-          <p class="plot">{{ d.plot }}</p>
-        }
-
-        @if (credits().length) {
-          <dl class="credits">
-            @for (row of credits(); track row.label) {
-              <dt>{{ row.label }}</dt>
-              <dd>{{ row.value }}</dd>
             }
-          </dl>
-        }
 
-        @if (facts().length) {
-          <dl class="facts">
-            @for (row of facts(); track row.label) {
-              <div>
+            @for (r of otherRatings(); track r.source) {
+              <div class="score">
+                <span class="other">{{ r.value }}</span>
+                <div>
+                  <strong>{{ r.source }}</strong>
+                </div>
+              </div>
+            }
+          </div>
+
+          @if (d.plot) {
+            <p class="plot">{{ d.plot }}</p>
+          }
+
+          @if (credits().length) {
+            <dl class="credits">
+              @for (row of credits(); track row.label) {
                 <dt>{{ row.label }}</dt>
                 <dd>{{ row.value }}</dd>
-              </div>
-            }
-          </dl>
+              }
+            </dl>
+          }
+
+          @if (facts().length) {
+            <dl class="facts">
+              @for (row of facts(); track row.label) {
+                <div>
+                  <dt>{{ row.label }}</dt>
+                  <dd>{{ row.value }}</dd>
+                </div>
+              }
+            </dl>
+          }
+        } @else if (errorMessage()) {
+          <div class="inline-error" role="alert">
+            <p>{{ errorMessage() }}</p>
+            <button type="button" class="btn" (click)="movie.reload()">Try again</button>
+          </div>
+        } @else {
+          <div aria-busy="true" aria-label="Loading details">
+            <div class="sk sk-line shimmer"></div>
+            <div class="sk sk-block shimmer"></div>
+          </div>
         }
       </div>
     </article>

@@ -2,7 +2,7 @@ import { Injectable, computed, inject, linkedSignal, resource, signal } from '@a
 import { MovieApi, SearchParams, abortableDelay } from '../api/movie-api';
 import { ApiError, MediaType, SearchResult } from '../api/movie.models';
 
-const DEBOUNCE_MS = 400;
+const DEBOUNCE_MS = 250;
 const MIN_QUERY_LENGTH = 2;
 
 /**
@@ -50,8 +50,11 @@ export class SearchStore {
     },
     loader: async ({ params, abortSignal }) => {
       const terms = `${params.query}|${params.type}|${params.year}`;
-      if (terms !== this.lastTerms) await abortableDelay(DEBOUNCE_MS, abortSignal);
+      const cached = this.api.cachedSearch(params);
+      // Seen before? Answer at once. Paging also skips the wait.
+      if (!cached && terms !== this.lastTerms) await abortableDelay(DEBOUNCE_MS, abortSignal);
       this.lastTerms = terms;
+      if (cached) return cached;
       return this.api.search(params, abortSignal);
     },
   });

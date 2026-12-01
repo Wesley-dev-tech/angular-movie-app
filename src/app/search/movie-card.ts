@@ -1,6 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, input, linkedSignal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  linkedSignal,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MovieSummary } from '../api/movie.models';
+import { PrefetchStore } from '../api/prefetch.store';
 
 const TYPE_LABELS: Record<string, string> = {
   movie: 'Movie',
@@ -13,7 +21,12 @@ const TYPE_LABELS: Record<string, string> = {
   selector: 'app-movie-card',
   imports: [RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[style.--i]': 'index()' },
+  host: {
+    '[style.--i]': 'index()',
+    '(mouseenter)': 'prefetch.target.set(movie().imdbId)',
+    '(focusin)': 'prefetch.target.set(movie().imdbId)',
+    '(mouseleave)': 'prefetch.target.set(undefined)',
+  },
   template: `
     @let m = movie();
     <a
@@ -172,6 +185,8 @@ const TYPE_LABELS: Record<string, string> = {
   `,
 })
 export class MovieCard {
+  protected readonly prefetch = inject(PrefetchStore);
+
   readonly movie = input.required<MovieSummary>();
   /** Optional IMDb rating (only known for full details, not for search hits). */
   readonly rating = input<number | null>(null);

@@ -18,22 +18,48 @@ export interface SearchParams {
   page: number;
 }
 
+/** Max cached search pages / details kept in the browser. */
+const CACHE_LIMIT = 200;
+
 /**
  * Promise-based client for our REST API on native fetch.
- * It holds no state: components and stores call it only from resource() loaders,
- * passing the resource's AbortSignal so stale requests are cancelled.
+ * It holds no UI state: components and stores call it only from resource()
+ * loaders. It does keep a small response cache, because OMDb can take seconds.
  */
 @Injectable({ providedIn: 'root' })
 export class MovieApi {
-  search({ query, type, year, page }: SearchParams, signal?: AbortSignal): Promise<SearchResult> {
-    const qs = new URLSearchParams({ search: query, page: String(page) });
-    if (type) qs.set('type', type);
-    if (year) qs.set('year', year);
-    return request<SearchResult>(`${BASE}/movies?${qs}`, { signal });
+  /** Finished search pages, by query string. */
+  private readonly searchCache = new Map<string, SearchResult>();
+  /** Details, including requests still in flight, so a prefetch and a page share one request. */
+  private readonly detailCache = new Map<string, Promise<MovieDetail>>();
+
+  /** Cached search page, if this exact search was done before (no request, no debounce). */
+  cachedSearch(params: SearchParams): SearchResult | undefined {
+    return this.searchCache.get(searchKey(params));
   }
 
-  details(imdbId: string, signal?: AbortSignal): Promise<MovieDetail> {
-    return request<MovieDetail>(`${BASE}/movies/${encodeURIComponent(imdbId)}`, { signal });
+  async search(params: SearchParams, signal?: AbortSignal): Promise<SearchResult> {
+    const key = searchKey(params);
+    const hit = this.searchCache.get(key);
+    if (hit) return hit;
+    const result = await request<SearchResult>(`${BASE}/movies?${key}`, { signal });
+    remember(this.searchCache, key, result);
+    return result;
+  }
+
+  /**
+   * Shared, cached details request. It is not cancelled by the caller's signal:
+   * another caller (prefetch or page) may be waiting for the same answer.
+   */
+  details(imdbId: string): Promise<MovieDetail> {
+    let pending = this.detailCache.get(imdbId);
+    if (!pending) {
+      pending = request<MovieDetail>(`${BASE}/movies/${encodeURIComponent(imdbId)}`, {});
+      remember(this.detailCache, imdbId, pending);
+      // Do not keep failures: the next attempt should try again.
+      pending.catch(() => this.detailCache.delete(imdbId));
+    }
+    return pending;
   }
 
   listFavorites(signal?: AbortSignal): Promise<Favorite[]> {
@@ -111,4 +137,20 @@ export function abortableDelay(ms: number, signal: AbortSignal): Promise<void> {
       { once: true },
     );
   });
+}
+
+function searchKey({ query, type, year, page }: SearchParams): string {
+  const qs = new URLSearchParams({ search: query, page: String(page) });
+  if (type) qs.set('type', type);
+  if (year) qs.set('year', year);
+  return qs.toString();
+}
+
+/** Insert into a Map used as a small LRU-ish cache (drops the oldest entry). */
+function remember<V>(cache: Map<string, V>, key: string, value: V): void {
+  if (cache.size >= CACHE_LIMIT) {
+    const oldest = cache.keys().next().value;
+    if (oldest !== undefined) cache.delete(oldest);
+  }
+  cache.set(key, value);
 }
