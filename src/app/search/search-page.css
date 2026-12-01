@@ -128,8 +128,14 @@ h1 em {
   display: none;
 }
 
-/* The magnifier in a liquid glass circle; it lights up on hover and while typing. */
+/* The magnifier in a liquid glass circle; it lights up on hover and while typing. A click
+   on it focuses the search field (it is a label for the input). */
 .field-query .lead {
+  display: grid;
+  flex: none;
+  place-items: center;
+  pointer-events: auto;
+  cursor: pointer;
   box-sizing: border-box;
   width: var(--icon-btn);
   height: var(--icon-btn);
