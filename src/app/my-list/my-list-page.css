@@ -34,13 +34,26 @@
 }
 
 /* ── toolbar ──────────────────────────────────────────────── */
+/*
+ * Filter and sort side by side, centred, equally wide (as wide as the wider one) and as
+ * tall as the header menu (40px). Phones stack them (see below).
+ */
 .toolbar {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  justify-content: center;
+  gap: 0.75rem;
+  width: fit-content;
+  margin: 0 auto 1.75rem;
+}
+
+.toolbar .segmented {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem 1rem;
-  margin-bottom: 1.5rem;
+}
+
+.toolbar .segmented button {
+  flex: 1 1 auto;
 }
 
 .segmented {
@@ -54,13 +67,13 @@
 }
 
 .segmented button {
-  min-height: 40px;
-  padding: 0.4rem 1rem;
+  min-height: 30px;
+  padding: 0.25rem 0.9rem;
   border: 0;
   border-radius: 999px;
   background: none;
   color: var(--text-muted);
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
@@ -225,6 +238,7 @@
    */
   .toolbar {
     display: grid;
+    grid-auto-flow: row;
     grid-template-columns: max-content;
     justify-content: center;
     gap: 0.5rem;
