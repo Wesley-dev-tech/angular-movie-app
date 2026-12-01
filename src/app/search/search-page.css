@@ -152,8 +152,7 @@ h1 em {
 }
 
 .spinner,
-.clear,
-.shortcut {
+.clear {
   position: absolute;
   top: 50%;
   right: 1.25rem;
@@ -181,15 +180,6 @@ h1 em {
 .clear:hover {
   background: var(--bg-hover);
   color: var(--text);
-}
-
-.shortcut {
-  padding: 0 0.5rem;
-  border: 1px solid var(--border-strong);
-  border-radius: 6px;
-  color: var(--text-dim);
-  font-family: inherit;
-  font-size: 0.8rem;
 }
 
 /* ── filters ──────────────────────────────────────────────── */
