@@ -82,7 +82,18 @@
   text-decoration: none;
   transition:
     color 0.2s,
-    background 0.2s;
+    background 0.2s,
+    margin 0.2s;
+}
+
+/*
+ * Even spacing as you see it. The eye measures from the active item's background edge to
+ * the next icon (--nav-pad + --item-pad = 18px), but between two items without background
+ * from text to icon (2 × --item-pad + --nav-pad = 32px). Two neighbouring inactive items
+ * therefore move --item-pad closer, so every visible gap is the same, whichever is active.
+ */
+.nav a:not(.active) + a:not(.active) {
+  margin-left: calc(-1 * var(--item-pad));
 }
 
 /* 44px touch target without changing the look: the hit area reaches 2px into the pill's padding. */
