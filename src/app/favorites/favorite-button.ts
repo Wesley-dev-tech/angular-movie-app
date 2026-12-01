@@ -107,11 +107,26 @@ import { FavoritesStore } from './favorites.store';
       stroke-width: 2;
       stroke-linejoin: round;
     }
-    .on {
+    /* Saved, on a poster: a solid orange heart that stands out on the image. */
+    .icon.on {
       border-color: transparent;
       background: var(--accent-2);
       color: #fff;
       box-shadow: 0 8px 24px -8px rgb(255 122 26 / 0.8);
+    }
+    /*
+     * Saved, as a wide button (detail page, In de kijker): quiet on purpose, so the orange
+     * primary button next to it stays the only call to action. Dark pill, thin orange
+     * border, orange heart, normal text colour.
+     */
+    .full.on {
+      border-color: rgb(255 122 26 / 0.55);
+      background: rgb(255 122 26 / 0.08);
+      color: var(--text);
+      box-shadow: none;
+    }
+    .full.on svg {
+      color: var(--orange);
     }
     .on svg {
       fill: currentColor;
