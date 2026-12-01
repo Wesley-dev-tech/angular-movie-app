@@ -157,17 +157,21 @@ h1 {
 
 /* ── score bar ────────────────────────────────────────────── */
 /*
- * One strip: IMDb | Metascore | ... | Jouw score, separated by thin lines. Every text stays
- * on one line, so a section is never narrower than its content; when the strip is too
- * narrow, the last sections move to a new line inside the same strip.
+ * One strip: IMDb | Metascore | ... | Jouw score, separated by thin lines. Every section in
+ * a row has the SAME width and its content is centred, so there is never a lopsided gap.
+ * Every text stays on one line. Layouts, chosen by the info column width (see the
+ * @container rules under "responsive"):
+ *   - all sections in one row, when each fits in an equal share;
+ *   - else the ratings in one row (equal) and Jouw score full width below;
+ *   - else every section full width, one under the other.
  *
  * Dividers: each section draws a line on its left and top and is shifted 1px up/left;
  * the strip clips (overflow: hidden), so only lines BETWEEN sections remain, whatever
  * wraps where.
  */
 .scorebar {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   margin-top: 1.5rem;
   overflow: hidden;
   border: 1px solid var(--border);
@@ -176,17 +180,10 @@ h1 {
   backdrop-filter: blur(12px);
 }
 
-.rating {
-  flex: 1 0 auto;
-}
-
-.mine {
-  flex: 1.6 0 auto;
-}
-
 .cell {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 0.85rem;
   min-height: 5.5rem;
   margin: -1px 0 0 -1px;
@@ -199,7 +196,7 @@ h1 {
 .cell.mine {
   --star-size: 24px;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   justify-content: center;
   gap: 0.45rem;
 }
@@ -497,10 +494,39 @@ dd {
  * Kept after ALL base rules on purpose: same specificity, so the later rule wins.
  */
 
-/* Makers and Weetjes side by side once the info column is wide enough for both. */
-@container info (min-width: 680px) {
-  .panels {
+/*
+ * Score strip layouts. A section needs at most ~300px (Jouw score) and a rating ~250px on
+ * desktop, ~210px on phones (smaller ring and text). :has() counts the sections.
+ */
+/* Ratings side by side (equal), Jouw score full width below. */
+@container info (min-width: 440px) {
+  .scorebar:has(> .rating:nth-child(2)) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .scorebar .mine {
+    grid-column: 1 / -1;
+  }
+}
+@container info (min-width: 760px) {
+  .scorebar:has(> .rating:nth-child(3)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+/* Everything in one row: 2 sections from 560px, 3 from 820px (Jouw score needs 271px). */
+@container info (min-width: 560px) {
+  .scorebar:not(:has(> .cell:nth-child(3))) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .scorebar:not(:has(> .cell:nth-child(3))) .mine {
+    grid-column: auto;
+  }
+}
+@container info (min-width: 820px) {
+  .scorebar:has(> .cell:nth-child(3)):not(:has(> .cell:nth-child(4))) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .scorebar:has(> .cell:nth-child(3)):not(:has(> .cell:nth-child(4))) .mine {
+    grid-column: auto;
   }
 }
 
