@@ -129,7 +129,8 @@ import { RatingsStore, STAR_WORDS } from './ratings.store';
     }
     :host(.stretch) .star {
       width: 100%;
-      height: max(40px, calc(var(--_size) + 2 * var(--_pad)));
+      /* 30px tall and a fifth of the bar wide (~35-48px): easy to tap, a slim 36px bar. */
+      height: max(30px, calc(var(--_size) + 2 * var(--_pad)));
       padding: 0;
     }
     :host(.stretch) .star svg {

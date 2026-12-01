@@ -148,17 +148,18 @@
   grid-template-columns: repeat(auto-fill, minmax(210px, 240px));
   justify-content: center;
   --col-gap: 1.25rem;
-  gap: 2rem var(--col-gap);
+  --stars-gap: 1.875rem; /* poster to stars */
+  gap: 2.75rem var(--col-gap); /* rows clearly further apart than poster and stars */
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* Poster and stars as far apart as the cards beside each other (--col-gap). */
+/* Room between the poster and its stars (--stars-gap); the rows sit further apart still. */
 .item {
   display: grid;
   grid-template-rows: auto 1fr;
-  gap: var(--col-gap);
+  gap: var(--stars-gap);
   min-width: 0;
 }
 
@@ -169,9 +170,10 @@
 }
 
 /* Your score: a pill under the card, the stars spread over the width. */
+/* Your score: a slim glass bar (~36px) under the card, the stars spread over the width. */
 .panel.stars {
-  --star-size: 28px;
-  padding-inline: 0.25rem;
+  --star-size: 22px;
+  padding: 2px 0.25rem;
   border: 1px solid var(--border);
   border-radius: 999px;
   background: var(--bg-raised);
@@ -276,13 +278,14 @@
   /* Always two columns, also on 360px wide screens. */
   .grid {
     --col-gap: 0.75rem;
+    --stars-gap: 1.125rem;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.5rem var(--col-gap);
+    gap: 2rem var(--col-gap);
   }
 
   .panel.stars {
-    --star-size: 24px;
-    padding-inline: 0.125rem;
+    --star-size: 20px;
+    padding: 2px 0.125rem;
   }
 
   .empty {
