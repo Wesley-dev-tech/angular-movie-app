@@ -13,6 +13,18 @@ import { PrefetchStore } from '../api/prefetch.store';
 import { FavoriteButton } from '../favorites/favorite-button';
 import { RatingsStore } from '../ratings/ratings.store';
 
+/**
+ * A title card with a fixed structure, so cards line up in rows and grids:
+ *
+ *   ┌───────────────┐
+ *   │ poster    ♥   │  only the heart and (if rated) your score sit on the poster
+ *   │ [Jij ★ 4]     │
+ *   ├───────────────┤
+ *   │ Title, max    │  always two lines high
+ *   │ two lines     │
+ *   │ 2014 · Film ★8,7  year and type left, IMDb score right
+ *   └───────────────┘
+ */
 @Component({
   selector: 'app-movie-card',
   imports: [RouterLink, FavoriteButton],
@@ -25,12 +37,8 @@ import { RatingsStore } from '../ratings/ratings.store';
   },
   template: `
     @let m = movie();
-    <div class="frame">
-      <a
-        class="card"
-        [routerLink]="['/title', m.imdbId]"
-        [attr.aria-label]="m.title + ' (' + m.year + ')'"
-      >
+    <article class="frame">
+      <a class="card" [routerLink]="['/title', m.imdbId]" [attr.aria-label]="label()">
         <div class="poster">
           @if (posterUrl(); as src) {
             <img
@@ -49,30 +57,25 @@ import { RatingsStore } from '../ratings/ratings.store';
               <span>Geen poster</span>
             </div>
           }
-          <div class="shade" aria-hidden="true"></div>
+          @if (myStars(); as mine) {
+            <span class="mine" aria-hidden="true">Jij ★ {{ mine }}</span>
+          }
+        </div>
 
-          <span class="chip type">{{ typeLabel() }}</span>
-
-          <div class="caption">
-            <h3>{{ m.title }}</h3>
-            <p class="meta">
-              <span>{{ m.year }}</span>
-              @if (rating(); as r) {
-                <span class="imdb"><b>★</b> {{ r.toLocaleString('nl-BE') }}</span>
-              }
-              @if (myStars(); as mine) {
-                <span class="mine" [attr.aria-label]="'Jouw score: ' + mine + ' van 5'">
-                  Jij ★ {{ mine }}
-                </span>
-              }
-            </p>
-          </div>
+        <div class="body">
+          <h3 class="title">{{ m.title }}</h3>
+          <p class="meta">
+            <span class="facts">{{ m.year }} · {{ typeLabel() }}</span>
+            @if (rating(); as r) {
+              <span class="imdb" aria-hidden="true">★ {{ r.toLocaleString('nl-BE') }}</span>
+            }
+          </p>
         </div>
       </a>
       <div class="actions">
         <app-favorite-button [movie]="m" />
       </div>
-    </div>
+    </article>
   `,
   styles: `
     :host {
@@ -80,50 +83,54 @@ import { RatingsStore } from '../ratings/ratings.store';
       animation: fade-up 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
       animation-delay: calc(min(var(--i, 0), 12) * 45ms);
     }
+
+    /* The whole card lifts on hover; the heart moves with it. */
     .frame {
       position: relative;
-      transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+      height: 100%;
+      transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
     }
     .frame:hover,
     .frame:focus-within {
-      transform: translateY(-6px) scale(1.02);
+      transform: translateY(-5px);
     }
-    .actions {
-      position: absolute;
-      top: 0.55rem;
-      right: 0.55rem;
-    }
+
     .card {
-      display: block;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+      border: 1px solid var(--border);
       border-radius: var(--radius);
+      background: var(--bg-solid);
+      box-shadow: var(--shadow);
       text-decoration: none;
       outline-offset: 4px;
+      transition:
+        border-color 0.3s,
+        box-shadow 0.3s;
     }
+    .frame:hover .card,
+    .card:focus-visible {
+      border-color: rgb(255 122 26 / 0.55);
+      box-shadow: var(--glow);
+    }
+
+    /* ── poster ── */
     .poster {
       position: relative;
       aspect-ratio: 2 / 3;
       overflow: hidden;
-      border-radius: var(--radius);
-      background: var(--bg-solid);
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
-      transition:
-        box-shadow 0.35s,
-        border-color 0.35s;
-    }
-    .frame:hover .poster,
-    .card:focus-visible .poster {
-      border-color: rgb(255 209 102 / 0.45);
-      box-shadow: var(--glow);
+      background: #0e1838;
     }
     img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+      transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
     }
     .frame:hover img {
-      transform: scale(1.07);
+      transform: scale(1.05);
     }
     .placeholder {
       display: grid;
@@ -131,59 +138,49 @@ import { RatingsStore } from '../ratings/ratings.store';
       justify-items: center;
       gap: 0.5rem;
       height: 100%;
-      padding: 1.25rem 1.25rem 5rem;
-      text-align: center;
       background:
-        radial-gradient(circle at 30% 20%, rgb(255 209 102 / 0.25), transparent 55%),
-        radial-gradient(circle at 80% 90%, rgb(64 110 255 / 0.3), transparent 55%), var(--bg-solid);
+        radial-gradient(circle at 30% 20%, rgb(255 122 26 / 0.18), transparent 55%),
+        radial-gradient(circle at 80% 90%, rgb(64 110 255 / 0.22), transparent 55%);
     }
     .placeholder svg {
       width: 40px;
       fill: none;
-      stroke: rgb(255 255 255 / 0.45);
+      stroke: rgb(232 236 247 / 0.4);
       stroke-width: 1.4;
     }
     .placeholder span {
       color: var(--text-dim);
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       letter-spacing: 0.08em;
       text-transform: uppercase;
     }
-    .shade {
+    .mine {
       position: absolute;
-      inset: 0;
-      background: linear-gradient(
-        to top,
-        rgb(5 10 26 / 0.95) 0%,
-        rgb(5 10 26 / 0.4) 32%,
-        transparent 55%
-      );
-    }
-    .chip {
-      position: absolute;
-      top: 0.6rem;
+      left: 0.55rem;
+      bottom: 0.55rem;
       padding: 0.15rem 0.55rem;
       border-radius: 999px;
-      background: rgb(7 14 34 / 0.6);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgb(255 255 255 / 0.12);
-      font-size: 0.7rem;
-      font-weight: 600;
-      letter-spacing: 0.03em;
+      background: var(--orange);
+      color: var(--accent-ink);
+      font-size: 0.72rem;
+      font-weight: 800;
+      box-shadow: 0 4px 12px -4px rgb(0 0 0 / 0.6);
     }
-    .type {
-      left: 0.6rem;
-      text-transform: uppercase;
+
+    /* ── info area: fixed structure ── */
+    .body {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: 0.35rem;
+      padding: 0.7rem 0.8rem 0.8rem;
     }
-    .caption {
-      position: absolute;
-      inset: auto 0 0;
-      padding: 0.9rem;
-    }
-    h3 {
+    .title {
+      /* Always room for two lines, so every card has the same height. */
+      min-height: calc(2 * 1.25em);
       margin: 0;
-      font-size: 0.98rem;
-      font-weight: 600;
+      font-size: 0.95rem;
+      font-weight: 700;
       line-height: 1.25;
       display: -webkit-box;
       -webkit-line-clamp: 2;
@@ -192,31 +189,35 @@ import { RatingsStore } from '../ratings/ratings.store';
     }
     .meta {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
-      gap: 0.25rem 0.6rem;
-      margin: 0.3rem 0 0;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin: auto 0 0;
       color: var(--text-muted);
-      font-size: 0.82rem;
-      line-height: 1.3;
+      font-size: 0.8rem;
+      line-height: 1.2;
     }
-    .imdb b {
+    .facts {
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .imdb {
+      flex: none;
       color: var(--sun);
-      font-weight: 400;
+      font-weight: 700;
     }
-    .mine {
-      margin-left: auto;
-      padding: 0.05rem 0.5rem;
-      border-radius: 999px;
-      background: var(--orange);
-      color: var(--accent-ink);
-      font-size: 0.72rem;
-      font-weight: 800;
+
+    .actions {
+      position: absolute;
+      top: 0.55rem;
+      right: 0.55rem;
     }
   `,
 })
 export class MovieCard {
   protected readonly prefetch = inject(PrefetchStore);
+  private readonly ratings = inject(RatingsStore);
 
   readonly movie = input.required<MovieSummary>();
   /** Optional IMDb rating (only known for full details, not for search hits). */
@@ -224,7 +225,6 @@ export class MovieCard {
   /** Position in a list, used to stagger the fade-in. */
   readonly index = input(0);
 
-  private readonly ratings = inject(RatingsStore);
   /** The user's own score (0 = not rated). */
   protected readonly myStars = computed(
     () => this.ratings.starsById().get(this.movie().imdbId) ?? 0,
@@ -240,4 +240,14 @@ export class MovieCard {
   protected readonly posterUrl = computed(() => (this.posterFailed() ? null : this.movie().poster));
 
   protected readonly typeLabel = computed(() => typeLabel(this.movie().type));
+
+  /** Everything a screen reader needs in one sentence, since the badges are hidden. */
+  protected readonly label = computed(() => {
+    const m = this.movie();
+    const parts = [`${m.title}, ${this.typeLabel().toLowerCase()} uit ${m.year}`];
+    const r = this.rating();
+    if (r) parts.push(`IMDb ${r.toLocaleString('nl-BE')}`);
+    if (this.myStars()) parts.push(`jouw score ${this.myStars()} van 5`);
+    return parts.join(', ');
+  });
 }
