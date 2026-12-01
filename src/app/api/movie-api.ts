@@ -6,6 +6,7 @@ import {
   MediaType,
   MovieDetail,
   SearchResult,
+  UserRating,
 } from './movie.models';
 
 /** Same origin: `ng serve` proxies /api to the Express server (proxy.conf.json). */
@@ -84,10 +85,26 @@ export class MovieApi {
       signal,
     });
   }
+
+  listRatings(signal?: AbortSignal): Promise<UserRating[]> {
+    return request<UserRating[]>(`${BASE}/ratings`, { signal });
+  }
+
+  /** Creates or replaces the rating (PUT is idempotent). */
+  setRating(imdbId: string, stars: number): Promise<UserRating> {
+    return request<UserRating>(`${BASE}/ratings/${encodeURIComponent(imdbId)}`, {
+      method: 'PUT',
+      body: { stars },
+    });
+  }
+
+  removeRating(imdbId: string): Promise<void> {
+    return request<void>(`${BASE}/ratings/${encodeURIComponent(imdbId)}`, { method: 'DELETE' });
+  }
 }
 
 interface RequestOptions {
-  method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   body?: unknown;
   signal?: AbortSignal;
 }

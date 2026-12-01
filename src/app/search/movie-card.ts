@@ -10,10 +10,12 @@ import { RouterLink } from '@angular/router';
 import { typeLabel } from '../api/labels';
 import { MovieSummary } from '../api/movie.models';
 import { PrefetchStore } from '../api/prefetch.store';
+import { FavoriteButton } from '../favorites/favorite-button';
+import { RatingsStore } from '../ratings/ratings.store';
 
 @Component({
   selector: 'app-movie-card',
-  imports: [RouterLink],
+  imports: [RouterLink, FavoriteButton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[style.--i]': 'index()',
@@ -23,48 +25,73 @@ import { PrefetchStore } from '../api/prefetch.store';
   },
   template: `
     @let m = movie();
-    <a
-      class="card"
-      [routerLink]="['/title', m.imdbId]"
-      [attr.aria-label]="m.title + ' (' + m.year + ')'"
-    >
-      <div class="poster">
-        @if (posterUrl(); as src) {
-          <img
-            [src]="src"
-            alt=""
-            loading="lazy"
-            decoding="async"
-            (error)="posterFailed.set(true)"
-          />
-        } @else {
-          <div class="placeholder" aria-hidden="true">
-            <svg viewBox="0 0 24 24">
-              <rect x="3" y="4" width="18" height="16" rx="2" />
-              <path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4" />
-            </svg>
-            <span>Geen poster</span>
+    <div class="frame">
+      <a
+        class="card"
+        [routerLink]="['/title', m.imdbId]"
+        [attr.aria-label]="m.title + ' (' + m.year + ')'"
+      >
+        <div class="poster">
+          @if (posterUrl(); as src) {
+            <img
+              [src]="src"
+              alt=""
+              loading="lazy"
+              decoding="async"
+              (error)="posterFailed.set(true)"
+            />
+          } @else {
+            <div class="placeholder" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <rect x="3" y="4" width="18" height="16" rx="2" />
+                <path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4" />
+              </svg>
+              <span>Geen poster</span>
+            </div>
+          }
+          <div class="shade" aria-hidden="true"></div>
+
+          <span class="chip type">{{ typeLabel() }}</span>
+
+          <div class="caption">
+            <h3>{{ m.title }}</h3>
+            <p class="meta">
+              <span>{{ m.year }}</span>
+              @if (rating(); as r) {
+                <span class="imdb"><b>★</b> {{ r.toLocaleString('nl-BE') }}</span>
+              }
+              @if (myStars(); as mine) {
+                <span class="mine" [attr.aria-label]="'Jouw score: ' + mine + ' van 5'">
+                  Jij ★ {{ mine }}
+                </span>
+              }
+            </p>
           </div>
-        }
-        <div class="shade" aria-hidden="true"></div>
-
-        <span class="chip type">{{ typeLabel() }}</span>
-        @if (rating(); as r) {
-          <span class="chip rating"><b>★</b> {{ r.toFixed(1) }}</span>
-        }
-
-        <div class="caption">
-          <h3>{{ m.title }}</h3>
-          <p>{{ m.year }}</p>
         </div>
+      </a>
+      <div class="actions">
+        <app-favorite-button [movie]="m" />
       </div>
-    </a>
+    </div>
   `,
   styles: `
     :host {
       display: block;
       animation: fade-up 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
       animation-delay: calc(min(var(--i, 0), 12) * 45ms);
+    }
+    .frame {
+      position: relative;
+      transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+    .frame:hover,
+    .frame:focus-within {
+      transform: translateY(-6px) scale(1.02);
+    }
+    .actions {
+      position: absolute;
+      top: 0.55rem;
+      right: 0.55rem;
     }
     .card {
       display: block;
@@ -81,13 +108,11 @@ import { PrefetchStore } from '../api/prefetch.store';
       border: 1px solid var(--border);
       box-shadow: var(--shadow);
       transition:
-        transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
         box-shadow 0.35s,
         border-color 0.35s;
     }
-    .card:hover .poster,
+    .frame:hover .poster,
     .card:focus-visible .poster {
-      transform: translateY(-6px) scale(1.02);
       border-color: rgb(255 209 102 / 0.45);
       box-shadow: var(--glow);
     }
@@ -97,7 +122,7 @@ import { PrefetchStore } from '../api/prefetch.store';
       object-fit: cover;
       transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
     }
-    .card:hover img {
+    .frame:hover img {
       transform: scale(1.07);
     }
     .placeholder {
@@ -150,12 +175,6 @@ import { PrefetchStore } from '../api/prefetch.store';
       left: 0.6rem;
       text-transform: uppercase;
     }
-    .rating {
-      right: 0.6rem;
-    }
-    .rating b {
-      color: var(--accent);
-    }
     .caption {
       position: absolute;
       inset: auto 0 0;
@@ -171,10 +190,28 @@ import { PrefetchStore } from '../api/prefetch.store';
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
-    p {
-      margin: 0.15rem 0 0;
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.25rem 0.6rem;
+      margin: 0.3rem 0 0;
       color: var(--text-muted);
       font-size: 0.82rem;
+      line-height: 1.3;
+    }
+    .imdb b {
+      color: var(--sun);
+      font-weight: 400;
+    }
+    .mine {
+      margin-left: auto;
+      padding: 0.05rem 0.5rem;
+      border-radius: 999px;
+      background: var(--orange);
+      color: var(--accent-ink);
+      font-size: 0.72rem;
+      font-weight: 800;
     }
   `,
 })
@@ -186,6 +223,12 @@ export class MovieCard {
   readonly rating = input<number | null>(null);
   /** Position in a list, used to stagger the fade-in. */
   readonly index = input(0);
+
+  private readonly ratings = inject(RatingsStore);
+  /** The user's own score (0 = not rated). */
+  protected readonly myStars = computed(
+    () => this.ratings.starsById().get(this.movie().imdbId) ?? 0,
+  );
 
   /** Resets to false whenever the card gets a different movie. */
   protected readonly posterFailed = linkedSignal({

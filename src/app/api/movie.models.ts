@@ -75,3 +75,10 @@ export class ApiError extends Error {
     this.name = 'ApiError';
   }
 }
+
+/** The user's own score of a title: 1 to 5 stars. */
+export interface UserRating extends MovieSummary {
+  stars: number;
+  ratedAt: string;
+  updatedAt: string;
+}

@@ -423,3 +423,20 @@ dd {
 .section-wide {
   max-width: none;
 }
+
+/* ── your own score ───────────────────────────────────────── */
+.my-score {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-top: 1.5rem;
+  padding: 0.85rem 1.25rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: rgb(9 17 40 / 0.55);
+  backdrop-filter: blur(12px);
+}
+
+.my-score .section-title {
+  margin: 0;
+}

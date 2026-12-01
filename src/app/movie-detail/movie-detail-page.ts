@@ -12,13 +12,15 @@ import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { MovieApi } from '../api/movie-api';
 import { Icon } from '../brand/icon';
+import { FavoriteButton } from '../favorites/favorite-button';
+import { StarRating } from '../ratings/star-rating';
 import { formatDate, genreLabel, typeLabel } from '../api/labels';
 import { ApiError, MovieDetail, MovieSummary } from '../api/movie.models';
 import { SearchStore } from '../search/search.store';
 
 @Component({
   selector: 'app-movie-detail-page',
-  imports: [RouterLink, Icon],
+  imports: [RouterLink, Icon, FavoriteButton, StarRating],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './movie-detail-page.html',
   styleUrl: './movie-detail-page.css',

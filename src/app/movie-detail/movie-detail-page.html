@@ -20,6 +20,7 @@
             <div class="placeholder display" aria-hidden="true">{{ h.title }}</div>
           }
         </div>
+        <app-favorite-button [movie]="h" variant="full" />
         <a
           class="btn imdb"
           [href]="'https://www.imdb.com/title/' + h.imdbId + '/'"
@@ -99,6 +100,11 @@
               </div>
             }
           </div>
+
+          <section class="my-score" aria-labelledby="my-score-title">
+            <h2 id="my-score-title" class="section-title">Jouw score</h2>
+            <app-star-rating [movie]="d" />
+          </section>
 
           @if (d.plot) {
             <section class="section">
