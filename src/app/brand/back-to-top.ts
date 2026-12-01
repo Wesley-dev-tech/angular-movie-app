@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { Icon } from './icon';
 
-/** Show the button once you scrolled this many viewport heights down. */
-const SHOW_AFTER_SCREENS = 1.5;
+/** Show the button once you scrolled this far: about when the search bar leaves the screen. */
+const SHOW_AFTER_PX = 400;
 
 /**
- * "Terug naar boven": a round button in the bottom-right corner that appears after
- * scrolling down and smoothly scrolls back to the top. The scroll position lives in
+ * "Terug naar boven": a round button in the bottom-right corner that appears as soon as
+ * you scrolled a bit (400px) and smoothly scrolls back to the top. The scroll position lives in
  * a signal; `visible` is computed from it.
  */
 @Component({
@@ -15,7 +15,6 @@ const SHOW_AFTER_SCREENS = 1.5;
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '(window:scroll)': 'onScroll()',
-    '(window:resize)': 'onResize()',
   },
   template: `
     <button
@@ -89,17 +88,10 @@ const SHOW_AFTER_SCREENS = 1.5;
 })
 export class BackToTop {
   protected readonly scrollY = signal(0);
-  protected readonly viewport = signal(typeof window === 'undefined' ? 800 : window.innerHeight);
-  protected readonly visible = computed(
-    () => this.scrollY() > this.viewport() * SHOW_AFTER_SCREENS,
-  );
+  protected readonly visible = computed(() => this.scrollY() > SHOW_AFTER_PX);
 
   protected onScroll(): void {
     this.scrollY.set(window.scrollY);
-  }
-
-  protected onResize(): void {
-    this.viewport.set(window.innerHeight);
   }
 
   protected toTop(): void {
