@@ -9,10 +9,11 @@ import {
   resource,
 } from '@angular/core';
 import { Title } from '@angular/platform-browser';
-import { Location, NgTemplateOutlet } from '@angular/common';
+import { Location } from '@angular/common';
 import { Router } from '@angular/router';
 import { MovieApi } from '../api/movie-api';
 import { Icon } from '../brand/icon';
+import { PosterImage } from '../brand/poster-image';
 import { FavoriteButton } from '../favorites/favorite-button';
 import { StarRating } from '../ratings/star-rating';
 import { countryLabel, formatDate, genreLabel, languageLabel, typeLabel } from '../api/labels';
@@ -21,7 +22,7 @@ import { SearchStore } from '../search/search.store';
 
 @Component({
   selector: 'app-movie-detail-page',
-  imports: [Icon, FavoriteButton, StarRating, NgTemplateOutlet],
+  imports: [Icon, PosterImage, FavoriteButton, StarRating],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './movie-detail-page.html',
   styleUrl: './movie-detail-page.css',
@@ -131,6 +132,9 @@ export class MovieDetailPage {
       ['Prijzen', d.awards],
     ]);
   });
+
+  /** Makers first, then the facts: one panel, laid out in two balanced columns on wide screens. */
+  protected readonly details = computed(() => [...this.credits(), ...this.facts()]);
 
   /**
    * "Terug" goes back in history when you came from inside the app, so the router restores

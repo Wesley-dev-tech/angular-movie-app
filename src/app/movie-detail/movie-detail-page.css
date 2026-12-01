@@ -52,27 +52,27 @@
 }
 
 /* ── layout ───────────────────────────────────────────────── */
+/*
+ * One grid with named areas, so every part has a fixed place and nothing leaves a hole:
+ *   desktop/tablet  poster | main (title, genres, story, buttons: centred beside it)
+ *                   scores (full width) · details (full width, two balanced columns)
+ *   phone           poster | head, then story · actions · scores · details full width
+ * The grid is also the size container for the score strip and the details columns.
+ */
 .detail {
+  container: detail / inline-size;
   display: grid;
-  grid-template-columns: minmax(220px, 300px) minmax(0, 1fr);
-  gap: clamp(2rem, 4vw, 3.5rem);
-  align-items: start;
-}
-
-.poster-wrap {
-  position: sticky;
-  top: calc(68px + 1.5rem); /* below the sticky header */
-  display: grid;
-  gap: 0.75rem;
-  animation: fade-up 0.6s ease both;
-}
-
-.actions {
-  display: grid;
-  gap: 0.75rem;
+  grid-template-columns: 300px minmax(0, 1fr);
+  grid-template-areas:
+    'poster main'
+    'scores scores'
+    'details details';
+  gap: 2.5rem clamp(2rem, 4vw, 3.5rem);
+  align-items: center;
 }
 
 .poster {
+  grid-area: poster;
   aspect-ratio: 2 / 3;
   overflow: hidden;
   border-radius: var(--radius);
@@ -81,12 +81,7 @@
   box-shadow:
     0 40px 80px -20px rgb(0 0 0 / 0.9),
     0 0 60px -20px rgb(255 122 26 / 0.4);
-}
-
-.poster img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  animation: fade-up 0.6s ease both;
 }
 
 .placeholder {
@@ -99,15 +94,44 @@
   overflow-wrap: anywhere;
 }
 
-.imdb {
-  width: 100%;
+.main {
+  grid-area: main;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  min-width: 0;
+  animation: fade-up 0.6s 0.1s ease both;
 }
 
-/* A size container: the Makers/Weetjes panels pair up based on this column's width. */
-.info {
+.head {
   min-width: 0;
-  container: info / inline-size;
-  animation: fade-up 0.6s 0.1s ease both;
+}
+
+/* The two buttons: side by side, equal width and height. */
+.actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  max-width: 34rem;
+}
+
+.imdb {
+  width: 100%;
+  min-height: 44px;
+  padding-block: 0;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.scorebar,
+.sk-strip {
+  grid-area: scores;
+}
+
+.details,
+.sk-panel,
+.inline-error {
+  grid-area: details;
 }
 
 .kicker {
@@ -141,7 +165,7 @@ h1 {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin: 1.1rem 0 0;
+  margin: 1rem 0 0;
   padding: 0;
   list-style: none;
 }
@@ -172,7 +196,6 @@ h1 {
 .scorebar {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  margin-top: 1.5rem;
   overflow: hidden;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
@@ -308,10 +331,6 @@ h1 {
 }
 
 /* ── plot ─────────────────────────────────────────────────── */
-.section {
-  margin-top: 2.25rem;
-}
-
 .story {
   max-width: 68ch;
 }
@@ -354,14 +373,8 @@ h1 {
   text-decoration: underline;
 }
 
-/* ── makers & weetjes ─────────────────────────────────────── */
-.panels {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1rem;
-  margin-top: 2.25rem;
-}
-
+/* ── details ──────────────────────────────────────────────── */
+/* One panel (makers + facts). Wide: two columns of equal height (CSS columns balance them). */
 .panel {
   min-width: 0;
   padding: 1.15rem 1.35rem 0.4rem;
@@ -377,6 +390,7 @@ h1 {
 
 .rows {
   margin: 0;
+  column-gap: 2.5rem;
 }
 
 /* Label left, value right; a long value wraps under itself, never under the label. */
@@ -386,10 +400,8 @@ h1 {
   gap: 1rem;
   align-items: baseline;
   padding-block: 0.7rem;
-}
-
-.row + .row {
   border-top: 1px solid var(--border);
+  break-inside: avoid;
 }
 
 dt {
@@ -433,7 +445,6 @@ dd {
 }
 
 .inline-error {
-  margin-top: 1.5rem;
   color: var(--text-muted);
 }
 
@@ -455,20 +466,18 @@ dd {
 .sk-title {
   width: 65%;
   height: 3.2rem;
-  margin-top: 0.8rem;
+  margin-top: 0.6rem;
 }
 
 .sk-chips {
   width: min(22rem, 70%);
   height: 2rem;
-  margin-top: 1.1rem;
+  margin-top: 1rem;
   border-radius: 999px;
 }
 
 .sk-strip {
   min-height: 5.5rem;
-  margin-top: 1.5rem;
-  border-radius: var(--radius-sm);
 }
 
 .sk-text {
@@ -501,7 +510,7 @@ dd {
  * desktop, ~210px on phones (smaller ring and text). :has() counts the sections.
  */
 /* Ratings side by side (equal), Jouw score full width below. */
-@container info (min-width: 440px) {
+@container detail (min-width: 440px) {
   .scorebar:has(> .rating:nth-child(2)) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -509,13 +518,13 @@ dd {
     grid-column: 1 / -1;
   }
 }
-@container info (min-width: 760px) {
+@container detail (min-width: 760px) {
   .scorebar:has(> .rating:nth-child(3)) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 /* Everything in one row: 2 sections from 560px, 3 from 820px (Jouw score needs 271px). */
-@container info (min-width: 560px) {
+@container detail (min-width: 560px) {
   .scorebar:not(:has(> .cell:nth-child(3))) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -523,7 +532,13 @@ dd {
     grid-column: auto;
   }
 }
-@container info (min-width: 820px) {
+/* Details: two balanced columns when there is room for both. */
+@container detail (min-width: 720px) {
+  .rows {
+    columns: 2;
+  }
+}
+@container detail (min-width: 820px) {
   .scorebar:has(> .cell:nth-child(3)):not(:has(> .cell:nth-child(4))) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -532,14 +547,18 @@ dd {
   }
 }
 
-/* Tablets: a slimmer poster column leaves the text room to breathe. */
+/* Tablets: a slimmer poster column. */
 @media (max-width: 1024px) {
   .detail {
     grid-template-columns: 240px minmax(0, 1fr);
   }
 }
 
-/* Small tablets and phones: one column, poster beside the action buttons. */
+/*
+ * Small tablets and phones: a small poster beside kicker, title and genres (centred on
+ * it); story, buttons, scores and details below, full width. .main dissolves (contents)
+ * so its parts can take their own rows.
+ */
 @media (max-width: 760px) {
   .page {
     padding-top: 1rem;
@@ -551,42 +570,52 @@ dd {
   }
 
   .detail {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1.75rem;
+    grid-template-columns: clamp(6.5rem, 30%, 9.5rem) minmax(0, 1fr);
+    grid-template-areas:
+      'poster head'
+      'story story'
+      'actions actions'
+      'scores scores'
+      'details details';
+    gap: 1.5rem 1rem;
   }
 
-  /* Flex: the poster gives way first, so the buttons never overflow. */
-  .poster-wrap {
-    position: static;
-    display: flex;
-    align-items: flex-end;
-    gap: 0.875rem;
+  /* No story: no empty row (and no double gap) where it would be. */
+  .detail:not(:has(.story)) {
+    grid-template-areas:
+      'poster head'
+      'actions actions'
+      'scores scores'
+      'details details';
   }
 
-  .poster-wrap .poster {
-    flex: 0 1 32%;
-    min-width: 5.5rem;
-    max-width: 11rem;
+  .main {
+    display: contents;
+  }
+
+  .head {
+    grid-area: head;
+  }
+
+  .story {
+    grid-area: story;
+  }
+
+  .actions {
+    grid-area: actions;
+    max-width: none;
+  }
+
+  .poster {
     border-radius: var(--radius-sm);
     box-shadow:
       0 24px 48px -16px rgb(0 0 0 / 0.9),
       0 0 40px -16px rgb(255 122 26 / 0.4);
   }
 
-  .actions {
-    flex: 1 0 auto;
-    max-width: 20rem;
-    gap: 0.6rem;
-  }
-
   .placeholder {
     padding: 0.75rem;
     font-size: 1rem;
-  }
-
-  .scorebar,
-  .sk-strip {
-    margin-top: 1.25rem;
   }
 
   .cell {
@@ -627,20 +656,9 @@ dd {
     font-size: 0.85rem;
   }
 
-  .section,
-  .panels {
-    margin-top: 2rem;
-  }
-
   .plot {
     font-size: 1rem;
     line-height: 1.65;
-  }
-
-  /* Overrides the container query above: always stacked on small screens. */
-  .panels {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.75rem;
   }
 
   .panel {
@@ -649,11 +667,18 @@ dd {
   }
 }
 
+/* Too narrow for two buttons with their full label on one line: one under the other. */
+@container detail (max-width: 439px) {
+  .actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* Phones. */
 @media (max-width: 560px) {
   h1 {
-    font-size: clamp(1.85rem, 8.5vw, 2.25rem);
-    line-height: 1.05;
+    font-size: clamp(1.35rem, 6vw, 1.85rem);
+    line-height: 1.1;
   }
 
   .kicker {
