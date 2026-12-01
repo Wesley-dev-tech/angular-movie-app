@@ -166,10 +166,12 @@ const DRAG_THRESHOLD = 6;
         border-color 0.2s,
         opacity 0.2s;
     }
-    .arrow:hover:not(:disabled) {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: var(--accent-ink);
+    @media (hover: hover) {
+      .arrow:hover:not(:disabled) {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--accent-ink);
+      }
     }
     .arrow:disabled {
       opacity: 0.3;

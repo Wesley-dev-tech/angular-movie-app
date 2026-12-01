@@ -61,8 +61,10 @@ import { FavoritesStore } from './favorites.store';
         background 0.2s,
         border-color 0.2s;
     }
-    button:hover {
-      border-color: rgb(255 122 26 / 0.7);
+    @media (hover: hover) {
+      button:hover {
+        border-color: rgb(255 122 26 / 0.7);
+      }
     }
     .icon {
       width: 36px;

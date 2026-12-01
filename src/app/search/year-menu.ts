@@ -180,9 +180,13 @@ let nextId = 0;
         rotate 0.2s,
         color 0.2s;
     }
-    .trigger:hover .chevron,
     :host(:focus-within) .chevron {
       color: var(--text);
+    }
+    @media (hover: hover) {
+      .trigger:hover .chevron {
+        color: var(--text);
+      }
     }
     .trigger[aria-expanded='true'] .chevron {
       rotate: -90deg;
@@ -243,10 +247,12 @@ let nextId = 0;
         border-color 0.15s,
         color 0.15s;
     }
-    .option:hover,
-    .year:hover {
-      background: var(--bg-hover);
-      color: var(--text);
+    @media (hover: hover) {
+      .option:hover,
+      .year:hover {
+        background: var(--bg-hover);
+        color: var(--text);
+      }
     }
     .option:focus-visible,
     .year:focus-visible {
@@ -376,10 +382,15 @@ let nextId = 0;
         background 0.15s,
         color 0.15s;
     }
-    .clear:hover,
     .clear:focus-visible {
       background: var(--orange);
       color: var(--accent-ink);
+    }
+    @media (hover: hover) {
+      .clear:hover {
+        background: var(--orange);
+        color: var(--accent-ink);
+      }
     }
     @media (max-width: 760px) {
       :host {

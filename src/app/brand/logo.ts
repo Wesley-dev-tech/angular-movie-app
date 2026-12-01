@@ -62,8 +62,10 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
     .hub {
       fill: var(--midnight);
     }
-    :host(:hover) .needle {
-      rotate: 395deg;
+    @media (hover: hover) {
+      :host(:hover) .needle {
+        rotate: 395deg;
+      }
     }
     :host(.spinning) .needle {
       animation: seek 1.1s cubic-bezier(0.45, 0, 0.55, 1) infinite;

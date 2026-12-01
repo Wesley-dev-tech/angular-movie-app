@@ -154,9 +154,11 @@ textarea {
     transform 0.2s;
 }
 
-.btn:hover:not(:disabled) {
-  background: var(--bg-hover);
-  border-color: var(--border-strong);
+@media (hover: hover) {
+  .btn:hover:not(:disabled) {
+    background: var(--bg-hover);
+    border-color: var(--border-strong);
+  }
 }
 
 .btn:active:not(:disabled) {
@@ -176,9 +178,11 @@ textarea {
   box-shadow: 0 10px 30px -10px rgb(255 122 26 / 0.6);
 }
 
-.btn-primary:hover:not(:disabled) {
-  background: var(--gradient);
-  filter: brightness(1.1);
+@media (hover: hover) {
+  .btn-primary:hover:not(:disabled) {
+    background: var(--gradient);
+    filter: brightness(1.1);
+  }
 }
 
 .visually-hidden {

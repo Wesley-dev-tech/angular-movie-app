@@ -103,8 +103,10 @@
   inset: -2px 0;
 }
 
-.nav a:hover {
-  color: var(--text);
+@media (hover: hover) {
+  .nav a:hover {
+    color: var(--text);
+  }
 }
 
 .nav a.active {

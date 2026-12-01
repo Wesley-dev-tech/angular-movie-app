@@ -46,9 +46,11 @@
     border-color 0.2s;
 }
 
-.back:hover {
-  color: var(--text);
-  border-color: var(--border-strong);
+@media (hover: hover) {
+  .back:hover {
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
 }
 
 /* ── layout ───────────────────────────────────────────────── */
@@ -377,8 +379,10 @@ h1 {
   cursor: pointer;
 }
 
-.link-btn:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  .link-btn:hover {
+    text-decoration: underline;
+  }
 }
 
 /* ── details ──────────────────────────────────────────────── */

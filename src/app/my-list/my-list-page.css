@@ -74,8 +74,10 @@
     color 0.2s;
 }
 
-.segmented button:hover:not(:disabled) {
-  color: var(--text);
+@media (hover: hover) {
+  .segmented button:hover:not(:disabled) {
+    color: var(--text);
+  }
 }
 
 /* A score nobody has yet: visible but off. */

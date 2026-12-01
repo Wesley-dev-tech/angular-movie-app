@@ -182,9 +182,11 @@ h1 em {
     color 0.2s;
 }
 
-.clear:hover {
-  background: var(--bg-hover);
-  color: var(--text);
+@media (hover: hover) {
+  .clear:hover {
+    background: var(--bg-hover);
+    color: var(--text);
+  }
 }
 
 .clear:focus-visible {
@@ -238,14 +240,22 @@ h1 em {
   outline: none; /* the panel ring plus the tint below show focus */
 }
 
-.field-select:hover,
 .field-select:focus-within {
   background: var(--bg-hover);
 }
+@media (hover: hover) {
+  .field-select:hover {
+    background: var(--bg-hover);
+  }
+}
 
-.field-select:hover .chevron,
 .field-select:focus-within .chevron {
   color: var(--text);
+}
+@media (hover: hover) {
+  .field-select:hover .chevron {
+    color: var(--text);
+  }
 }
 
 /* A filter that is switched on: white text, orange icon. */
@@ -294,10 +304,15 @@ h1 em {
     border-color 0.2s;
 }
 
-.theme-tile:hover,
 .theme-tile:focus-visible {
   transform: translateY(-3px);
   border-color: color-mix(in srgb, var(--tint-a) 75%, transparent);
+}
+@media (hover: hover) {
+  .theme-tile:hover {
+    transform: translateY(-3px);
+    border-color: color-mix(in srgb, var(--tint-a) 75%, transparent);
+  }
 }
 
 .theme-art {
@@ -306,9 +321,13 @@ h1 em {
   transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-.theme-tile:hover .theme-art,
 .theme-tile:focus-visible .theme-art {
   transform: scale(1.05);
+}
+@media (hover: hover) {
+  .theme-tile:hover .theme-art {
+    transform: scale(1.05);
+  }
 }
 
 /* Dark band at the bottom: badge left, name and count beside it, one line each. */
@@ -508,10 +527,12 @@ h1 em {
     color 0.15s;
 }
 
-.pager-btn:hover:not(:disabled, .current) {
-  border-color: var(--border-strong);
-  background: var(--bg-hover);
-  color: var(--text);
+@media (hover: hover) {
+  .pager-btn:hover:not(:disabled, .current) {
+    border-color: var(--border-strong);
+    background: var(--bg-hover);
+    color: var(--text);
+  }
 }
 
 .pager-btn.current {

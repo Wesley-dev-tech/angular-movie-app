@@ -61,8 +61,10 @@ const SHOW_AFTER_PX = 400;
       transform: none;
       pointer-events: auto;
     }
-    .to-top:hover {
-      filter: brightness(1.08);
+    @media (hover: hover) {
+      .to-top:hover {
+        filter: brightness(1.08);
+      }
     }
     .to-top:active {
       transform: scale(0.94);

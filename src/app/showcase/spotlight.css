@@ -195,9 +195,11 @@ h2 {
     border-color 0.2s;
 }
 
-.nav-btn:hover {
-  border-color: var(--orange);
-  color: var(--orange);
+@media (hover: hover) {
+  .nav-btn:hover {
+    border-color: var(--orange);
+    color: var(--orange);
+  }
 }
 
 .dots {
@@ -229,8 +231,10 @@ h2 {
     background 0.3s;
 }
 
-.dot-btn:hover::before {
-  background: rgb(232 236 247 / 0.6);
+@media (hover: hover) {
+  .dot-btn:hover::before {
+    background: rgb(232 236 247 / 0.6);
+  }
 }
 
 .dot-btn.active {
@@ -245,7 +249,10 @@ h2 {
 /* ── tablets ──────────────────────────────────────────────── */
 @media (max-width: 900px) {
   .inner {
-    grid-template-columns: calc((var(--frame-h) - var(--pad-t) - var(--pad-b)) * 2 / 3) minmax(0, 1fr);
+    grid-template-columns: calc((var(--frame-h) - var(--pad-t) - var(--pad-b)) * 2 / 3) minmax(
+        0,
+        1fr
+      );
     gap: 1.5rem;
     --frame-h: 400px;
     --pad-t: 1.75rem;

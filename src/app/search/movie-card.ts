@@ -111,9 +111,13 @@ import { RatingsStore } from '../ratings/ratings.store';
       position: relative;
       transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
     }
-    .frame:hover,
-    .frame:focus-within {
+    .frame:has(:focus-visible) {
       transform: translateY(-5px);
+    }
+    @media (hover: hover) {
+      .frame:hover {
+        transform: translateY(-5px);
+      }
     }
 
     /* The card is just the poster: no separate info area, so it is never taller than it. */
@@ -131,10 +135,15 @@ import { RatingsStore } from '../ratings/ratings.store';
         border-color 0.3s,
         box-shadow 0.3s;
     }
-    .frame:hover .card,
     .card:focus-visible {
       border-color: rgb(255 122 26 / 0.55);
       box-shadow: var(--glow);
+    }
+    @media (hover: hover) {
+      .frame:hover .card {
+        border-color: rgb(255 122 26 / 0.55);
+        box-shadow: var(--glow);
+      }
     }
 
     /* ── poster: the whole 2:3 poster, nothing cropped ── */
@@ -147,8 +156,10 @@ import { RatingsStore } from '../ratings/ratings.store';
       transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
     }
     /* Only the image zooms; the info band is a sibling and stays put. */
-    .frame:hover app-poster-image {
-      transform: scale(1.05);
+    @media (hover: hover) {
+      .frame:hover app-poster-image {
+        transform: scale(1.05);
+      }
     }
     /* No poster: icon and label centred in the part between the chips and the info band. */
     .placeholder {
@@ -239,13 +250,21 @@ import { RatingsStore } from '../ratings/ratings.store';
     .title.long {
       mask-image: linear-gradient(to right, #000 calc(100% - 1.75rem), transparent);
     }
-    .frame:hover .title.long,
     .card:focus-visible .title.long {
       mask-image: none;
     }
-    .frame:hover .title.long .title-text,
+    @media (hover: hover) {
+      .frame:hover .title.long {
+        mask-image: none;
+      }
+    }
     .card:focus-visible .title.long .title-text {
       animation: slide calc(var(--travel, 4) * 1s) ease-in-out 0.3s infinite;
+    }
+    @media (hover: hover) {
+      .frame:hover .title.long .title-text {
+        animation: slide calc(var(--travel, 4) * 1s) ease-in-out 0.3s infinite;
+      }
     }
     @media (hover: none) and (prefers-reduced-motion: no-preference) {
       .title.long {

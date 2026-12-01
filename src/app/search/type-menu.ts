@@ -252,9 +252,13 @@ let nextId = 0;
         color 0.2s;
     }
 
-    .trigger:hover .chevron,
     :host(:focus-within) .chevron {
       color: var(--text);
+    }
+    @media (hover: hover) {
+      .trigger:hover .chevron {
+        color: var(--text);
+      }
     }
 
     :host(.is-open) .chevron {
@@ -349,9 +353,13 @@ let nextId = 0;
         border-color 0.15s;
     }
 
-    .option:hover,
     .option:focus-visible {
       background: var(--bg-hover);
+    }
+    @media (hover: hover) {
+      .option:hover {
+        background: var(--bg-hover);
+      }
     }
 
     .option:focus-visible {
@@ -365,8 +373,10 @@ let nextId = 0;
       font-weight: 700;
     }
 
-    .option.selected:hover {
-      background: rgb(255 122 26 / 0.18);
+    @media (hover: hover) {
+      .option.selected:hover {
+        background: rgb(255 122 26 / 0.18);
+      }
     }
 
     .label {
@@ -394,9 +404,13 @@ let nextId = 0;
       color: var(--text-muted);
       line-height: 1;
     }
-    .option.selected .badge:not(.tinted),
-    .option:hover .badge:not(.tinted) {
+    .option.selected .badge:not(.tinted) {
       color: var(--orange);
+    }
+    @media (hover: hover) {
+      .option:hover .badge:not(.tinted) {
+        color: var(--orange);
+      }
     }
 
     .badge.tinted {
@@ -481,10 +495,15 @@ let nextId = 0;
         background 0.15s,
         color 0.15s;
     }
-    .clear:hover,
     .clear:focus-visible {
       background: var(--orange);
       color: var(--accent-ink);
+    }
+    @media (hover: hover) {
+      .clear:hover {
+        background: var(--orange);
+        color: var(--accent-ink);
+      }
     }
     @media (max-width: 760px) {
       :host {
