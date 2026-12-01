@@ -1,10 +1,15 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
+  ElementRef,
   inject,
   input,
   linkedSignal,
+  signal,
+  viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { typeLabel } from '../api/labels';
@@ -61,7 +66,15 @@ import { RatingsStore } from '../ratings/ratings.store';
           <span class="type" aria-hidden="true">{{ typeLabel() }}</span>
 
           <div class="info">
-            <h3 class="title" [title]="m.title">{{ m.title }}</h3>
+            <h3
+              class="title"
+              [title]="m.title"
+              [class.long]="titleOverflow() > 0"
+              [style.--shift.px]="-titleOverflow()"
+              [style.--travel]="titleTravel()"
+            >
+              <span #titleText class="title-text">{{ m.title }}</span>
+            </h3>
             <p class="meta">
               <span class="year">{{ m.year }}</span>
               <span class="pills" aria-hidden="true">
@@ -194,8 +207,8 @@ import { RatingsStore } from '../ratings/ratings.store';
 
     /*
      * Info band over the bottom of the poster: 2.5rem of fade above the text, then the
-     * title and the meta row, 0.4rem apart, with the inset at the sides and the bottom.
-     * Text is never cut off: a long title wraps and the band grows upwards.
+     * title and the meta row (each exactly one line), 0.4rem apart, with the inset at the
+     * sides and the bottom. Every band has the same height.
      */
     .info {
       position: absolute;
@@ -213,24 +226,65 @@ import { RatingsStore } from '../ratings/ratings.store';
       );
       color: #fff;
     }
+    /*
+     * One line, never "…" and never a second line. A title that is too long fades out at
+     * the right edge and, on hover or keyboard focus, slides sideways so it can be read in
+     * full (--shift = how far it sticks out, measured; --travel = duration in seconds).
+     * Touch screens have no hover: there a long title slides by itself, slowly.
+     */
     .title {
       margin: 0;
+      overflow: hidden;
       font-size: 1rem;
       font-weight: 700;
       line-height: 1.25;
       letter-spacing: -0.01em;
-      overflow-wrap: break-word;
-      hyphens: auto;
-      text-wrap: balance;
+      white-space: nowrap;
       text-shadow: 0 1px 2px rgb(0 0 0 / 0.5);
+    }
+    .title-text {
+      display: inline-block;
+    }
+    .title.long {
+      mask-image: linear-gradient(to right, #000 calc(100% - 1.75rem), transparent);
+    }
+    .frame:hover .title.long,
+    .card:focus-visible .title.long {
+      mask-image: none;
+    }
+    .frame:hover .title.long .title-text,
+    .card:focus-visible .title.long .title-text {
+      animation: slide calc(var(--travel, 4) * 1s) ease-in-out 0.3s infinite;
+    }
+    @media (hover: none) and (prefers-reduced-motion: no-preference) {
+      .title.long {
+        mask-image: none;
+      }
+      .title.long .title-text {
+        animation: slide calc(var(--travel, 4) * 1s + 4s) ease-in-out 1.5s infinite;
+      }
+    }
+    /* Pause at the start, slide to the end, pause, slide back. */
+    @keyframes slide {
+      0%,
+      15% {
+        transform: translateX(0);
+      }
+      45%,
+      65% {
+        transform: translateX(var(--shift, 0px));
+      }
+      95%,
+      100% {
+        transform: translateX(0);
+      }
     }
     .meta {
       display: flex;
-      flex-wrap: wrap; /* on a narrow card the pills go to a second line, nothing is cut */
       align-items: center;
       justify-content: space-between;
-      gap: 0.35rem 0.5rem;
-      min-height: 22px;
+      gap: 0.5rem;
+      height: 22px;
       margin: 0;
       color: rgb(232 236 247 / 0.75);
       font-size: 0.82rem;
@@ -318,6 +372,29 @@ export class MovieCard {
   protected readonly posterUrl = computed(() => (this.posterFailed() ? null : this.movie().poster));
 
   protected readonly typeLabel = computed(() => typeLabel(this.movie().type));
+
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly titleText = viewChild.required<ElementRef<HTMLElement>>('titleText');
+  /** How many px the title sticks out of its line (0 = it fits). */
+  protected readonly titleOverflow = signal(0);
+  /** Slide cycle in seconds: about 45px per second each way, at least 4s. */
+  protected readonly titleTravel = computed(() =>
+    Math.max(4, Math.round((this.titleOverflow() / 45) * 2 * 10) / 10 / 0.6),
+  );
+
+  constructor() {
+    // Measure whether the title fits; again whenever the card or the title changes size.
+    afterNextRender(() => {
+      const text = this.titleText().nativeElement;
+      const line = text.parentElement!;
+      const observer = new ResizeObserver(() =>
+        this.titleOverflow.set(Math.max(0, Math.ceil(text.scrollWidth - line.clientWidth))),
+      );
+      observer.observe(line);
+      observer.observe(text);
+      this.destroyRef.onDestroy(() => observer.disconnect());
+    });
+  }
 
   /** Everything a screen reader needs in one sentence, since the badges are hidden. */
   protected readonly label = computed(() => {
