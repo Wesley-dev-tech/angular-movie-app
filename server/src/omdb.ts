@@ -1,0 +1,208 @@
+import { HttpError, notFound } from './errors.ts';
+import type { MediaType, MovieDetail, MovieSummary, SearchResult } from './types.ts';
+
+const BASE_URL = 'https://www.omdbapi.com/';
+const PAGE_SIZE = 10;
+const MAX_PAGE = 100;
+
+export interface SearchQuery {
+  search: string;
+  type?: MediaType;
+  year?: string;
+  page: number;
+}
+
+/** What the routes need from OMDb. An interface, so tests can swap in a fake. */
+export interface MovieSource {
+  search(query: SearchQuery, signal?: AbortSignal): Promise<SearchResult>;
+  details(imdbId: string, signal?: AbortSignal): Promise<MovieDetail>;
+}
+
+// ── raw OMDb shapes ─────────────────────────────────────────────
+interface RawSummary {
+  Title: string;
+  Year: string;
+  imdbID: string;
+  Type: string;
+  Poster: string;
+}
+
+interface RawDetail extends RawSummary {
+  Rated: string;
+  Released: string;
+  Runtime: string;
+  Genre: string;
+  Director: string;
+  Writer: string;
+  Actors: string;
+  Plot: string;
+  Language: string;
+  Country: string;
+  Awards: string;
+  Ratings?: { Source: string; Value: string }[];
+  Metascore: string;
+  imdbRating: string;
+  imdbVotes: string;
+  BoxOffice?: string;
+  totalSeasons?: string;
+}
+
+type RawResponse<T> = (T & { Response: 'True' }) | { Response: 'False'; Error: string };
+
+interface CacheEntry {
+  expires: number;
+  value: unknown;
+}
+
+export interface OmdbOptions {
+  apiKey: string;
+  /** How long a response is cached, in ms. Saves the 1,000 requests/day quota. */
+  ttlMs?: number;
+  maxEntries?: number;
+  fetchFn?: typeof fetch;
+}
+
+/** OMDb client with an in-memory TTL cache and normalised responses. */
+export class OmdbClient implements MovieSource {
+  private readonly apiKey: string;
+  private readonly ttlMs: number;
+  private readonly maxEntries: number;
+  private readonly fetchFn: typeof fetch;
+  private readonly cache = new Map<string, CacheEntry>();
+
+  constructor(options: OmdbOptions) {
+    if (!options.apiKey) throw new Error('OMDB_API_KEY is not set');
+    this.apiKey = options.apiKey;
+    this.ttlMs = options.ttlMs ?? 10 * 60_000;
+    this.maxEntries = options.maxEntries ?? 500;
+    this.fetchFn = options.fetchFn ?? fetch;
+  }
+
+  async search(query: SearchQuery, signal?: AbortSignal): Promise<SearchResult> {
+    const params: Record<string, string> = { s: query.search, page: String(query.page) };
+    if (query.type) params['type'] = query.type;
+    if (query.year) params['y'] = query.year;
+
+    try {
+      const raw = await this.get<{ Search: RawSummary[]; totalResults: string }>(params, signal);
+      const total = Number(raw.totalResults) || 0;
+      return {
+        items: dedupe(raw.Search.map(toSummary)),
+        total,
+        page: query.page,
+        totalPages: Math.min(Math.ceil(total / PAGE_SIZE), MAX_PAGE),
+      };
+    } catch (err) {
+      // For a search, "nothing found" is a valid empty result, not a 404.
+      if (err instanceof HttpError && err.status === 404) {
+        return { items: [], total: 0, page: query.page, totalPages: 0 };
+      }
+      throw err;
+    }
+  }
+
+  async details(imdbId: string, signal?: AbortSignal): Promise<MovieDetail> {
+    const raw = await this.get<RawDetail>({ i: imdbId, plot: 'full' }, signal);
+    return toDetail(raw);
+  }
+
+  private async get<T>(params: Record<string, string>, signal?: AbortSignal): Promise<T> {
+    const url = new URL(BASE_URL);
+    for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
+    const cacheKey = url.search; // without the key
+    url.searchParams.set('apikey', this.apiKey);
+
+    const hit = this.cache.get(cacheKey);
+    if (hit && hit.expires > Date.now()) return hit.value as T;
+
+    let res: Response;
+    try {
+      res = await this.fetchFn(url, { signal });
+    } catch (err) {
+      if (signal?.aborted) throw err;
+      throw new HttpError(502, 'UPSTREAM_UNAVAILABLE', 'Could not reach OMDb.');
+    }
+
+    const body = (await res.json().catch(() => null)) as RawResponse<T> | null;
+    if (!body) throw new HttpError(502, 'UPSTREAM_ERROR', `OMDb returned HTTP ${res.status}.`);
+    if (body.Response === 'False') throw mapOmdbError(body.Error);
+
+    this.remember(cacheKey, body);
+    return body;
+  }
+
+  private remember(key: string, value: unknown): void {
+    if (this.cache.size >= this.maxEntries) {
+      // Map keeps insertion order: drop the oldest entry.
+      const oldest = this.cache.keys().next().value;
+      if (oldest !== undefined) this.cache.delete(oldest);
+    }
+    this.cache.set(key, { expires: Date.now() + this.ttlMs, value });
+  }
+}
+
+function mapOmdbError(message: string): HttpError {
+  const m = message.toLowerCase();
+  if (m.includes('not found') || m.includes('incorrect imdb id')) return notFound(message);
+  if (m.includes('too many results')) {
+    return new HttpError(422, 'TOO_MANY_RESULTS', 'Too many results. Make the search more specific.');
+  }
+  if (m.includes('api key')) {
+    // The server is misconfigured; do not blame the client.
+    return new HttpError(502, 'UPSTREAM_AUTH', 'The server has no valid OMDb API key.');
+  }
+  if (m.includes('limit')) {
+    return new HttpError(503, 'UPSTREAM_LIMIT', 'The daily OMDb request limit has been reached.');
+  }
+  return new HttpError(502, 'UPSTREAM_ERROR', message);
+}
+
+// ── normalisation ───────────────────────────────────────────────
+const known = (v: string | undefined): string | null => (v && v !== 'N/A' ? v : null);
+const list = (v: string | undefined): string[] =>
+  known(v)?.split(',').map((s) => s.trim()).filter(Boolean) ?? [];
+const num = (v: string | undefined): number | null => {
+  const s = known(v);
+  if (s === null) return null;
+  const n = Number(s.replace(/,/g, ''));
+  return Number.isFinite(n) ? n : null;
+};
+
+function toSummary(raw: RawSummary): MovieSummary {
+  return {
+    imdbId: raw.imdbID,
+    title: raw.Title,
+    year: raw.Year,
+    type: raw.Type,
+    poster: known(raw.Poster),
+  };
+}
+
+function toDetail(raw: RawDetail): MovieDetail {
+  return {
+    ...toSummary(raw),
+    rated: known(raw.Rated),
+    released: known(raw.Released),
+    runtime: known(raw.Runtime),
+    genres: list(raw.Genre),
+    directors: list(raw.Director),
+    writers: list(raw.Writer),
+    actors: list(raw.Actors),
+    plot: known(raw.Plot),
+    languages: list(raw.Language),
+    countries: list(raw.Country),
+    awards: known(raw.Awards),
+    ratings: (raw.Ratings ?? []).map((r) => ({ source: r.Source, value: r.Value })),
+    metascore: num(raw.Metascore),
+    imdbRating: num(raw.imdbRating),
+    imdbVotes: num(raw.imdbVotes),
+    boxOffice: known(raw.BoxOffice),
+    totalSeasons: num(raw.totalSeasons),
+  };
+}
+
+/** OMDb sometimes repeats an imdbID within one page. */
+function dedupe(items: MovieSummary[]): MovieSummary[] {
+  const seen = new Set<string>();
+  return items.filter((it) => !seen.has(it.imdbId) && !!seen.add(it.imdbId));
+}

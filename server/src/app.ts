@@ -1,0 +1,89 @@
+import express, { type ErrorRequestHandler, type Request, type Response } from 'express';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { HttpError } from './errors.ts';
+import type { MovieSource } from './omdb.ts';
+import type { ApiErrorBody } from './types.ts';
+import * as v from './validate.ts';
+
+export interface AppDeps {
+  movies: MovieSource;
+  /** Optional folder with the built Angular app, served for every non-API route. */
+  staticDir?: string;
+}
+
+export function createApp({ movies, staticDir }: AppDeps): express.Express {
+  const app = express();
+  app.disable('x-powered-by');
+  app.use(express.json({ limit: '10kb' }));
+
+  const api = express.Router();
+
+  api.get('/health', (_req, res) => {
+    res.json({ status: 'ok' });
+  });
+
+  // ── movies (read-only proxy over OMDb) ───────────────────────
+  api.get('/movies', async (req, res) => {
+    const query = {
+      search: v.searchTerm(req.query['search']),
+      type: v.mediaType(req.query['type']),
+      year: v.year(req.query['year']),
+      page: v.page(req.query['page']),
+    };
+    const result = await movies.search(query, abortOnClose(req, res));
+    res.set('Cache-Control', 'public, max-age=300').json(result);
+  });
+
+  api.get('/movies/:imdbId', async (req, res) => {
+    const id = v.imdbId(req.params['imdbId']);
+    const movie = await movies.details(id, abortOnClose(req, res));
+    res.set('Cache-Control', 'public, max-age=3600').json(movie);
+  });
+
+  api.use((req, _res, next) => {
+    next(new HttpError(404, 'NOT_FOUND', `No route for ${req.method} ${req.baseUrl}${req.path}.`));
+  });
+
+  app.use('/api', api);
+
+  // ── production: serve the Angular build with an SPA fallback ─
+  if (staticDir && existsSync(join(staticDir, 'index.html'))) {
+    app.use(express.static(staticDir, { index: false, maxAge: '1h' }));
+    app.get('/{*path}', (_req, res) => res.sendFile(join(staticDir, 'index.html')));
+  }
+
+  app.use(errorHandler);
+  return app;
+}
+
+/**
+ * Aborts the upstream OMDb request when the browser cancels its request
+ * (the Angular resource() aborts stale searches while the user types).
+ */
+function abortOnClose(_req: Request, res: Response): AbortSignal {
+  const controller = new AbortController();
+  res.on('close', () => {
+    if (!res.writableEnded) controller.abort();
+  });
+  return controller.signal;
+}
+
+const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
+  if (res.headersSent || req.destroyed) return;
+
+  let status = 500;
+  let body: ApiErrorBody = { error: { code: 'INTERNAL', message: 'Something went wrong.' } };
+
+  if (err instanceof HttpError) {
+    status = err.status;
+    body = { error: { code: err.code, message: err.message, details: err.details } };
+  } else if (err?.type === 'entity.parse.failed') {
+    status = 400;
+    body = { error: { code: 'INVALID_JSON', message: 'The request body is not valid JSON.' } };
+  } else {
+    console.error(err);
+  }
+
+  res.status(status).json(body);
+};
