@@ -145,7 +145,11 @@ function mapOmdbError(message: string): HttpError {
   const m = message.toLowerCase();
   if (m.includes('not found') || m.includes('incorrect imdb id')) return notFound(message);
   if (m.includes('too many results')) {
-    return new HttpError(422, 'TOO_MANY_RESULTS', 'Too many results. Make the search more specific.');
+    return new HttpError(
+      422,
+      'TOO_MANY_RESULTS',
+      'Too many results. Make the search more specific.',
+    );
   }
   if (m.includes('api key')) {
     // The server is misconfigured; do not blame the client.
@@ -160,7 +164,10 @@ function mapOmdbError(message: string): HttpError {
 // ── normalisation ───────────────────────────────────────────────
 const known = (v: string | undefined): string | null => (v && v !== 'N/A' ? v : null);
 const list = (v: string | undefined): string[] =>
-  known(v)?.split(',').map((s) => s.trim()).filter(Boolean) ?? [];
+  known(v)
+    ?.split(',')
+    .map((s) => s.trim())
+    .filter(Boolean) ?? [];
 const num = (v: string | undefined): number | null => {
   const s = known(v);
   if (s === null) return null;

@@ -7,11 +7,15 @@ const port = Number(process.env['PORT'] ?? 3000);
 const apiKey = process.env['OMDB_API_KEY'] ?? '';
 
 if (!apiKey) {
-  console.error('OMDB_API_KEY is missing. Copy server/.env.example to server/.env and add your key.');
+  console.error(
+    'OMDB_API_KEY is missing. Copy server/.env.example to server/.env and add your key.',
+  );
   process.exit(1);
 }
 
-const dataFile = fileURLToPath(new URL(`../${process.env['DATA_FILE'] ?? 'data/favorites.json'}`, import.meta.url));
+const dataFile = fileURLToPath(
+  new URL(`../${process.env['DATA_FILE'] ?? 'data/favorites.json'}`, import.meta.url),
+);
 const staticDir = fileURLToPath(new URL('../../dist/movie-search/browser', import.meta.url));
 
 const app = createApp({

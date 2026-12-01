@@ -7,7 +7,10 @@ export interface FavoriteRepository {
   get(imdbId: string): Promise<Favorite | undefined>;
   /** Returns undefined when the favorite already exists. */
   add(movie: MovieSummary, note?: string): Promise<Favorite | undefined>;
-  update(imdbId: string, patch: { note?: string; watched?: boolean }): Promise<Favorite | undefined>;
+  update(
+    imdbId: string,
+    patch: { note?: string; watched?: boolean },
+  ): Promise<Favorite | undefined>;
   remove(imdbId: string): Promise<boolean>;
 }
 
@@ -40,7 +43,10 @@ export class JsonFileFavorites implements FavoriteRepository {
     return favorite;
   }
 
-  async update(imdbId: string, patch: { note?: string; watched?: boolean }): Promise<Favorite | undefined> {
+  async update(
+    imdbId: string,
+    patch: { note?: string; watched?: boolean },
+  ): Promise<Favorite | undefined> {
     const items = await this.load();
     const current = items.get(imdbId);
     if (!current) return undefined;
@@ -82,12 +88,14 @@ export class JsonFileFavorites implements FavoriteRepository {
     if (!file || !this.items) return Promise.resolve();
     const json = JSON.stringify([...this.items.values()], null, 2);
     // catch(): one failed write must not block every later write.
-    this.writing = this.writing.catch(() => undefined).then(async () => {
-      await mkdir(dirname(file), { recursive: true });
-      const tmp = `${file}.tmp`;
-      await writeFile(tmp, json, 'utf8');
-      await rename(tmp, file);
-    });
+    this.writing = this.writing
+      .catch(() => undefined)
+      .then(async () => {
+        await mkdir(dirname(file), { recursive: true });
+        const tmp = `${file}.tmp`;
+        await writeFile(tmp, json, 'utf8');
+        await rename(tmp, file);
+      });
     return this.writing;
   }
 }

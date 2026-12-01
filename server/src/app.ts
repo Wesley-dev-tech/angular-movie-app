@@ -64,7 +64,13 @@ export function createApp({ movies, favorites, staticDir }: AppDeps): express.Ex
     // Look the title up, so we store real data (and unknown ids give a 404).
     const movie = await movies.details(id);
     const created = await favorites.add(
-      { imdbId: movie.imdbId, title: movie.title, year: movie.year, type: movie.type, poster: movie.poster },
+      {
+        imdbId: movie.imdbId,
+        title: movie.title,
+        year: movie.year,
+        type: movie.type,
+        poster: movie.poster,
+      },
       note,
     );
     if (!created) throw conflict(`${id} is already a favorite.`);
