@@ -84,15 +84,7 @@
               (click)="goToTheme(theme.id)"
             >
               <span class="theme-icon" aria-hidden="true">
-                @if (theme.flags; as flags) {
-                  <span class="flags">
-                    @for (f of flags; track $index) {
-                      <span class="flag" [style.background]="f"></span>
-                    }
-                  </span>
-                } @else {
-                  {{ theme.emoji }}
-                }
+                <app-icon [name]="theme.icon" size="26px" />
               </span>
               <span class="theme-name">{{ theme.short }}</span>
               <span class="theme-count">{{ theme.ids.length }} titels</span>
@@ -105,7 +97,7 @@
     @if (favorites.count() > 0) {
       <app-scroll-row
         heading="Jouw favorieten"
-        emoji="❤️"
+        icon="ph-heart"
         [tint]="favoritesTint"
         subtitle="Wat je bewaarde, klaar om te kijken"
       >
@@ -197,17 +189,17 @@
       <div class="message" role="alert">
         @switch (error.code) {
           @case ('TOO_MANY_RESULTS') {
-            <span class="message-icon">🎞️</span>
+            <app-icon class="message-icon" name="ph-film-strip" size="3rem" />
             <h3>Te veel treffers</h3>
             <p>Typ nog een paar letters om het te verfijnen.</p>
           }
           @case ('UPSTREAM_LIMIT') {
-            <span class="message-icon">⏳</span>
+            <app-icon class="message-icon" name="ph-hourglass-medium" size="3rem" />
             <h3>Daglimiet bereikt</h3>
             <p>{{ error.message }} Probeer het morgen opnieuw.</p>
           }
           @default {
-            <span class="message-icon">⚠️</span>
+            <app-icon class="message-icon" name="ph-warning-circle" size="3rem" />
             <h3>Er ging iets mis</h3>
             <p>{{ error.message }}</p>
             <button type="button" class="btn" (click)="store.results.reload()">
@@ -224,7 +216,7 @@
       </ul>
     } @else if (page && page.items.length === 0) {
       <div class="message">
-        <span class="message-icon">🔍</span>
+        <app-icon class="message-icon" name="ph-magnifying-glass" size="3rem" />
         <h3>Geen titels gevonden</h3>
         @if (store.mode() === 'theme') {
           <p>{{ themeEmptyText() }}</p>

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { Icon } from '../brand/icon';
 import { FavoritesStore } from '../favorites/favorites.store';
 import { RatingsStore } from '../ratings/ratings.store';
 import { StarRating } from '../ratings/star-rating';
@@ -14,7 +15,7 @@ type RatingSort = 'stars' | 'recent';
  */
 @Component({
   selector: 'app-my-list-page',
-  imports: [RouterLink, MovieCard, StarRating],
+  imports: [RouterLink, MovieCard, StarRating, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './my-list-page.html',
   styleUrl: './my-list-page.css',

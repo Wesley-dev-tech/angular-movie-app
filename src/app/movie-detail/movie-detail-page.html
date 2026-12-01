@@ -171,7 +171,7 @@
     </article>
   } @else if (errorMessage()) {
     <div class="message" role="alert">
-      <span class="message-icon">🎞️</span>
+      <app-icon class="message-icon" name="ph-film-strip" size="3rem" />
       <h1>Scène zoek</h1>
       <p>{{ errorMessage() }}</p>
       <button type="button" class="btn" (click)="movie.reload()">Opnieuw proberen</button>

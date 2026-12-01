@@ -427,7 +427,9 @@ dd {
 }
 
 .message-icon {
-  font-size: 3rem;
+  --icon-tone: var(--orange);
+  margin-inline: auto;
+  color: var(--orange);
 }
 
 .inline-error {

@@ -332,9 +332,8 @@ h1 em {
 }
 
 /*
- * Theme badge: the theme's emoji on a soft tint of its own colour (--tint-a/-b, set
- * per theme in collections.ts). The emoji keeps its own colours; the tint ties it to
- * the theme and to the app's dark, rounded style.
+ * Theme badge: the theme's line icon in its own colour on a soft tint of it (--tint-a/-b,
+ * set per theme in collections.ts): the light tint draws the line, the strong one fills.
  */
 .theme-icon {
   grid-area: icon;
@@ -349,55 +348,10 @@ h1 em {
     color-mix(in srgb, var(--tint-a, var(--orange)) 32%, transparent),
     color-mix(in srgb, var(--tint-b, var(--sun)) 14%, transparent)
   );
-  font-family: var(--font-emoji);
-  font-size: 26px;
+  --icon-tone: var(--tint-a, var(--orange));
+  color: var(--tint-b, var(--sun));
   line-height: 1;
   transition: transform 0.25s cubic-bezier(0.3, 1.5, 0.5, 1);
-}
-
-/* Flags drawn in CSS (see collections.ts): a pair overlaps, back one up-left, front one
-   down-right, each with a soft sheen like a real emoji flag. */
-.flags {
-  position: relative;
-  width: 32px;
-  height: 25px;
-}
-
-.flags .flag {
-  position: absolute;
-}
-
-/* The back flag is smaller and dimmed, so the front flag reads as the main one. */
-.flags .flag:first-child {
-  top: 0;
-  left: 0;
-  rotate: -8deg;
-  scale: 0.85;
-  filter: brightness(0.7) saturate(0.85);
-}
-
-.flags .flag:last-child {
-  right: 0;
-  bottom: 0;
-  rotate: 4deg;
-}
-
-.flag {
-  position: relative;
-  width: 22px;
-  height: 15px;
-  overflow: hidden;
-  border-radius: 4px;
-  box-shadow:
-    0 2px 6px rgb(0 0 0 / 0.35),
-    inset 0 0 0 1px rgb(255 255 255 / 0.12);
-}
-
-.flag::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(160deg, rgb(255 255 255 / 0.3), transparent 45%, rgb(0 0 0 / 0.15));
 }
 
 .theme-tile:hover .theme-icon,
@@ -585,8 +539,9 @@ h1 em {
 }
 
 .message-icon {
-  font-size: 2.6rem;
-  line-height: 1;
+  --icon-tone: var(--orange);
+  margin-inline: auto;
+  color: var(--orange);
 }
 
 /* ── tablets ──────────────────────────────────────────────── */

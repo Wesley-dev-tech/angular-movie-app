@@ -1,19 +1,11 @@
+import type { IconName } from '../brand/icon';
+
 /** Hand-picked titles for the home page. IMDb ids, shown in this order. */
-/** The Belgian flag: three vertical bands, black, yellow, red (official colours). */
-const BELGIAN_FLAG =
-  'linear-gradient(90deg, #000 0 33.4%, #fdda24 33.4% 66.6%, #ef3340 66.6% 100%)';
-/** The Dutch flag: three horizontal bands, red, white, blue (official colours). */
-const DUTCH_FLAG = 'linear-gradient(180deg, #ae1c28 0 33.4%, #fff 33.4% 66.6%, #21468b 66.6% 100%)';
 
 export interface Collection {
   id: string;
-  /** Emoji that sums up the theme, shown in a badge in the theme colour. */
-  emoji: string;
-  /**
-   * Optional flags drawn in CSS instead of the emoji (CSS backgrounds, back to front).
-   * Flag emoji do not show on Windows (it renders "BE" as letters), so we paint them.
-   */
-  flags?: readonly string[];
+  /** Line icon (Phosphor duotone) that sums up the theme, shown in the theme colour. */
+  icon: IconName;
   title: string;
   /** Short name for the theme tiles (fits on a phone). */
   short: string;
@@ -26,7 +18,7 @@ export interface Collection {
 export const COLLECTIONS: readonly Collection[] = [
   {
     id: 'movies',
-    emoji: '🎬',
+    icon: 'ph-trophy',
     title: 'Iconische films',
     short: 'Iconische films',
     tint: ['#ff7a1a', '#ffb347'],
@@ -46,7 +38,7 @@ export const COLLECTIONS: readonly Collection[] = [
   },
   {
     id: 'series',
-    emoji: '📺',
+    icon: 'ph-popcorn',
     title: 'Series om te bingen',
     short: 'Bingeseries',
     tint: ['#3d6bff', '#7aa5ff'],
@@ -70,7 +62,7 @@ export const COLLECTIONS: readonly Collection[] = [
 export const MORE_COLLECTIONS: readonly Collection[] = [
   {
     id: 'scifi',
-    emoji: '🚀',
+    icon: 'ph-planet',
     title: 'Verbluffende sciencefiction',
     short: 'Sciencefiction',
     tint: ['#7b5cff', '#b18cff'],
@@ -90,9 +82,7 @@ export const MORE_COLLECTIONS: readonly Collection[] = [
   },
   {
     id: 'lowlands',
-    emoji: '🇧🇪🇳🇱',
-    // Back to front: NL smaller in the background, BE in front as the main flag.
-    flags: [DUTCH_FLAG, BELGIAN_FLAG],
+    icon: 'ph-flag-banner',
     title: 'Talent uit de Lage Landen',
     short: 'Lage Landen',
     tint: ['#e6a100', '#ffd166'],
@@ -114,7 +104,7 @@ export const MORE_COLLECTIONS: readonly Collection[] = [
   },
   {
     id: 'animation',
-    emoji: '🎨',
+    icon: 'ph-palette',
     title: 'Animatie voor groot en klein',
     short: 'Animatie',
     tint: ['#14a8e6', '#6fd6ff'],
@@ -134,7 +124,7 @@ export const MORE_COLLECTIONS: readonly Collection[] = [
   },
   {
     id: 'crime',
-    emoji: '🕵️',
+    icon: 'ph-fingerprint',
     title: 'Spannende misdaadseries',
     short: 'Misdaad',
     tint: ['#4f5f8f', '#8796c4'],
@@ -154,7 +144,7 @@ export const MORE_COLLECTIONS: readonly Collection[] = [
   },
   {
     id: 'comedy',
-    emoji: '😂',
+    icon: 'ph-smiley',
     title: 'Komedie',
     short: 'Komedie',
     tint: ['#7cbf33', '#bfe57a'],
@@ -174,7 +164,7 @@ export const MORE_COLLECTIONS: readonly Collection[] = [
   },
   {
     id: 'horror',
-    emoji: '👻',
+    icon: 'ph-ghost',
     title: 'Horror',
     short: 'Horror',
     tint: ['#d93b40', '#ff7a7a'],
@@ -194,7 +184,7 @@ export const MORE_COLLECTIONS: readonly Collection[] = [
   },
   {
     id: 'romance',
-    emoji: '💘',
+    icon: 'ph-heart',
     title: 'Romantiek',
     short: 'Romantiek',
     tint: ['#ff4f81', '#ff97b4'],
@@ -214,7 +204,7 @@ export const MORE_COLLECTIONS: readonly Collection[] = [
   },
   {
     id: 'documentary',
-    emoji: '🌍',
+    icon: 'ph-globe-hemisphere-west',
     title: 'Documentaires',
     short: 'Docu’s',
     tint: ['#1f9d66', '#5fd39c'],
@@ -234,7 +224,7 @@ export const MORE_COLLECTIONS: readonly Collection[] = [
   },
   {
     id: 'war',
-    emoji: '🎖️',
+    icon: 'ph-medal-military',
     title: 'Oorlog & geschiedenis',
     short: 'Oorlog',
     tint: ['#7d6e43', '#b7a46a'],
@@ -254,7 +244,7 @@ export const MORE_COLLECTIONS: readonly Collection[] = [
   },
   {
     id: 'fantasy',
-    emoji: '🐉',
+    icon: 'ph-castle-turret',
     title: 'Fantasy',
     short: 'Fantasy',
     tint: ['#a744d1', '#dc8cf2'],

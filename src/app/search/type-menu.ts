@@ -12,7 +12,7 @@ import {
   viewChild,
   viewChildren,
 } from '@angular/core';
-import { Icon } from '../brand/icon';
+import { Icon, IconName } from '../brand/icon';
 import { makeRoomBelow } from './panel-space';
 import type { Collection } from '../showcase/collections';
 
@@ -23,16 +23,15 @@ interface MenuOption {
   readonly label: string;
   /** Name on the trigger: the theme's short name, or the label for a media type. */
   readonly short: string;
-  readonly emoji: string;
-  readonly flags?: readonly string[];
+  readonly icon: IconName;
   readonly tint?: readonly [string, string];
 }
 
 const TYPE_OPTIONS: readonly MenuOption[] = [
-  { value: 'type:', label: 'Alle types', short: 'Alle types', emoji: '🎞️' },
-  { value: 'type:movie', label: 'Films', short: 'Films', emoji: '🎬' },
-  { value: 'type:series', label: 'Series', short: 'Series', emoji: '📺' },
-  { value: 'type:episode', label: 'Afleveringen', short: 'Afleveringen', emoji: '🧩' },
+  { value: 'type:', label: 'Alle types', short: 'Alle types', icon: 'ph-squares-four' },
+  { value: 'type:movie', label: 'Films', short: 'Films', icon: 'ph-film-slate' },
+  { value: 'type:series', label: 'Series', short: 'Series', icon: 'ph-television-simple' },
+  { value: 'type:episode', label: 'Afleveringen', short: 'Afleveringen', icon: 'ph-queue' },
 ];
 
 /** Lower case without accents, so "é" matches a typed "e". */
@@ -81,15 +80,7 @@ let nextId = 0;
       <span class="current">
         @if (current.tint) {
           <span class="mini" aria-hidden="true">
-            @if (current.flags; as flags) {
-              <span class="flags">
-                @for (f of flags; track $index) {
-                  <span class="flag" [style.background]="f"></span>
-                }
-              </span>
-            } @else {
-              {{ current.emoji }}
-            }
+            <app-icon [name]="current.icon" size="18px" />
           </span>
         }
         <span class="text">{{ current.short }}</span>
@@ -138,7 +129,9 @@ let nextId = 0;
                 (click)="select(o)"
                 (focus)="active.set(i)"
               >
-                <span class="badge" aria-hidden="true">{{ o.emoji }}</span>
+                <span class="badge" aria-hidden="true"
+                  ><app-icon [name]="o.icon" size="18px"
+                /></span>
                 <span class="label">{{ o.label }}</span>
                 @if (i === selectedIndex()) {
                   <app-icon class="check" name="check" size="14px" />
@@ -168,15 +161,7 @@ let nextId = 0;
                 (focus)="active.set(i)"
               >
                 <span class="badge tinted" aria-hidden="true">
-                  @if (o.flags; as flags) {
-                    <span class="flags">
-                      @for (f of flags; track $index) {
-                        <span class="flag" [style.background]="f"></span>
-                      }
-                    </span>
-                  } @else {
-                    {{ o.emoji }}
-                  }
+                  <app-icon [name]="o.icon" size="18px" />
                 </span>
                 <span class="label">{{ o.label }}</span>
                 @if (i === selectedIndex()) {
@@ -250,12 +235,12 @@ let nextId = 0;
     }
 
     .mini {
+      --icon-tone: var(--tint-a, var(--orange));
       display: inline-grid;
       flex: none;
       place-items: center;
       width: 18px;
-      font-family: var(--font-emoji);
-      font-size: 1rem;
+      color: var(--tint-b, var(--orange));
       line-height: 1;
     }
 
@@ -396,7 +381,7 @@ let nextId = 0;
       color: var(--orange);
     }
 
-    /* 28px chip: an emoji on a plain tile (types) or on the theme's own tint (themes). */
+    /* 28px chip: a line icon on a plain tile (types) or in the theme's own colour (themes). */
     .badge {
       display: grid;
       flex: none;
@@ -406,75 +391,23 @@ let nextId = 0;
       border: 1px solid var(--border);
       border-radius: 9px;
       background: var(--bg-raised);
-      font-family: var(--font-emoji);
-      font-size: 16px;
-      font-weight: 400;
+      color: var(--text-muted);
       line-height: 1;
+    }
+    .option.selected .badge:not(.tinted),
+    .option:hover .badge:not(.tinted) {
+      color: var(--orange);
     }
 
     .badge.tinted {
+      --icon-tone: var(--tint-a, var(--orange));
+      color: var(--tint-b, var(--sun));
       border-color: color-mix(in srgb, var(--tint-a, var(--orange)) 45%, transparent);
       background: linear-gradient(
         135deg,
         color-mix(in srgb, var(--tint-a, var(--orange)) 32%, transparent),
         color-mix(in srgb, var(--tint-b, var(--sun)) 14%, transparent)
       );
-    }
-
-    /* CSS flags (see collections.ts), a smaller copy of the theme tiles' pair. */
-    .flags {
-      position: relative;
-      width: 21px;
-      height: 16px;
-    }
-
-    .flag {
-      position: absolute;
-      width: 14px;
-      height: 10px;
-      overflow: hidden;
-      border-radius: 2.5px;
-      box-shadow:
-        0 1px 3px rgb(0 0 0 / 0.35),
-        inset 0 0 0 1px rgb(255 255 255 / 0.12);
-    }
-
-    .flag::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(
-        160deg,
-        rgb(255 255 255 / 0.3),
-        transparent 45%,
-        rgb(0 0 0 / 0.15)
-      );
-    }
-
-    /* The back flag is smaller and dimmed, so the front flag reads as the main one. */
-    .flag:first-child {
-      top: 0;
-      left: 0;
-      rotate: -8deg;
-      scale: 0.85;
-      filter: brightness(0.7) saturate(0.85);
-    }
-
-    .flag:last-child {
-      right: 0;
-      bottom: 0;
-      rotate: 4deg;
-    }
-
-    .mini .flags {
-      width: 18px;
-      height: 14px;
-    }
-
-    .mini .flag {
-      width: 12px;
-      height: 8px;
-      border-radius: 2px;
     }
 
     /* Desktop: a steady width, so the bar does not jump when the choice changes. */
@@ -595,8 +528,7 @@ export class TypeMenu {
       value: `theme:${t.id}`,
       label: t.short,
       short: t.short,
-      emoji: t.emoji,
-      flags: t.flags,
+      icon: t.icon,
       tint: t.tint,
     })),
   );

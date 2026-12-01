@@ -21,6 +21,7 @@ import {
   faStar,
   faXmark,
 } from '@fortawesome/free-solid-svg-icons';
+import { PHOSPHOR, PhosphorName } from './phosphor';
 
 export type IconName =
   // UI
@@ -41,7 +42,8 @@ export type IconName =
   | 'play'
   | 'calendar'
   | 'filter'
-  // themes
+  // themes, types and messages: Phosphor duotone (see phosphor.ts)
+  | PhosphorName
   // brand
   | 'compass'
   | 'spotlight'
@@ -53,6 +55,8 @@ export type IconName =
 interface GlyphPath {
   readonly d: string;
   readonly accent?: boolean;
+  /** Duotone fill (Phosphor): painted in --icon-tone at 20%. */
+  readonly tone?: boolean;
   readonly opacity?: number;
 }
 
@@ -163,6 +167,7 @@ const GLYPHS: Record<IconName, Glyph> = {
   reel: BRAND.reel,
   ticket: BRAND.ticket,
   popcorn: BRAND.popcorn,
+  ...PHOSPHOR,
 };
 
 /**
@@ -180,7 +185,12 @@ const GLYPHS: Record<IconName, Glyph> = {
   template: `
     <svg [attr.viewBox]="glyph().viewBox" focusable="false">
       @for (p of glyph().paths; track $index) {
-        <path [attr.d]="p.d" [class.accent]="p.accent" [attr.opacity]="p.opacity ?? null" />
+        <path
+          [attr.d]="p.d"
+          [class.accent]="p.accent"
+          [class.tone]="p.tone"
+          [attr.opacity]="p.opacity ?? null"
+        />
       }
     </svg>
   `,
@@ -199,6 +209,10 @@ const GLYPHS: Record<IconName, Glyph> = {
     }
     .accent {
       fill: var(--icon-accent, var(--orange));
+    }
+    .tone {
+      fill: var(--icon-tone, currentColor);
+      opacity: 0.2;
     }
     :host(.mono) .accent {
       fill: currentColor;
