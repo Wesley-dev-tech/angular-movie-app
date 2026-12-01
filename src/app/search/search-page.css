@@ -443,7 +443,7 @@ h1 em {
 }
 
 .skeleton {
-  aspect-ratio: 3 / 4.6; /* 3:4 poster + info area, like a loaded card */
+  aspect-ratio: 1 / 1.32; /* square poster + info area, like a loaded card */
   border-radius: var(--radius);
   border: 1px solid var(--border);
 }

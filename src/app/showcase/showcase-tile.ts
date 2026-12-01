@@ -43,7 +43,7 @@ import { MovieCard } from '../search/movie-card';
     }
     .skeleton::before {
       content: '';
-      aspect-ratio: 3 / 4; /* same as the poster in MovieCard */
+      aspect-ratio: 1 / 1; /* same as the poster in MovieCard */
     }
     .skeleton::after {
       content: '';
