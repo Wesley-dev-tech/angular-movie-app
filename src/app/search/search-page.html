@@ -70,38 +70,33 @@
   <div class="container rows">
     <app-spotlight [ids]="spotlightIds" />
 
-    <section class="themes" aria-labelledby="themes-title">
-      <h2 id="themes-title">Thema's</h2>
-      <p>Spring meteen naar wat je zin hebt.</p>
-      <ul class="theme-grid">
-        @for (theme of themes; track theme.id) {
-          <li>
-            <button
-              type="button"
-              class="theme-tile"
-              [style.--tint-a]="theme.tint[0]"
-              [style.--tint-b]="theme.tint[1]"
-              (click)="goToTheme(theme.id)"
-            >
-              <span class="theme-art" aria-hidden="true">
-                @if (coverOf(theme.id); as cover) {
-                  <app-poster-image [src]="cover" />
-                }
-              </span>
-              <span class="theme-label">
-                <span class="theme-icon" aria-hidden="true">
-                  <app-icon [name]="theme.icon" size="18px" />
-                </span>
-                <span class="theme-text">
-                  <span class="theme-name">{{ theme.short }}</span>
-                  <span class="theme-count">{{ theme.ids.length }} titels</span>
-                </span>
-              </span>
-            </button>
-          </li>
-        }
-      </ul>
-    </section>
+    <!-- Same row as the other themes: arrows on wide screens, swipe on touch screens. -->
+    <app-scroll-row heading="Thema's" subtitle="Spring meteen naar wat je zin hebt.">
+      @for (theme of themes; track theme.id) {
+        <button
+          type="button"
+          class="theme-tile"
+          [style.--tint-a]="theme.tint[0]"
+          [style.--tint-b]="theme.tint[1]"
+          (click)="goToTheme(theme.id)"
+        >
+          <span class="theme-art" aria-hidden="true">
+            @if (coverOf(theme.id); as cover) {
+              <app-poster-image [src]="cover" />
+            }
+          </span>
+          <span class="theme-label">
+            <span class="theme-icon" aria-hidden="true">
+              <app-icon [name]="theme.icon" size="18px" />
+            </span>
+            <span class="theme-text">
+              <span class="theme-name">{{ theme.short }}</span>
+              <span class="theme-count">{{ theme.ids.length }} titels</span>
+            </span>
+          </span>
+        </button>
+      }
+    </app-scroll-row>
 
     @if (favorites.count() > 0) {
       <app-scroll-row

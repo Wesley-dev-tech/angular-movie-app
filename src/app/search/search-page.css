@@ -267,19 +267,6 @@ h1 em {
 }
 
 /* ── themes ───────────────────────────────────────────────── */
-.themes h2 {
-  margin: 0;
-  font-size: 1.35rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-}
-
-.themes > p {
-  margin: 0.1rem 0 1rem;
-  color: var(--text-muted);
-  font-size: 0.92rem;
-}
-
 /*
  * 12 themes in fixed columns, so every row is full: 4 x 3 on desktop, 3 x 4 on tablets
  * (see the < 1024px query) and 2 x 6 on phones (see the <= 640px query).
@@ -287,25 +274,12 @@ h1 em {
 /*
  * Theme tiles: a poster from the theme (always shown in full, see app-poster-image) with
  * the theme's badge, name and count on a dark band at the bottom. Every tile is 3:4.
- * Wide desktop: 6 × 2. Below 1280px: one row you swipe sideways (no mouse-wheel hijack).
+ * Shown in a scroll row like the other themes (arrows; swipe on touch screens).
  */
-.theme-grid {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 0.75rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.theme-grid li {
-  display: flex;
-  min-width: 0;
-}
-
 .theme-tile {
   position: relative;
   display: block;
+  scroll-snap-align: start;
   width: 100%;
   aspect-ratio: 3 / 4;
   overflow: hidden;
@@ -387,25 +361,17 @@ h1 em {
   white-space: nowrap;
 }
 
-/* Below a wide desktop (six columns too narrow for the names): one swipeable row. */
-@media (width < 1280px) {
-  .theme-grid {
-    grid-template-columns: none;
-    grid-auto-flow: column;
-    grid-auto-columns: 10.5rem;
-    margin-inline: calc(-1 * var(--gutter));
-    padding: 0.25rem var(--gutter) 0.75rem;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    scroll-padding-inline: var(--gutter);
-    scrollbar-width: none;
+/* Narrow tiles (phones): the badge above the name, so the name has the full width. */
+@media (max-width: 560px) {
+  .theme-label {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.45rem;
   }
-  .theme-grid::-webkit-scrollbar {
-    display: none;
-  }
-  .theme-grid li {
-    scroll-snap-align: start;
+  .theme-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
   }
 }
 
