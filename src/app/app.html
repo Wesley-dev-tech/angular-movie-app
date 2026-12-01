@@ -12,15 +12,21 @@
         [routerLinkActiveOptions]="{ exact: true }"
         (click)="goHome()"
       >
-        Ontdekken
+        <app-icon name="home" size="16px" />
+        <span class="label">Home</span>
       </a>
-      <a routerLink="/mijn-lijst" routerLinkActive="active">
-        Mijn lijst
+      <a routerLink="/favorieten" routerLinkActive="active">
+        <app-icon name="heart" size="16px" />
+        <span class="label">Favorieten</span>
         @if (favorites.count(); as n) {
           <span class="badge" [attr.aria-label]="n + (n === 1 ? ' favoriet' : ' favorieten')">{{
             n
           }}</span>
         }
+      </a>
+      <a routerLink="/scores" routerLinkActive="active">
+        <app-icon name="star" size="16px" />
+        <span class="label">Scores</span>
       </a>
     </nav>
   </div>
@@ -36,7 +42,7 @@
       <app-logo [size]="22" />
       <span><strong>Filmkompas</strong> · jouw kompas voor film &amp; series</span>
     </span>
-    <span>
+    <span class="footer-credit">
       Gegevens &amp; posters via
       <a href="https://www.omdbapi.com" target="_blank" rel="noopener">OMDb API</a>
     </span>

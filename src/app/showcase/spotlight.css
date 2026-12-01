@@ -1,5 +1,6 @@
 :host {
   display: block;
+  min-width: 0;
 }
 
 .spotlight {
@@ -33,17 +34,21 @@
   background: linear-gradient(90deg, rgb(7 14 34 / 0.92) 25%, rgb(7 14 34 / 0.35));
 }
 
+/*
+ * Poster left, text right. The bottom padding keeps the text clear of the
+ * controls, which sit in the bottom-right corner.
+ */
 .inner {
   display: grid;
   grid-template-columns: 180px minmax(0, 1fr);
   align-items: center;
   gap: 2rem;
   min-height: 340px;
-  padding: 2rem 2.25rem 3.75rem;
+  padding: 2rem 2.25rem 4rem;
 }
 
-.inner.loading {
-  min-height: 340px;
+.inner.no-poster {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .poster {
@@ -64,23 +69,26 @@
 }
 
 .text {
+  min-width: 0;
   max-width: 62ch;
   animation: fade-up 0.6s 0.08s ease both;
 }
 
 .kicker {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 0.5rem;
   margin: 0 0 0.6rem;
   color: var(--orange);
   font-size: 0.78rem;
   font-weight: 700;
+  line-height: 1.2;
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
 .dot {
+  flex: none;
   width: 7px;
   height: 7px;
   border-radius: 50%;
@@ -94,6 +102,7 @@ h2 {
   font-weight: 800;
   line-height: 1.05;
   letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
 }
 
 .meta {
@@ -137,26 +146,30 @@ h2 {
   display: inline-flex;
 }
 
-/* ── controls ─────────────────────────────────────────────── */
+/* ── controls: prev · dots · next ─────────────────────────── */
 .controls {
   position: absolute;
   right: 1.25rem;
-  bottom: 1rem;
+  bottom: 0.875rem;
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.35rem;
 }
 
 .nav-btn {
   display: grid;
+  flex: none;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 40px;
+  height: 40px;
   padding: 0;
   border: 1px solid var(--border);
   border-radius: 50%;
   background: rgb(7 14 34 / 0.6);
   cursor: pointer;
+  transition:
+    color 0.2s,
+    border-color 0.2s;
 }
 
 .nav-btn:hover {
@@ -166,80 +179,156 @@ h2 {
 
 .dots {
   display: flex;
-  gap: 0.4rem;
+  align-items: center;
 }
 
+/* The button is a 40px-high touch target; the visible dot is drawn inside it. */
 .dot-btn {
-  width: 8px;
-  height: 8px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 40px;
   padding: 0;
   border: 0;
+  background: none;
+  cursor: pointer;
+  transition: width 0.3s;
+}
+
+.dot-btn::before {
+  content: '';
+  width: 8px;
+  height: 8px;
   border-radius: 999px;
   background: rgb(232 236 247 / 0.3);
-  cursor: pointer;
   transition:
     width 0.3s,
     background 0.3s;
 }
 
+.dot-btn:hover::before {
+  background: rgb(232 236 247 / 0.6);
+}
+
 .dot-btn.active {
+  width: 34px;
+}
+
+.dot-btn.active::before {
   width: 24px;
   background: var(--orange);
 }
 
-/* ── phones ───────────────────────────────────────────────── */
-@media (max-width: 640px) {
+/* ── tablets ──────────────────────────────────────────────── */
+@media (max-width: 900px) {
   .inner {
-    grid-template-columns: 96px minmax(0, 1fr);
-    align-items: start;
-    gap: 1rem;
-    padding: 1.25rem 1.25rem 3.75rem;
-    min-height: 0;
+    grid-template-columns: 150px minmax(0, 1fr);
+    gap: 1.5rem;
+    min-height: 300px;
+    padding: 1.75rem 1.75rem 4rem;
+  }
+  .inner.no-poster {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .plot {
+    font-size: 0.95rem;
+  }
+  .actions {
+    margin-top: 1.2rem;
+  }
+}
+
+/*
+ * ── phones ──────────────────────────────────────────────────
+ *   ┌────────┬──────────────────┐
+ *   │ poster │ kicker/title/meta│
+ *   ├────────┴──────────────────┤
+ *   │ plot (full width)         │
+ *   │ [ Meer info ]             │  buttons equally wide; side by side when
+ *   │ [ Bewaar als favoriet ]   │  both labels fit, otherwise stacked
+ *   │ ‹      • • • • •       ›  │  controls in the flow, never over the text
+ *   └───────────────────────────┘
+ */
+@media (max-width: 640px) {
+  .spotlight {
+    border-radius: var(--radius);
   }
   .spotlight::after {
     background: linear-gradient(180deg, rgb(7 14 34 / 0.6), rgb(7 14 34 / 0.92));
   }
-  .plot {
-    -webkit-line-clamp: 4;
-    font-size: 0.92rem;
+  .inner {
+    grid-template-columns: 96px minmax(0, 1fr);
+    grid-template-areas:
+      'poster head'
+      'plot plot'
+      'actions actions';
+    align-items: start;
+    gap: 0 1rem;
+    min-height: 0;
+    padding: 1.25rem 1.25rem 0.75rem;
+  }
+  .inner.no-poster {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'head' 'plot' 'actions';
+  }
+  .inner.loading {
+    min-height: 23rem;
   }
   .text {
     display: contents; /* let the plot and buttons use the full width */
   }
-  .kicker,
-  h2,
-  .meta {
-    grid-column: 2;
-  }
   .poster {
-    grid-row: 1 / span 3;
+    grid-area: poster;
+    border-radius: 10px;
   }
-  .plot,
-  .actions {
-    grid-column: 1 / -1;
+  .head {
+    grid-area: head;
+    align-self: center;
+    min-width: 0;
+    animation: fade-up 0.6s 0.08s ease both;
+  }
+  .kicker {
+    margin-bottom: 0.4rem;
+    font-size: 0.7rem;
+  }
+  h2 {
+    font-size: clamp(1.3rem, 5.6vw, 1.75rem);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
   }
   .meta {
-    gap: 0.2rem 0.5rem;
-    font-size: 0.85rem;
+    gap: 0.15rem 0.5rem;
+    margin-top: 0.5rem;
+    font-size: 0.82rem;
   }
   .meta span + span::before {
     margin-right: 0.5rem;
   }
+  .plot {
+    grid-area: plot;
+    -webkit-line-clamp: 4;
+    margin-top: 1rem;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
   .actions {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-area: actions;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.5rem), 1fr));
     gap: 0.5rem;
     margin-top: 1rem;
   }
   .actions .btn {
+    min-height: 44px;
     padding-inline: 0.75rem;
   }
   .fav {
-    display: block;
+    display: grid;
   }
   .controls {
-    left: 1.25rem;
+    position: static;
     justify-content: space-between;
+    padding: 0 1.25rem 0.75rem;
   }
 }
 

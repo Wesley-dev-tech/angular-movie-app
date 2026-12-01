@@ -1,12 +1,13 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Icon } from './brand/icon';
 import { Logo } from './brand/logo';
 import { FavoritesStore } from './favorites/favorites.store';
 import { SearchStore } from './search/search.store';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Logo],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Logo, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './app.html',
   styleUrl: './app.css',
@@ -16,7 +17,7 @@ export class App {
   protected readonly favorites = inject(FavoritesStore);
 
   /**
-   * "Ontdekken" and the logo: the search state lives in a root store, so linking to "/"
+   * "Home" and the logo: the search state lives in a root store, so linking to "/"
    * alone changed nothing when you were already there. Reset it and go to the top.
    */
   protected goHome(): void {

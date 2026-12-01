@@ -24,13 +24,32 @@ import { MovieCard } from '../search/movie-card';
   `,
   styles: `
     :host {
-      display: block;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
       scroll-snap-align: start;
     }
+    app-movie-card {
+      flex: 1;
+    }
+    /* Same shape as a loaded card (poster + info strip), so the row doesn't jump. */
     .skeleton {
-      aspect-ratio: 2 / 3;
-      border-radius: var(--radius);
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      overflow: hidden;
       border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    .skeleton::before {
+      content: '';
+      aspect-ratio: 3 / 4; /* same as the poster in MovieCard */
+    }
+    .skeleton::after {
+      content: '';
+      flex: 1;
+      min-height: 3.75rem;
+      border-top: 1px solid var(--border);
     }
   `,
 })

@@ -49,25 +49,27 @@ const ROTATE_MS = 8000;
             [style.background-image]="'url(' + d.poster + ')'"
           ></div>
         }
-        <div class="inner" aria-live="polite">
+        <div class="inner" [class.no-poster]="!d.poster" aria-live="polite">
           @if (d.poster) {
             <a class="poster" [routerLink]="['/title', d.imdbId]" tabindex="-1" aria-hidden="true">
               <img [src]="d.poster" alt="" />
             </a>
           }
           <div class="text">
-            <p class="kicker"><span class="dot"></span> In de kijker</p>
-            <h2>{{ d.title }}</h2>
-            <p class="meta">
-              <span>{{ d.year }}</span>
-              <span>{{ typeLabel(d.type) }}</span>
-              @if (d.genres.length) {
-                <span>{{ genres() }}</span>
-              }
-              @if (d.imdbRating) {
-                <span class="rating"><b>★</b> {{ d.imdbRating.toLocaleString('nl-BE') }}</span>
-              }
-            </p>
+            <div class="head">
+              <p class="kicker"><span class="dot"></span> In de kijker</p>
+              <h2>{{ d.title }}</h2>
+              <p class="meta">
+                <span>{{ d.year }}</span>
+                <span>{{ typeLabel(d.type) }}</span>
+                @if (d.genres.length) {
+                  <span>{{ genres() }}</span>
+                }
+                @if (d.imdbRating) {
+                  <span class="rating"><b>★</b> {{ d.imdbRating.toLocaleString('nl-BE') }}</span>
+                }
+              </p>
+            </div>
             @if (d.plot) {
               <p class="plot">{{ d.plot }}</p>
             }

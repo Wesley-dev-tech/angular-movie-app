@@ -10,7 +10,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { Icon } from '../brand/icon';
+import { Icon, IconName } from '../brand/icon';
 
 /** Pixels the pointer must move before a press becomes a drag (so clicks still work). */
 const DRAG_THRESHOLD = 6;
@@ -30,8 +30,13 @@ const DRAG_THRESHOLD = 6;
   template: `
     <section [attr.aria-label]="heading()">
       <header>
-        <div>
-          <h2>{{ heading() }}</h2>
+        <div class="titles">
+          <h2>
+            @if (icon(); as name) {
+              <app-icon class="heading-icon" [name]="name" size="1.1em" />
+            }
+            <span>{{ heading() }}</span>
+          </h2>
           @if (subtitle()) {
             <p>{{ subtitle() }}</p>
           }
@@ -76,30 +81,50 @@ const DRAG_THRESHOLD = 6;
     </section>
   `,
   styles: `
+    /*
+     * The header lines up with the page container. The track bleeds into the
+     * gutter on both sides (negative margin, same padding), so posters scroll in
+     * from the screen edge while the first card still lines up with the title.
+     * The host is a size container: card widths are a share of the row's width.
+     */
     :host {
+      --gap: 1.1rem;
       display: block;
       min-width: 0;
+      container-type: inline-size;
     }
     header {
       display: flex;
       align-items: flex-end;
       justify-content: space-between;
       gap: 1rem;
-      margin-bottom: 0.75rem;
+      margin-bottom: 0.35rem;
+    }
+    .titles {
+      min-width: 0;
     }
     h2 {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
       margin: 0;
       font-size: 1.35rem;
       font-weight: 800;
+      line-height: 1.2;
       letter-spacing: -0.02em;
     }
+    .heading-icon {
+      color: var(--orange);
+    }
     p {
-      margin: 0.1rem 0 0;
+      margin: 0.2rem 0 0;
       color: var(--text-muted);
       font-size: 0.92rem;
+      line-height: 1.4;
     }
     .arrows {
       display: flex;
+      flex: none;
       gap: 0.4rem;
     }
     .arrow {
@@ -107,10 +132,10 @@ const DRAG_THRESHOLD = 6;
       place-items: center;
       width: 40px;
       height: 40px;
+      padding: 0;
       border: 1px solid var(--border);
       border-radius: 50%;
       background: var(--bg-raised);
-      font-size: 1.5rem;
       line-height: 1;
       cursor: pointer;
       transition:
@@ -128,14 +153,20 @@ const DRAG_THRESHOLD = 6;
       cursor: default;
     }
     .track {
+      --fade: calc(var(--gutter) + 1.5rem);
+      --fade-start: 0px;
+      --fade-end: 0px;
       display: grid;
       grid-auto-flow: column;
-      grid-auto-columns: clamp(140px, 17vw, 200px);
-      gap: 1.1rem;
+      /* Wide screens: exactly 6 cards fill the container; narrower ones show a peek of the next. */
+      grid-auto-columns: clamp(150px, (100cqi - 5 * var(--gap)) / 6, 210px);
+      gap: var(--gap);
       /* Bleed to the screen edge, so posters scroll in from the side. */
-      margin: 0 calc(-1 * var(--gutter));
+      margin-inline: calc(-1 * var(--gutter));
+      /* Room above and below for the hover lift and the card shadow. */
       padding: 0.75rem var(--gutter) 1.25rem;
       overflow-x: auto;
+      overflow-y: hidden;
       overscroll-behavior-x: contain;
       touch-action: pan-x pan-y; /* fingers scroll sideways (row) and up/down (page) */
       -webkit-overflow-scrolling: touch;
@@ -144,8 +175,6 @@ const DRAG_THRESHOLD = 6;
       scrollbar-width: thin;
       scrollbar-color: rgb(255 255 255 / 0.18) transparent;
       cursor: grab;
-      --fade-start: 0px;
-      --fade-end: 0px;
       mask-image: linear-gradient(
         to right,
         transparent,
@@ -154,13 +183,18 @@ const DRAG_THRESHOLD = 6;
         transparent
       );
     }
+    /* Every card (showcase tiles or movie cards) snaps to the container edge. */
+    .track > ::ng-deep * {
+      min-width: 0;
+      scroll-snap-align: start;
+    }
     .track.fade-start {
-      --fade-start: 3rem;
+      --fade-start: var(--fade);
     }
     .track.fade-end {
-      --fade-end: 3rem;
+      --fade-end: var(--fade);
     }
-    /* Touch screens: you swipe, so no arrows and no grab cursor; snap per poster. */
+    /* Touch screens: you swipe, so no arrows, no grab cursor, no scrollbar; snap per poster. */
     @media (hover: none) {
       .arrows {
         display: none;
@@ -168,6 +202,10 @@ const DRAG_THRESHOLD = 6;
       .track {
         cursor: auto;
         scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+      }
+      .track::-webkit-scrollbar {
+        display: none;
       }
     }
     .track.dragging {
@@ -175,10 +213,31 @@ const DRAG_THRESHOLD = 6;
       scroll-snap-type: none;
       user-select: none;
     }
+    /* Phones: about 2.3 cards in view (the cut-off one invites a swipe). */
+    @media (max-width: 560px) {
+      :host {
+        --gap: 0.75rem;
+      }
+      header {
+        margin-bottom: 0.15rem;
+      }
+      h2 {
+        font-size: 1.15rem;
+      }
+      p {
+        font-size: 0.85rem;
+      }
+      .track {
+        grid-auto-columns: calc((100cqi + var(--gutter) - 2 * var(--gap)) / 2.3);
+        padding-block: 0.6rem 1rem;
+      }
+    }
   `,
 })
 export class ScrollRow {
   readonly heading = input.required<string>();
+  /** Optional icon, shown in orange before the heading. */
+  readonly icon = input<IconName | undefined>(undefined);
   readonly subtitle = input('');
   readonly prevLabel = input('Naar links scrollen');
   readonly nextLabel = input('Naar rechts scrollen');
@@ -225,9 +284,19 @@ export class ScrollRow {
     this.maxPosition.set(el.scrollWidth - el.clientWidth);
   }
 
+  /**
+   * Pages by the cards that are fully in view (row width without the gutters, plus
+   * one gap), so the next card lands exactly where the first one was.
+   */
   protected page(direction: 1 | -1): void {
     const el = this.track().nativeElement;
-    el.scrollBy({ left: direction * el.clientWidth * 0.85, behavior: 'smooth' });
+    const style = getComputedStyle(el);
+    const step =
+      el.clientWidth -
+      parseFloat(style.paddingLeft) -
+      parseFloat(style.paddingRight) +
+      (parseFloat(style.columnGap) || 0);
+    el.scrollBy({ left: direction * step, behavior: 'smooth' });
   }
 
   protected onPointerDown(event: PointerEvent): void {
