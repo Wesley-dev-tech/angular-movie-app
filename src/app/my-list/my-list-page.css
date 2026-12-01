@@ -147,16 +147,18 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(210px, 240px));
   justify-content: center;
-  gap: 2rem 1.25rem;
+  --col-gap: 1.25rem;
+  gap: 2rem var(--col-gap);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+/* Poster and stars as far apart as the cards beside each other (--col-gap). */
 .item {
   display: grid;
   grid-template-rows: auto 1fr;
-  gap: 0.6rem;
+  gap: var(--col-gap);
   min-width: 0;
 }
 
@@ -273,8 +275,9 @@
 
   /* Always two columns, also on 360px wide screens. */
   .grid {
+    --col-gap: 0.75rem;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.5rem 0.75rem;
+    gap: 1.5rem var(--col-gap);
   }
 
   .panel.stars {
