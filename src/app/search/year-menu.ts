@@ -334,17 +334,14 @@ let nextId = 0;
         padding-inline: 0.95rem 0.9rem;
       }
     }
-    /* Phones: the year slot is the right half of a two-column row, so the panel takes
-       the full content width, anchored on the right. */
+    /* Phones: same compact panel as on desktop (three columns, years close together),
+       anchored on the right under the Jaar field. */
     @media (max-width: 640px) {
       .trigger {
         min-height: 48px;
         gap: 0.5rem;
         padding-inline: 0.85rem 0.8rem;
         font-size: 0.9rem;
-      }
-      .panel {
-        width: calc(100vw - 2 * var(--gutter));
       }
     }
     /*
