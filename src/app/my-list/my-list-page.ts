@@ -27,9 +27,26 @@ export class MyListPage {
   /** Which list to show; set from the route data (`favorieten` or `scores`). */
   readonly tab = input<Tab>('favorites');
   protected readonly ratingSort = signal<RatingSort>('stars');
+  /** 0 = all scores, 1..5 = only the titles you gave that many stars. */
+  protected readonly starFilter = signal(0);
+  protected readonly starOptions = [5, 4, 3, 2, 1] as const;
+
+  /** How many titles have 1..5 stars (index = stars). */
+  protected readonly starCounts = computed(() => {
+    const counts = [0, 0, 0, 0, 0, 0];
+    for (const r of this.ratings.items()) counts[r.stars]++;
+    return counts;
+  });
+
+  /** The chosen filter, or "all" once no title has that score any more. */
+  protected readonly activeStars = computed(() => {
+    const n = this.starFilter();
+    return n && this.starCounts()[n] ? n : 0;
+  });
 
   protected readonly shownRatings = computed(() => {
-    const items = [...this.ratings.items()];
+    const stars = this.activeStars();
+    const items = this.ratings.items().filter((r) => !stars || r.stars === stars);
     return this.ratingSort() === 'stars'
       ? items.sort((a, b) => b.stars - a.stars || a.title.localeCompare(b.title))
       : items.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));

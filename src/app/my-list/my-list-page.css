@@ -74,8 +74,41 @@
     color 0.2s;
 }
 
-.segmented button:hover {
+.segmented button:hover:not(:disabled) {
   color: var(--text);
+}
+
+/* A score nobody has yet: visible but off. */
+.segmented button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.filter button {
+  min-width: 3.25rem;
+}
+
+.filter .star {
+  margin-left: 0.15rem;
+  color: var(--sun);
+}
+
+.filter button.active .star {
+  color: var(--orange);
+}
+
+.sort {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.sort-label {
+  color: var(--text-dim);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 .segmented button.active {
@@ -181,10 +214,21 @@
     font-size: 0.9rem;
   }
 
-  /* The control takes the full width with equal segments; the summary goes below it. */
+  /* Filter and sort each take the full width, with equal segments. */
   .toolbar {
+    flex-direction: column;
+    align-items: stretch;
     gap: 0.6rem;
     margin-bottom: 1.25rem;
+  }
+
+  .filter button {
+    min-width: 0;
+    padding-inline: 0;
+  }
+
+  .sort .segmented {
+    flex: 1 1 auto;
   }
 
   .segmented {

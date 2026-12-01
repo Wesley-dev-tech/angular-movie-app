@@ -9,7 +9,12 @@
       <h1>
         Scores <span class="count">{{ ratings.count() }}</span>
       </h1>
-      <p>Je eigen sterren, van 1 tot 5.</p>
+      <p>
+        Je eigen sterren, van 1 tot 5.
+        @if (averageStars(); as avg) {
+          Gemiddeld ★ {{ avg }}.
+        }
+      </p>
     }
   </header>
 
@@ -40,29 +45,56 @@
     } @else {
       @if (ratings.count() > 0) {
         <div class="toolbar">
-          <div class="segmented" role="radiogroup" aria-label="Sorteren">
+          <!-- Filter: all, or only the titles with that many stars (empty scores are off). -->
+          <div class="segmented filter" role="radiogroup" aria-label="Toon scores">
             <button
               type="button"
               role="radio"
-              [attr.aria-checked]="ratingSort() === 'stars'"
-              [class.active]="ratingSort() === 'stars'"
-              (click)="ratingSort.set('stars')"
+              [attr.aria-checked]="activeStars() === 0"
+              [class.active]="activeStars() === 0"
+              (click)="starFilter.set(0)"
             >
-              Hoogste score
+              Alle
             </button>
-            <button
-              type="button"
-              role="radio"
-              [attr.aria-checked]="ratingSort() === 'recent'"
-              [class.active]="ratingSort() === 'recent'"
-              (click)="ratingSort.set('recent')"
-            >
-              Recentst
-            </button>
+            @for (n of starOptions; track n) {
+              <button
+                type="button"
+                role="radio"
+                [attr.aria-checked]="activeStars() === n"
+                [attr.aria-label]="n + (n === 1 ? ' ster' : ' sterren') + ': ' + starCounts()[n]"
+                [title]="starCounts()[n] + (starCounts()[n] === 1 ? ' titel' : ' titels')"
+                [class.active]="activeStars() === n"
+                [disabled]="!starCounts()[n]"
+                (click)="starFilter.set(n)"
+              >
+                {{ n }}<span class="star" aria-hidden="true">★</span>
+              </button>
+            }
           </div>
-          @if (averageStars(); as avg) {
-            <span class="summary">Gemiddeld ★ {{ avg }}</span>
-          }
+
+          <div class="sort">
+            <span class="sort-label" id="sort-label">Sorteer</span>
+            <div class="segmented" role="radiogroup" aria-labelledby="sort-label">
+              <button
+                type="button"
+                role="radio"
+                [attr.aria-checked]="ratingSort() === 'stars'"
+                [class.active]="ratingSort() === 'stars'"
+                (click)="ratingSort.set('stars')"
+              >
+                Hoogste
+              </button>
+              <button
+                type="button"
+                role="radio"
+                [attr.aria-checked]="ratingSort() === 'recent'"
+                [class.active]="ratingSort() === 'recent'"
+                (click)="ratingSort.set('recent')"
+              >
+                Recentst
+              </button>
+            </div>
+          </div>
         </div>
 
         <ul class="grid">
