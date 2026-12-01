@@ -43,9 +43,13 @@ const SHOW_AFTER_PX = 400;
       padding: 0;
       border: 0;
       border-radius: 50%;
-      background: var(--orange);
-      color: var(--accent-ink);
-      box-shadow: 0 8px 20px -8px rgb(0 0 0 / 0.6);
+      background: rgb(255 255 255 / 0.1);
+      box-shadow:
+        var(--glass-rest-shadow),
+        0 10px 24px -10px rgb(0 0 0 / 0.7);
+      -webkit-backdrop-filter: var(--glass-blur);
+      backdrop-filter: var(--glass-blur);
+      color: var(--text);
       cursor: pointer;
       opacity: 0;
       transform: translateY(16px) scale(0.9);
@@ -61,7 +65,10 @@ const SHOW_AFTER_PX = 400;
     }
     @media (hover: hover) {
       .to-top:hover {
-        filter: brightness(1.08);
+        border-color: transparent;
+        background: var(--glass-bg);
+        box-shadow: var(--glass-shadow);
+        color: #fff;
       }
     }
     .to-top:active {

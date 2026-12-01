@@ -9,7 +9,10 @@
   top: 0;
   z-index: 20;
   border-bottom: 1px solid var(--border);
-  background: var(--midnight-deep);
+  /* Liquid glass header: the page scrolls visibly underneath it. */
+  background: rgb(11 37 64 / 0.62);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
   view-transition-name: topbar;
 }
 
@@ -55,13 +58,21 @@
   --item-h: 40px;
   --item-pad: 14px;
   --item-gap: 7px;
-  display: flex;
+  /*
+   * Three equally wide slots (as wide as the widest item): the pill keeps one fixed width
+   * and the items stay evenly spaced, whichever page is active.
+   */
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   flex: none;
   gap: var(--nav-pad);
   padding: var(--nav-pad);
-  border: 1px solid var(--border);
+  border: 1px solid transparent;
   border-radius: var(--nav-radius);
-  background: var(--bg-raised);
+  background: var(--glass-rest);
+  box-shadow: var(--glass-rest-shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
 }
 
 .nav a {
@@ -81,18 +92,7 @@
   text-decoration: none;
   transition:
     color 0.2s,
-    background 0.2s,
-    margin 0.2s;
-}
-
-/*
- * Even spacing as you see it. The eye measures from the active item's background edge to
- * the next icon (--nav-pad + --item-pad = 18px), but between two items without background
- * from text to icon (2 × --item-pad + --nav-pad = 32px). Two neighbouring inactive items
- * therefore move --item-pad closer, so every visible gap is the same, whichever is active.
- */
-.nav a:not(.active) + a:not(.active) {
-  margin-left: calc(-1 * var(--item-pad));
+    background 0.2s;
 }
 
 /* 44px touch target without changing the look: the hit area reaches 2px into the pill's padding. */
@@ -104,12 +104,20 @@
 
 @media (hover: hover) {
   .nav a:hover {
+    background: var(--glass-bg);
+    box-shadow: var(--glass-shadow);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
     color: var(--text);
   }
 }
 
+/* The current page: liquid glass. */
 .nav a.active {
-  background: rgb(255 255 255 / 0.1);
+  background: var(--glass-bg);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
   color: var(--text);
 }
 
@@ -228,12 +236,12 @@ main:focus {
   .nav {
     --nav-radius: var(--radius-sm); /* 14px → items 14 − 1 − 4 = 9px */
     --item-h: 34px;
-    --item-pad: 8px;
+    --item-pad: 6px;
     --item-gap: 1px;
   }
   .nav a {
     flex-direction: column;
-    font-size: 0.64rem;
+    font-size: 0.62rem;
     font-weight: 600;
     letter-spacing: 0.01em;
   }
@@ -280,7 +288,7 @@ main:focus {
     font-size: 1rem;
   }
   .nav {
-    --item-pad: 5px;
+    --item-pad: 3px;
   }
 }
 

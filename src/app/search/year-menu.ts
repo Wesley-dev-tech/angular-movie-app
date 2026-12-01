@@ -248,17 +248,24 @@ let nextId = 0;
     @media (hover: hover) {
       .option:hover,
       .year:hover {
-        color: var(--orange);
+        background: var(--glass-bg);
+        box-shadow: var(--glass-shadow);
+        -webkit-backdrop-filter: var(--glass-blur);
+        backdrop-filter: var(--glass-blur);
+        color: var(--text);
       }
     }
     .option:focus-visible,
     .year:focus-visible {
       outline-offset: 1px;
     }
+    /* The chosen year: liquid glass, like every highlight. */
     .option[aria-pressed='true'],
     .year[aria-pressed='true'] {
-      border-color: rgb(255 122 26 / 0.6);
-      background: rgb(255 122 26 / 0.12);
+      background: var(--glass-bg);
+      box-shadow: var(--glass-shadow);
+      -webkit-backdrop-filter: var(--glass-blur);
+      backdrop-filter: var(--glass-blur);
       font-weight: 700;
     }
     .option {
@@ -286,14 +293,14 @@ let nextId = 0;
       overflow-y: auto;
       overscroll-behavior: contain;
       scrollbar-width: thin;
-      scrollbar-color: rgb(232 236 247 / 0.2) transparent;
+      scrollbar-color: rgb(236 237 240 / 0.2) transparent;
     }
     .year {
       position: relative;
       min-height: 44px;
-      padding: 0 0 0 calc(var(--in) - 1px);
+      padding: 0;
       color: var(--text-muted);
-      text-align: left;
+      text-align: center; /* centred in its glass button */
       font-weight: 600;
       font-variant-numeric: tabular-nums;
     }
@@ -308,7 +315,7 @@ let nextId = 0;
       content: '';
       position: absolute;
       bottom: 6px;
-      left: calc(var(--in) - 1px + 2ch); /* under the middle of the four digits */
+      left: calc(50% - 2px); /* centred under the year */
       width: 4px;
       height: 4px;
       margin-left: -2px;
@@ -371,7 +378,8 @@ let nextId = 0;
       padding: 0;
       border: 0;
       border-radius: 50%;
-      background: rgb(232 236 247 / 0.1);
+      background: var(--glass-rest);
+      box-shadow: var(--glass-rest-shadow);
       color: var(--text-muted);
       translate: 0 -50%;
       cursor: pointer;
@@ -385,7 +393,9 @@ let nextId = 0;
     }
     @media (hover: hover) {
       .clear:hover {
-        color: var(--orange);
+        background: var(--glass-bg);
+        box-shadow: var(--glass-shadow);
+        color: #fff;
       }
     }
     @media (max-width: 760px) {

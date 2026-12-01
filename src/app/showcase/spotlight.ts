@@ -72,7 +72,7 @@ const ROTATE_MS = 8000;
               <p class="plot">{{ d.plot }}</p>
             }
             <div class="actions">
-              <a class="btn btn-primary" [routerLink]="['/title', d.imdbId]">
+              <a class="btn btn-glass" [routerLink]="['/title', d.imdbId]">
                 Meer info <app-icon name="arrow-right" />
               </a>
               <span class="fav"

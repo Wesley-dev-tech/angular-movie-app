@@ -55,7 +55,7 @@ h1 em {
   align-items: stretch;
   max-width: 760px;
   margin-inline: auto;
-  --panel-bg: linear-gradient(#0c1634 0 0) padding-box;
+  --panel-bg: linear-gradient(#0f2f4f 0 0) padding-box;
   border: 1.5px solid transparent;
   border-radius: 999px;
   /* Two layers: the solid panel inside, the "border" layer showing only in the border. */
@@ -72,7 +72,7 @@ h1 em {
 .search-panel:focus-within {
   background:
     var(--panel-bg),
-    linear-gradient(rgb(232 236 247 / 0.38) 0 0) border-box;
+    linear-gradient(rgb(236 237 240 / 0.38) 0 0) border-box;
 }
 
 .field {
@@ -149,8 +149,9 @@ h1 em {
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: none;
-  color: var(--text-dim);
+  background: var(--glass-rest);
+  box-shadow: var(--glass-rest-shadow);
+  color: var(--text-muted);
   cursor: pointer;
   transition:
     background 0.2s,
@@ -159,7 +160,9 @@ h1 em {
 
 @media (hover: hover) {
   .clear:hover {
-    color: var(--orange);
+    background: var(--glass-bg);
+    box-shadow: var(--glass-shadow);
+    color: #fff;
   }
 }
 
@@ -248,7 +251,7 @@ h1 em {
  */
 /*
  * Theme tiles: a poster from the theme (always shown in full, see app-poster-image) with
- * the theme's badge, name and count on a dark band at the bottom. Every tile is 3:4.
+ * the theme's badge, name and count on a dark band at the bottom. Every tile is 2:3.
  * Shown in a scroll row like the other themes (arrows; swipe on touch screens).
  */
 .theme-tile {
@@ -256,7 +259,7 @@ h1 em {
   display: block;
   scroll-snap-align: start;
   width: 100%;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 2 / 3; /* the poster shape: it fills the tile exactly */
   overflow: hidden;
   padding: 0;
   border: 0;
@@ -278,7 +281,8 @@ h1 em {
 /* Mouse: a highlight without frame or background colour (lift, the poster zooms and brightens). */
 @media (hover: hover) {
   .theme-tile:hover {
-    transform: translateY(-3px);
+    transform: translateY(-6px);
+    box-shadow: 0 28px 50px -20px rgb(0 0 0 / 0.95);
   }
 }
 
@@ -295,8 +299,8 @@ h1 em {
 }
 @media (hover: hover) {
   .theme-tile:hover .theme-art {
-    transform: scale(1.05);
-    filter: brightness(1.08);
+    transform: scale(1.06);
+    filter: brightness(1.16);
   }
 }
 
@@ -312,9 +316,9 @@ h1 em {
   padding: 2.25rem 0.7rem 0.7rem;
   background: linear-gradient(
     to top,
-    rgb(7 14 34 / 0.96) 0%,
-    rgb(7 14 34 / 0.85) 55%,
-    rgb(7 14 34 / 0) 100%
+    rgb(5 19 34 / 0.96) 0%,
+    rgb(5 19 34 / 0.85) 55%,
+    rgb(5 19 34 / 0) 100%
   );
   color: #fff;
 }
@@ -328,7 +332,7 @@ h1 em {
   height: 34px;
   border: 1px solid color-mix(in srgb, var(--tint-a, var(--orange)) 55%, transparent);
   border-radius: 10px;
-  background: color-mix(in srgb, var(--tint-a, var(--orange)) 35%, rgb(7 14 34 / 0.6));
+  background: color-mix(in srgb, var(--tint-a, var(--orange)) 35%, rgb(5 19 34 / 0.6));
   color: var(--tint-b, var(--sun));
 }
 
@@ -345,7 +349,7 @@ h1 em {
 }
 
 .theme-count {
-  color: rgb(232 236 247 / 0.7);
+  color: rgb(236 237 240 / 0.7);
   font-size: 0.75rem;
   white-space: nowrap;
 }
@@ -483,9 +487,12 @@ h1 em {
   width: var(--size);
   height: var(--size);
   padding: 0;
-  border: 1px solid var(--border);
+  border: 1px solid transparent;
   border-radius: 50%;
-  background: var(--bg-raised);
+  background: var(--glass-rest);
+  box-shadow: var(--glass-rest-shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
   color: var(--text-muted);
   font: inherit;
   font-weight: 600;
@@ -499,15 +506,23 @@ h1 em {
 
 @media (hover: hover) {
   .pager-btn:hover:not(:disabled, .current) {
-    border-color: var(--border-strong);
+    border-color: transparent;
+    background: var(--glass-bg);
+    box-shadow: var(--glass-shadow);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
     color: var(--text);
   }
 }
 
+/* The current page: liquid glass, the number in orange. */
 .pager-btn.current {
   border-color: transparent;
-  background: var(--orange);
-  color: var(--accent-ink);
+  background: var(--glass-bg);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  color: var(--orange);
   cursor: default;
 }
 

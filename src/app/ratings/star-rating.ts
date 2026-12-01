@@ -75,7 +75,7 @@ import { RatingsStore, STAR_WORDS } from './ratings.store';
       border: 0;
       border-radius: 10px;
       background: none;
-      color: rgb(232 236 247 / 0.28);
+      color: rgb(236 237 240 / 0.28);
       cursor: pointer;
       -webkit-tap-highlight-color: transparent;
       transition:

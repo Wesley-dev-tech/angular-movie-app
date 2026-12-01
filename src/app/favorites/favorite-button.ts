@@ -50,8 +50,12 @@ import { FavoritesStore } from './favorites.store';
       align-items: center;
       justify-content: center;
       gap: 0.5rem;
-      border: 1px solid rgb(255 255 255 / 0.16);
-      background: rgb(7 14 34 / 0.78);
+      /* Liquid glass, a little darker so the heart stays readable on bright posters. */
+      border: 1px solid transparent;
+      background: rgb(5 19 34 / 0.35);
+      box-shadow: var(--glass-rest-shadow);
+      -webkit-backdrop-filter: var(--glass-blur);
+      backdrop-filter: var(--glass-blur);
       color: var(--text);
       cursor: pointer;
       -webkit-tap-highlight-color: transparent;
@@ -60,9 +64,12 @@ import { FavoritesStore } from './favorites.store';
         background 0.2s,
         border-color 0.2s;
     }
+    /* Hover: liquid glass, like every highlight in the app. */
     @media (hover: hover) {
-      button:hover {
-        border-color: rgb(255 122 26 / 0.7);
+      button:hover:not(.on) {
+        border-color: transparent;
+        background: var(--glass-bg);
+        box-shadow: var(--glass-shadow);
       }
     }
     .icon {
@@ -82,6 +89,11 @@ import { FavoritesStore } from './favorites.store';
       transform: scale(0.9);
     }
     .full {
+      border-color: transparent;
+      background: var(--glass-rest);
+      box-shadow: var(--glass-rest-shadow);
+      -webkit-backdrop-filter: var(--glass-blur);
+      backdrop-filter: var(--glass-blur);
       width: 100%;
       min-width: 0;
       min-height: 44px;
@@ -120,7 +132,6 @@ import { FavoritesStore } from './favorites.store';
      * border, orange heart, normal text colour.
      */
     .full.on {
-      border-color: var(--border-strong);
       color: var(--text);
     }
     .full.on svg {

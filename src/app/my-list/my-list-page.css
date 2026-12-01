@@ -47,9 +47,10 @@
   display: inline-flex;
   max-width: 100%;
   padding: 4px;
-  border: 1px solid var(--border);
+  border: 1px solid transparent;
   border-radius: 999px;
-  background: var(--bg-raised);
+  background: var(--glass-rest);
+  box-shadow: var(--glass-rest-shadow);
 }
 
 .segmented button {
@@ -71,6 +72,10 @@
 
 @media (hover: hover) {
   .segmented button:hover:not(:disabled) {
+    background: var(--glass-bg);
+    box-shadow: var(--glass-shadow);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
     color: var(--text);
   }
 }
@@ -107,9 +112,13 @@
   text-transform: uppercase;
 }
 
+/* The chosen option: liquid glass. */
 .segmented button.active {
-  background: var(--text);
-  color: var(--midnight);
+  background: var(--glass-bg);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  color: var(--text);
   font-weight: 600;
 }
 
@@ -210,12 +219,24 @@
     font-size: 0.9rem;
   }
 
-  /* Compact controls on phones: natural width, smaller pills, filter above sort, centred. */
+  /*
+   * Phones: filter above sort, centred, both pills exactly as wide as the wider one; the
+   * options share that width evenly.
+   */
   .toolbar {
-    flex-direction: column;
-    align-items: center;
+    display: grid;
+    grid-template-columns: max-content;
+    justify-content: center;
     gap: 0.5rem;
     margin-bottom: 1.25rem;
+  }
+
+  .toolbar .segmented {
+    display: flex;
+  }
+
+  .toolbar .segmented button {
+    flex: 1 1 auto;
   }
 
   /* Room inside the pill: the items never touch its edge. */

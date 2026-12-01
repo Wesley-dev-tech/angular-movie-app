@@ -65,7 +65,7 @@ export const MORE_COLLECTIONS: readonly Collection[] = [
     icon: 'ph-planet',
     title: 'Verbluffende sciencefiction',
     short: 'Sciencefiction',
-    tint: ['#7b5cff', '#b18cff'],
+    tint: ['#14b8a6', '#5eead4'],
     subtitle: 'Andere werelden, grote vragen',
     ids: [
       'tt1856101', // Blade Runner 2049
@@ -247,7 +247,7 @@ export const MORE_COLLECTIONS: readonly Collection[] = [
     icon: 'ph-castle-turret',
     title: 'Fantasy',
     short: 'Fantasy',
-    tint: ['#a744d1', '#dc8cf2'],
+    tint: ['#c2853a', '#e8b97a'],
     subtitle: 'Draken, magie en andere werelden',
     ids: [
       'tt0120737', // The Lord of the Rings: The Fellowship of the Ring

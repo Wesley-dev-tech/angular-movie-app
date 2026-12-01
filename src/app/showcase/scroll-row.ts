@@ -152,9 +152,13 @@ const DRAG_THRESHOLD = 6;
       height: 40px;
       font-size: 20px; /* the chevron's size */
       padding: 0;
-      border: 1px solid var(--border);
+      border: 1px solid transparent;
       border-radius: 50%;
-      background: var(--bg-raised);
+      background: var(--glass-rest);
+      box-shadow: var(--glass-rest-shadow);
+      -webkit-backdrop-filter: var(--glass-blur);
+      backdrop-filter: var(--glass-blur);
+      color: var(--text);
       line-height: 1;
       cursor: pointer;
       transition:
@@ -164,8 +168,10 @@ const DRAG_THRESHOLD = 6;
     }
     @media (hover: hover) {
       .arrow:hover:not(:disabled) {
-        border-color: var(--accent);
-        color: var(--accent);
+        border-color: transparent;
+        background: var(--glass-bg);
+        box-shadow: var(--glass-shadow);
+        color: #fff;
       }
     }
     .arrow:disabled {

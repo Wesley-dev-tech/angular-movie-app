@@ -116,7 +116,10 @@ import { RatingsStore } from '../ratings/ratings.store';
     }
     @media (hover: hover) {
       .frame:hover {
-        transform: translateY(-5px);
+        transform: translateY(-6px);
+      }
+      .frame:hover .card {
+        box-shadow: 0 28px 50px -20px rgb(0 0 0 / 0.95);
       }
     }
 
@@ -125,7 +128,7 @@ import { RatingsStore } from '../ratings/ratings.store';
       display: block;
       overflow: hidden;
       border-radius: var(--radius);
-      background: #0e1838;
+      background: #143a5e;
       box-shadow: var(--shadow);
       color: var(--text);
       text-decoration: none;
@@ -152,8 +155,8 @@ import { RatingsStore } from '../ratings/ratings.store';
     /* Only the image zooms; the info band is a sibling and stays put. */
     @media (hover: hover) {
       .frame:hover app-poster-image {
-        transform: scale(1.05);
-        filter: brightness(1.08);
+        transform: scale(1.06);
+        filter: brightness(1.16);
       }
     }
     /* No poster: icon and label centred in the part between the chips and the info band. */
@@ -169,7 +172,7 @@ import { RatingsStore } from '../ratings/ratings.store';
     .placeholder svg {
       width: 40px;
       fill: none;
-      stroke: rgb(232 236 247 / 0.4);
+      stroke: rgb(236 237 240 / 0.4);
       stroke-width: 1.4;
     }
     .placeholder span {
@@ -189,7 +192,7 @@ import { RatingsStore } from '../ratings/ratings.store';
       padding: 0 0.55rem;
       border: 1px solid rgb(255 255 255 / 0.14);
       border-radius: 999px;
-      background: rgb(7 14 34 / 0.78);
+      background: rgb(5 19 34 / 0.78);
       color: var(--text);
       font-size: 0.68rem;
       font-weight: 800;
@@ -214,9 +217,9 @@ import { RatingsStore } from '../ratings/ratings.store';
       padding: 2.5rem var(--inset) var(--inset);
       background: linear-gradient(
         to top,
-        rgb(7 14 34 / 0.97) 0%,
-        rgb(7 14 34 / 0.9) 60%,
-        rgb(7 14 34 / 0) 100%
+        rgb(5 19 34 / 0.97) 0%,
+        rgb(5 19 34 / 0.9) 60%,
+        rgb(5 19 34 / 0) 100%
       );
       color: #fff;
     }
@@ -288,7 +291,7 @@ import { RatingsStore } from '../ratings/ratings.store';
       gap: 0.5rem;
       height: 22px;
       margin: 0;
-      color: rgb(232 236 247 / 0.75);
+      color: rgb(236 237 240 / 0.75);
       font-size: 0.82rem;
       line-height: 1;
       font-variant-numeric: tabular-nums;
@@ -313,7 +316,7 @@ import { RatingsStore } from '../ratings/ratings.store';
     }
     .imdb {
       border: 1px solid rgb(255 209 102 / 0.28);
-      background: rgb(7 14 34 / 0.6);
+      background: rgb(5 19 34 / 0.6);
       color: var(--sun);
     }
     .mine {

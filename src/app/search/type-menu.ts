@@ -356,7 +356,10 @@ let nextId = 0;
     }
     @media (hover: hover) {
       .option:hover {
-        color: var(--orange);
+        background: var(--glass-bg);
+        box-shadow: var(--glass-shadow);
+        -webkit-backdrop-filter: var(--glass-blur);
+        backdrop-filter: var(--glass-blur);
       }
     }
 
@@ -365,12 +368,14 @@ let nextId = 0;
       outline-offset: -2px; /* stays visible inside the scrolling panel */
     }
 
+    /* The chosen option: liquid glass, like every highlight (the check mark stays orange). */
     .option.selected {
-      border-color: rgb(255 122 26 / 0.6);
-      background: rgb(255 122 26 / 0.12);
+      background: var(--glass-bg);
+      box-shadow: var(--glass-shadow);
+      -webkit-backdrop-filter: var(--glass-blur);
+      backdrop-filter: var(--glass-blur);
       font-weight: 700;
     }
-
 
     .label {
       flex: 1;
@@ -476,7 +481,8 @@ let nextId = 0;
       padding: 0;
       border: 0;
       border-radius: 50%;
-      background: rgb(232 236 247 / 0.1);
+      background: var(--glass-rest);
+      box-shadow: var(--glass-rest-shadow);
       color: var(--text-muted);
       translate: 0 -50%;
       cursor: pointer;
@@ -490,7 +496,9 @@ let nextId = 0;
     }
     @media (hover: hover) {
       .clear:hover {
-        color: var(--orange);
+        background: var(--glass-bg);
+        box-shadow: var(--glass-shadow);
+        color: #fff;
       }
     }
     @media (max-width: 760px) {

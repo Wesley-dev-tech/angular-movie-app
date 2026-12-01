@@ -14,9 +14,12 @@
   gap: 0.45rem;
   margin-bottom: 2rem;
   padding: 0.4rem 0.9rem;
-  border: 1px solid var(--border);
+  border: 1px solid transparent;
   border-radius: 999px;
-  background: var(--bg-raised);
+  background: var(--glass-rest);
+  box-shadow: var(--glass-rest-shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
   color: var(--text-muted);
   font-size: 0.9rem;
   text-decoration: none;
@@ -27,8 +30,10 @@
 
 @media (hover: hover) {
   .back:hover {
-    color: var(--text);
-    border-color: var(--border-strong);
+    border-color: transparent;
+    background: var(--glass-bg);
+    box-shadow: var(--glass-shadow);
+    color: #fff;
   }
 }
 

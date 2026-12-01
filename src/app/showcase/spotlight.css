@@ -146,7 +146,7 @@ h2 {
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: rgb(232 236 247 / 0.25) transparent;
+  scrollbar-color: rgb(236 237 240 / 0.25) transparent;
   color: #d9deec;
   line-height: 1.6;
 }
@@ -157,6 +157,19 @@ h2 {
   gap: 0.6rem;
   margin-top: 1.4rem;
 }
+
+/* Quiet glass buttons: a little smaller, the arrow keeps the accent colour. */
+.actions .btn {
+  min-height: 40px;
+  padding-inline: 1rem;
+  font-size: 0.9rem;
+}
+
+.actions .btn app-icon {
+  color: var(--orange);
+}
+
+/* Spotlight buttons sit on a dark panel: the same glass as everywhere. */
 
 .fav {
   display: inline-flex;
@@ -180,9 +193,13 @@ h2 {
   height: 40px;
   font-size: 18px; /* the chevron's size */
   padding: 0;
-  border: 1px solid var(--border);
+  border: 1px solid transparent;
   border-radius: 50%;
-  background: rgb(7 14 34 / 0.6);
+  background: var(--glass-rest);
+  box-shadow: var(--glass-rest-shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  color: var(--text);
   cursor: pointer;
   transition:
     color 0.2s,
@@ -191,8 +208,10 @@ h2 {
 
 @media (hover: hover) {
   .nav-btn:hover {
-    border-color: var(--orange);
-    color: var(--orange);
+    border-color: transparent;
+    background: var(--glass-bg);
+    box-shadow: var(--glass-shadow);
+    color: #fff;
   }
 }
 
@@ -219,7 +238,7 @@ h2 {
   width: 8px;
   height: 8px;
   border-radius: 999px;
-  background: rgb(232 236 247 / 0.3);
+  background: rgb(236 237 240 / 0.3);
   transition:
     width 0.3s,
     background 0.3s,
@@ -362,7 +381,7 @@ h2 {
     margin-top: 0;
   }
   .actions .btn {
-    min-height: 44px;
+    min-height: 40px;
     padding-inline: 0.75rem;
   }
   .fav {

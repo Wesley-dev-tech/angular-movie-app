@@ -6,21 +6,22 @@
   color-scheme: dark;
 
   /* brand palette */
-  --midnight: #0b1530;
-  --midnight-deep: #070e22;
+  /* Deep ocean blue (clearly blue, not violet). Surfaces are a step lighter in the same blue. */
+  --midnight: #10304f;
+  --midnight-deep: #0b2540;
   --orange: #ff7a1a;
   --sun: #ffd166;
   --mist: #e8ecf7;
 
   --bg: var(--midnight-deep);
-  --bg-raised: rgb(232 236 247 / 0.05);
-  --bg-solid: #13204a;
-  --bg-hover: rgb(232 236 247 / 0.1);
-  --border: rgb(232 236 247 / 0.1);
-  --border-strong: rgb(232 236 247 / 0.2);
+  --bg-raised: rgb(236 237 240 / 0.05);
+  --bg-solid: #143a5e;
+  --bg-hover: rgb(236 237 240 / 0.1);
+  --border: rgb(236 237 240 / 0.1);
+  --border-strong: rgb(236 237 240 / 0.2);
   --text: #f5f7fc;
-  --text-muted: #a9b3cf;
-  --text-dim: #6f7a99;
+  --text-muted: #bccbda;
+  --text-dim: #8ea4ba;
 
   --accent: var(--orange);
   --accent-3: var(--sun);
@@ -31,7 +32,22 @@
 
   --radius: 22px;
   --radius-sm: 14px;
-  --shadow: 0 20px 45px -20px rgb(2 6 20 / 0.9);
+  --shadow: 0 20px 45px -20px rgb(0 0 0 / 0.85);
+
+  /*
+   * Liquid glass: THE highlight of the app (selected and hovered items), like iOS. A
+   * translucent frosted surface with a thin light edge and a brighter top line; never a
+   * colour. Use the four lines together: background, box-shadow, backdrop-filter (+ -webkit-).
+   */
+  --glass-bg: rgb(255 255 255 / 0.16);
+  --glass-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.28), inset 0 1px 0 rgb(255 255 255 / 0.5),
+    0 10px 28px -12px rgb(0 0 0 / 0.75);
+  /* Resting glass (glass buttons before hover): the same material, quieter. */
+  --glass-rest: rgb(255 255 255 / 0.06);
+  --glass-rest-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.14), inset 0 1px 0 rgb(255 255 255 / 0.22);
+  --glass-blur: blur(16px) saturate(1.6);
   --content-width: 1240px;
   /* Space between the content and the screen edge. */
   --gutter: 1.25rem;
@@ -62,7 +78,11 @@ body {
   margin: 0;
   overflow-x: clip; /* safety net; clip (not hidden) keeps position: sticky working */
   min-height: 100dvh;
-  background: var(--midnight-deep);
+  /*
+   * Subtle depth in the same blue (lighter at the top, deeper at the bottom), so the
+   * liquid glass has something to float on. One hue, no colour blobs.
+   */
+  background: linear-gradient(180deg, #10365c 0%, var(--midnight-deep) 45%, #071a2e 100%) fixed;
 }
 
 ::selection {
@@ -116,9 +136,14 @@ textarea {
   padding: 0 1.1rem;
   line-height: 1.2;
   white-space: nowrap;
-  border: 1px solid var(--border);
+  /* Liquid glass at rest; the hover below is the same glass, clearly brighter. */
+  border: 1px solid transparent;
   border-radius: 999px;
-  background: var(--bg-raised);
+  background: var(--glass-rest);
+  box-shadow: var(--glass-rest-shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  color: var(--text);
   font-weight: 500;
   cursor: pointer;
   text-decoration: none;
@@ -129,10 +154,12 @@ textarea {
 }
 
 @media (hover: hover) {
-  /* Highlight without a background colour: a stronger edge and brighter text. */
+  /* Highlight: liquid glass (see --glass-*). */
   .btn:hover:not(:disabled) {
-    border-color: var(--border-strong);
-    color: var(--text);
+    border-color: transparent;
+    background: var(--glass-bg);
+    box-shadow: var(--glass-shadow);
+    color: #fff;
   }
 }
 
@@ -145,17 +172,21 @@ textarea {
   cursor: not-allowed;
 }
 
+/* The main action: the same glass, set apart by its orange text and icon. */
 .btn-primary {
-  border-color: transparent;
-  background: var(--orange);
-  color: var(--accent-ink);
+  color: var(--orange);
   font-weight: 600;
 }
 
-@media (hover: hover) {
-  .btn-primary:hover:not(:disabled) {
-    filter: brightness(1.1);
-  }
+/* A quiet glass button (e.g. In de kijker): resting glass, full glass on hover. */
+.btn-glass {
+  border-color: transparent;
+  background: var(--glass-rest);
+  box-shadow: var(--glass-rest-shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  color: var(--text);
+  font-weight: 600;
 }
 
 .visually-hidden {
