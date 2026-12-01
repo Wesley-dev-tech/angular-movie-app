@@ -112,24 +112,11 @@
             <section class="section">
               <h2 class="section-title">Verhaal</h2>
               <p class="plot" [class.clamped]="plotIsLong() && !plotExpanded()">{{ d.plot }}</p>
-              <div class="plot-foot">
-                @if (plotIsLong()) {
-                  <button
-                    type="button"
-                    class="link-btn"
-                    (click)="plotExpanded.set(!plotExpanded())"
-                  >
-                    {{ plotExpanded() ? 'Minder tonen' : 'Lees meer' }}
-                  </button>
-                }
-                <small class="source-note">
-                  {{
-                    d.translatedBy
-                      ? 'Vertaald door ' + d.translatedBy
-                      : 'Originele Engelse beschrijving'
-                  }}
-                </small>
-              </div>
+              @if (plotIsLong()) {
+                <button type="button" class="link-btn" (click)="plotExpanded.set(!plotExpanded())">
+                  {{ plotExpanded() ? 'Minder tonen' : 'Lees meer' }}
+                </button>
+              }
             </section>
           }
 
