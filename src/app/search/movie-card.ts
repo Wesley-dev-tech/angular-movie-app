@@ -139,10 +139,10 @@ import { RatingsStore } from '../ratings/ratings.store';
       border-color: rgb(255 122 26 / 0.55);
       box-shadow: var(--glow);
     }
+    /* Mouse: a highlight, never a frame: a soft glow under the card, no border or ring. */
     @media (hover: hover) {
       .frame:hover .card {
-        border-color: rgb(255 122 26 / 0.55);
-        box-shadow: var(--glow);
+        box-shadow: 0 22px 50px -14px rgb(255 122 26 / 0.45);
       }
     }
 
@@ -153,12 +153,15 @@ import { RatingsStore } from '../ratings/ratings.store';
       overflow: hidden;
     }
     app-poster-image {
-      transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+      transition:
+        transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1),
+        filter 0.3s;
     }
     /* Only the image zooms; the info band is a sibling and stays put. */
     @media (hover: hover) {
       .frame:hover app-poster-image {
         transform: scale(1.05);
+        filter: brightness(1.08);
       }
     }
     /* No poster: icon and label centred in the part between the chips and the info band. */

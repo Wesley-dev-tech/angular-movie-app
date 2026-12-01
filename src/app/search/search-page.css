@@ -308,17 +308,20 @@ h1 em {
   transform: translateY(-3px);
   border-color: color-mix(in srgb, var(--tint-a) 75%, transparent);
 }
+/* Mouse: a highlight, never a frame (lift, glow, the poster zooms and brightens). */
 @media (hover: hover) {
   .theme-tile:hover {
     transform: translateY(-3px);
-    border-color: color-mix(in srgb, var(--tint-a) 75%, transparent);
+    box-shadow: 0 18px 40px -14px color-mix(in srgb, var(--tint-a) 55%, transparent);
   }
 }
 
 .theme-art {
   position: absolute;
   inset: 0;
-  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition:
+    transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1),
+    filter 0.3s;
 }
 
 .theme-tile:focus-visible .theme-art {
@@ -327,6 +330,7 @@ h1 em {
 @media (hover: hover) {
   .theme-tile:hover .theme-art {
     transform: scale(1.05);
+    filter: brightness(1.08);
   }
 }
 
