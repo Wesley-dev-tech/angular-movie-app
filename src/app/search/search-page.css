@@ -1,0 +1,270 @@
+.hero {
+  padding-block: 3.5rem 1.5rem;
+  background:
+    radial-gradient(60% 120% at 50% 0%, rgb(245 197 24 / 0.12), transparent 70%),
+    var(--bg);
+  text-align: center;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+h1 em {
+  font-style: normal;
+  color: var(--accent);
+}
+
+.tagline {
+  margin: 0.6rem 0 2rem;
+  color: var(--text-muted);
+}
+
+.search {
+  position: relative;
+  max-width: 640px;
+  margin-inline: auto;
+}
+
+.search input {
+  width: 100%;
+  padding: 1rem 3rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-raised);
+  font-size: 1.05rem;
+  box-shadow: var(--shadow);
+  transition: border-color 0.15s;
+}
+
+.search input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.search-icon {
+  position: absolute;
+  top: 50%;
+  left: 1.1rem;
+  width: 20px;
+  translate: 0 -50%;
+  fill: none;
+  stroke: var(--text-dim);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.spinner,
+.clear,
+.shortcut {
+  position: absolute;
+  top: 50%;
+  right: 1.1rem;
+  translate: 0 -50%;
+}
+
+.spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+.clear {
+  padding: 0.2rem 0.4rem;
+  border: 0;
+  background: none;
+  color: var(--text-dim);
+  cursor: pointer;
+}
+
+.clear:hover {
+  color: var(--text);
+}
+
+.shortcut {
+  padding: 0 0.45rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-dim);
+  font-size: 0.8rem;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.segmented {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-raised);
+}
+
+.segmented button {
+  padding: 0.4rem 0.9rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.segmented button.active {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.year {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 0.4rem 0 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-raised);
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.year input {
+  width: 4.5rem;
+  padding: 0.4rem 0.3rem;
+  border: 0;
+  background: none;
+}
+
+.year input:focus {
+  outline: none;
+}
+
+.results {
+  padding-block: 1rem 3rem;
+}
+
+.status {
+  min-height: 1.5rem;
+  margin: 0 0 1rem;
+  color: var(--text-muted);
+}
+
+.status strong {
+  color: var(--text);
+}
+
+.dim {
+  color: var(--text-dim);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transition: opacity 0.2s;
+}
+
+.grid.stale {
+  opacity: 0.55;
+}
+
+.skeleton div,
+.skeleton span {
+  display: block;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(90deg, #171a22 25%, #20242f 50%, #171a22 75%) 0 0 / 200% 100%;
+  animation: shimmer 1.2s infinite;
+}
+
+.skeleton div {
+  aspect-ratio: 2 / 3;
+  border-radius: var(--radius);
+}
+
+.skeleton span {
+  height: 0.9rem;
+  margin-top: 0.6rem;
+}
+
+.skeleton span:last-child {
+  width: 40%;
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 2.5rem;
+  color: var(--text-muted);
+}
+
+.message,
+.idle {
+  padding: 3rem 1rem;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.message h3 {
+  margin: 0.5rem 0 0.25rem;
+  color: var(--text);
+}
+
+.message p {
+  margin: 0 0 1.25rem;
+}
+
+.message-icon {
+  font-size: 2.5rem;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.chip {
+  padding: 0.45rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-raised);
+  cursor: pointer;
+}
+
+.chip:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
