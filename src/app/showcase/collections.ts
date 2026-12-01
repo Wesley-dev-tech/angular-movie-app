@@ -3,6 +3,8 @@ export interface Collection {
   id: string;
   icon: string;
   title: string;
+  /** Short name for the theme tiles (fits on a phone). */
+  short: string;
   subtitle: string;
   ids: readonly string[];
 }
@@ -12,6 +14,7 @@ export const COLLECTIONS: readonly Collection[] = [
     id: 'movies',
     icon: '🎬',
     title: 'Iconische films',
+    short: 'Iconische films',
     subtitle: 'Films die iedereen minstens één keer gezien moet hebben',
     ids: [
       'tt1375666', // Inception
@@ -30,6 +33,7 @@ export const COLLECTIONS: readonly Collection[] = [
     id: 'series',
     icon: '📺',
     title: 'Series om te bingen',
+    short: 'Bingeseries',
     subtitle: 'Maak je weekend maar vrij',
     ids: [
       'tt0903747', // Breaking Bad
@@ -52,6 +56,7 @@ export const MORE_COLLECTIONS: readonly Collection[] = [
     id: 'scifi',
     icon: '🚀',
     title: 'Verbluffende sciencefiction',
+    short: 'Sciencefiction',
     subtitle: 'Andere werelden, grote vragen',
     ids: [
       'tt1856101', // Blade Runner 2049
@@ -70,6 +75,7 @@ export const MORE_COLLECTIONS: readonly Collection[] = [
     id: 'lowlands',
     icon: '🎞️', // not a flag: Windows shows flag emoji as letters
     title: 'Talent uit de Lage Landen',
+    short: 'Lage Landen',
     subtitle: 'Belgische en Nederlandse films en series',
     ids: [
       'tt9660502', // Close
@@ -90,6 +96,7 @@ export const MORE_COLLECTIONS: readonly Collection[] = [
     id: 'animation',
     icon: '🎨',
     title: 'Animatie voor groot en klein',
+    short: 'Animatie',
     subtitle: 'Van Ghibli tot Pixar',
     ids: [
       'tt4633694', // Spider-Man: Into the Spider-Verse
@@ -108,6 +115,7 @@ export const MORE_COLLECTIONS: readonly Collection[] = [
     id: 'crime',
     icon: '🕵️',
     title: 'Spannende misdaadseries',
+    short: 'Misdaad',
     subtitle: 'Eén aflevering is er nooit één',
     ids: [
       'tt0306414', // The Wire
@@ -122,6 +130,120 @@ export const MORE_COLLECTIONS: readonly Collection[] = [
       'tt5071412', // Ozark
     ],
   },
+  {
+    id: 'comedy',
+    icon: '😂',
+    title: 'Komedie',
+    short: 'Komedie',
+    subtitle: 'Gegarandeerd lachen',
+    ids: [
+      'tt2278388', // The Grand Budapest Hotel
+      'tt0107048', // Groundhog Day
+      'tt0425112', // Hot Fuzz
+      'tt8946378', // Knives Out
+      'tt0118715', // The Big Lebowski
+      'tt4468740', // Paddington 2
+      'tt2584384', // Jojo Rabbit
+      'tt0829482', // Superbad
+      'tt1478338', // Bridesmaids
+      'tt0071853', // Monty Python and the Holy Grail
+    ],
+  },
+  {
+    id: 'horror',
+    icon: '👻',
+    title: 'Horror',
+    short: 'Horror',
+    subtitle: 'Met het licht aan kijken',
+    ids: [
+      'tt5052448', // Get Out
+      'tt7784604', // Hereditary
+      'tt0081505', // The Shining
+      'tt6644200', // A Quiet Place
+      'tt0078748', // Alien
+      'tt1457767', // The Conjuring
+      'tt3235888', // It Follows
+      'tt2321549', // The Babadook
+      'tt8772262', // Midsommar
+      'tt10638522', // Talk to Me
+    ],
+  },
+  {
+    id: 'romance',
+    icon: '💘',
+    title: 'Romantiek',
+    short: 'Romantiek',
+    subtitle: 'Voor een avond in de zetel',
+    ids: [
+      'tt3783958', // La La Land
+      'tt0112471', // Before Sunrise
+      'tt13238346', // Past Lives
+      'tt2194499', // About Time
+      'tt0338013', // Eternal Sunshine of the Spotless Mind
+      'tt0414387', // Pride & Prejudice
+      'tt0125439', // Notting Hill
+      'tt5726616', // Call Me by Your Name
+      'tt0332280', // The Notebook
+      'tt9059760', // Normal People
+    ],
+  },
+  {
+    id: 'documentary',
+    icon: '🌍',
+    title: 'Documentaires',
+    short: 'Docu’s',
+    subtitle: 'Echte verhalen, straffer dan fictie',
+    ids: [
+      'tt5491994', // Planet Earth II
+      'tt7775622', // Free Solo
+      'tt8420184', // The Last Dance
+      'tt12888462', // My Octopus Teacher
+      'tt9253866', // Our Planet
+      'tt1424432', // Senna
+      'tt6333060', // Icarus
+      'tt2545118', // Blackfish
+      'tt7681902', // Won't You Be My Neighbor?
+      'tt5189670', // Making a Murderer
+    ],
+  },
+  {
+    id: 'war',
+    icon: '⚔️',
+    title: 'Oorlog & geschiedenis',
+    short: 'Oorlog',
+    subtitle: 'Verhalen die je niet vergeet',
+    ids: [
+      'tt15398776', // Oppenheimer
+      'tt8579674', // 1917
+      'tt0108052', // Schindler's List
+      'tt0120815', // Saving Private Ryan
+      'tt0185906', // Band of Brothers
+      'tt5013056', // Dunkirk
+      'tt1016150', // All Quiet on the Western Front
+      'tt0253474', // The Pianist
+      'tt2119532', // Hacksaw Ridge
+      'tt0091251', // Come and See
+    ],
+  },
+  {
+    id: 'fantasy',
+    icon: '🐉',
+    title: 'Fantasy',
+    short: 'Fantasy',
+    subtitle: 'Draken, magie en andere werelden',
+    ids: [
+      'tt0120737', // The Lord of the Rings: The Fellowship of the Ring
+      'tt0457430', // Pan's Labyrinth
+      'tt6710474', // Everything Everywhere All at Once
+      'tt0241527', // Harry Potter and the Sorcerer's Stone
+      'tt0093779', // The Princess Bride
+      'tt0944947', // Game of Thrones
+      'tt11198330', // House of the Dragon
+      'tt5180504', // The Witcher
+      'tt5580390', // The Shape of Water
+      'tt0486655', // Stardust
+    ],
+  },
 ];
 
 /** Titles that take turns in the "In de kijker" spotlight. */
@@ -133,18 +255,5 @@ export const SPOTLIGHT_IDS: readonly string[] = [
   'tt4633694', // Spider-Man: Into the Spider-Verse
 ];
 
-export interface QuickBrowse {
-  label: string;
-  type: '' | 'movie' | 'series';
-  year: string;
-}
-
-/** Shortcuts that set the type/year filters (browse via /api/discover). */
-export const QUICK_BROWSE: readonly QuickBrowse[] = [
-  { label: 'Films uit', type: 'movie', year: '2024' },
-  { label: 'Series uit', type: 'series', year: '2023' },
-  { label: 'Films uit', type: 'movie', year: '2010' },
-  { label: 'Klassiekers uit', type: 'movie', year: '1994' },
-  { label: 'Series uit', type: 'series', year: '2008' },
-  { label: 'Alles uit', type: '', year: '1999' },
-];
+/** Every theme on the home page, in the order of the rows. */
+export const ALL_THEMES: readonly Collection[] = [...COLLECTIONS, ...MORE_COLLECTIONS];

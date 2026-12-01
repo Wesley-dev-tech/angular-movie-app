@@ -7,13 +7,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { MediaType } from '../api/movie.models';
-import {
-  COLLECTIONS,
-  MORE_COLLECTIONS,
-  QUICK_BROWSE,
-  QuickBrowse,
-  SPOTLIGHT_IDS,
-} from '../showcase/collections';
+import { ALL_THEMES, COLLECTIONS, MORE_COLLECTIONS, SPOTLIGHT_IDS } from '../showcase/collections';
 import { Spotlight } from '../showcase/spotlight';
 import { FavoritesStore } from '../favorites/favorites.store';
 import { ScrollRow } from '../showcase/scroll-row';
@@ -47,7 +41,7 @@ export class SearchPage {
   protected readonly collections = COLLECTIONS;
   protected readonly moreCollections = MORE_COLLECTIONS;
   protected readonly spotlightIds = SPOTLIGHT_IDS;
-  protected readonly quickBrowse = QUICK_BROWSE;
+  protected readonly themes = ALL_THEMES;
 
   protected readonly typeOptions: TypeOption[] = [
     { value: '', label: 'Alles' },
@@ -109,12 +103,9 @@ export class SearchPage {
     this.searchInput().nativeElement.focus();
   }
 
-  /** A "Snel bladeren" tile: set the filters (browses via /api/discover) and go up. */
-  protected browse(q: QuickBrowse): void {
-    this.store.query.set('');
-    this.store.type.set(q.type);
-    this.store.year.set(q.year);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  /** A theme tile: scroll smoothly to that row (deferred rows load when they come into view). */
+  protected goToTheme(id: string): void {
+    document.getElementById(`thema-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   protected goToPage(page: number): void {
