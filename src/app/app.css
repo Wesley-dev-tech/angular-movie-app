@@ -9,8 +9,7 @@
   top: 0;
   z-index: 20;
   border-bottom: 1px solid var(--border);
-  background: rgb(11 21 48 / 0.72);
-  backdrop-filter: blur(18px) saturate(1.4);
+  background: var(--midnight-deep);
   view-transition-name: topbar;
 }
 

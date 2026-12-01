@@ -43,13 +43,6 @@ const ROTATE_MS = 8000;
   template: `
     <section class="spotlight" aria-roledescription="carrousel" aria-label="In de kijker">
       @if (detail(); as d) {
-        @if (d.poster) {
-          <div
-            class="bg"
-            aria-hidden="true"
-            [style.background-image]="'url(' + d.poster + ')'"
-          ></div>
-        }
         <div class="inner" [class.no-poster]="!d.poster" aria-live="polite">
           @if (d.poster) {
             <a class="poster" [routerLink]="['/title', d.imdbId]" tabindex="-1" aria-hidden="true">

@@ -140,12 +140,6 @@ export class SearchPage {
     );
   });
 
-  /** Blurred poster of the first hit, used as ambient light behind the hero. */
-  protected readonly ambientPoster = computed(() => {
-    if (this.isHome()) return null;
-    return this.store.visible()?.items.find((m) => m.poster)?.poster ?? null;
-  });
-
   protected setQuery(value: string): void {
     this.store.query.set(value);
   }

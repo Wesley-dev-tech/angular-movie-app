@@ -1,17 +1,13 @@
 <section class="hero" [class.compact]="!isHome()">
   <!-- Decorative layers clip here, so the filter menus can hang below the hero. -->
   <div class="hero-bg" aria-hidden="true">
-    <div class="aurora"></div>
-    @if (ambientPoster(); as poster) {
-      <div class="ambient" [style.background-image]="'url(' + poster + ')'"></div>
-    }
   </div>
 
   <div class="container hero-inner">
     @if (isHome()) {
       <h1>
         Welke kant op<br />
-        <em class="gradient-text">vanavond?</em>
+        <em class="accent-text">vanavond?</em>
       </h1>
       <p class="tagline">
         Filmkompas wijst je de weg naar je volgende film of serie. Zoek terwijl je typt, of blader

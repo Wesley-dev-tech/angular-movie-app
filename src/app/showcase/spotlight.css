@@ -14,26 +14,6 @@
   box-shadow: var(--shadow);
 }
 
-/* Blurred poster as ambient light, darker towards the text. */
-.bg {
-  position: absolute;
-  inset: -15%;
-  z-index: -1;
-  background-size: cover;
-  background-position: center 30%;
-  filter: blur(40px) saturate(1.4);
-  opacity: 0.55;
-  animation: fade-in 0.8s ease both;
-}
-
-.spotlight::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(90deg, rgb(7 14 34 / 0.92) 25%, rgb(7 14 34 / 0.35));
-}
-
 /*
  * Poster left, text right. The bottom padding keeps the text clear of the
  * controls, which sit in the bottom-right corner.
@@ -76,9 +56,7 @@
   aspect-ratio: 2 / 3;
   overflow: hidden;
   border-radius: var(--radius-sm);
-  box-shadow:
-    0 30px 60px -20px rgb(0 0 0 / 0.9),
-    0 0 0 1px var(--border-strong);
+  box-shadow: 0 24px 50px -22px rgb(0 0 0 / 0.9);
   animation: fade-up 0.6s ease both;
 }
 
@@ -111,7 +89,6 @@
   height: 7px;
   border-radius: 50%;
   background: var(--orange);
-  box-shadow: 0 0 10px var(--orange);
 }
 
 h2 {
@@ -302,9 +279,6 @@ h2 {
 @media (max-width: 640px) {
   .spotlight {
     border-radius: var(--radius);
-  }
-  .spotlight::after {
-    background: linear-gradient(180deg, rgb(7 14 34 / 0.6), rgb(7 14 34 / 0.92));
   }
   .inner {
     /* Poster about a third of the width, 2:3, so it carries the frame as on desktop. */

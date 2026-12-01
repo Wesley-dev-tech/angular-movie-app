@@ -46,7 +46,6 @@ import { MovieCard } from '../search/movie-card';
     .skeleton {
       box-sizing: content-box;
       aspect-ratio: 2 / 3;
-      border: 1px solid var(--border);
       border-radius: var(--radius);
     }
     .unavailable {

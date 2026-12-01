@@ -43,11 +43,9 @@ const SHOW_AFTER_PX = 400;
       padding: 0;
       border: 0;
       border-radius: 50%;
-      background: var(--gradient);
-      color: #fff;
-      box-shadow:
-        0 12px 28px -10px rgb(255 122 26 / 0.75),
-        inset 0 1px 0 rgb(255 255 255 / 0.35);
+      background: var(--orange);
+      color: var(--accent-ink);
+      box-shadow: 0 8px 20px -8px rgb(0 0 0 / 0.6);
       cursor: pointer;
       opacity: 0;
       transform: translateY(16px) scale(0.9);

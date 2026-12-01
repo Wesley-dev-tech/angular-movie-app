@@ -212,9 +212,7 @@ let nextId = 0;
       border: 1px solid var(--border-strong);
       border-radius: 18px;
       background: var(--bg-solid);
-      box-shadow:
-        var(--shadow),
-        0 18px 50px -22px rgb(255 122 26 / 0.4);
+      box-shadow: var(--shadow);
       color: var(--text);
       font-size: 0.92rem;
       font-weight: 500;

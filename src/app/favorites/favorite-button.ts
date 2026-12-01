@@ -51,8 +51,7 @@ import { FavoritesStore } from './favorites.store';
       justify-content: center;
       gap: 0.5rem;
       border: 1px solid rgb(255 255 255 / 0.16);
-      background: rgb(7 14 34 / 0.6);
-      backdrop-filter: blur(8px);
+      background: rgb(7 14 34 / 0.78);
       color: var(--text);
       cursor: pointer;
       -webkit-tap-highlight-color: transparent;
@@ -112,9 +111,8 @@ import { FavoritesStore } from './favorites.store';
     /* Saved, on a poster: a solid orange heart that stands out on the image. */
     .icon.on {
       border-color: transparent;
-      background: var(--accent-2);
+      background: var(--orange);
       color: #fff;
-      box-shadow: 0 8px 24px -8px rgb(255 122 26 / 0.8);
     }
     /*
      * Saved, as a wide button (detail page, In de kijker): quiet on purpose, so the orange
@@ -122,10 +120,8 @@ import { FavoritesStore } from './favorites.store';
      * border, orange heart, normal text colour.
      */
     .full.on {
-      border-color: rgb(255 122 26 / 0.55);
-      background: rgb(255 122 26 / 0.08);
+      border-color: var(--border-strong);
       color: var(--text);
-      box-shadow: none;
     }
     .full.on svg {
       color: var(--orange);

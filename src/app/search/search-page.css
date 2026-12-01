@@ -21,30 +21,6 @@
   padding-block: 2rem 1.75rem;
 }
 
-.aurora {
-  position: absolute;
-  inset: -30% -10% 0;
-  z-index: -2;
-  background:
-    radial-gradient(40% 50% at 30% 40%, rgb(255 209 102 / 0.22), transparent 70%),
-    radial-gradient(35% 45% at 70% 35%, rgb(255 122 26 / 0.2), transparent 70%),
-    radial-gradient(40% 50% at 50% 80%, rgb(64 110 255 / 0.18), transparent 70%);
-  filter: blur(30px);
-  animation: drift 18s ease-in-out infinite alternate;
-}
-
-.ambient {
-  position: absolute;
-  inset: -20%;
-  z-index: -1;
-  background-size: cover;
-  background-position: center;
-  filter: blur(70px) saturate(1.5);
-  opacity: 0.35;
-  mask-image: linear-gradient(to bottom, #000, transparent 85%);
-  animation: fade-in 0.8s ease both;
-}
-
 h1 {
   margin: 0;
   font-size: clamp(2.6rem, 7vw, 5rem);
@@ -92,12 +68,11 @@ h1 em {
   animation: fade-up 0.6s 0.16s ease both;
 }
 
-/* Gradient ring around the whole panel while any part of it has focus. */
+/* Focus: only the edge gets a little lighter. No colour, no glow. */
 .search-panel:focus-within {
   background:
     var(--panel-bg),
-    var(--gradient) border-box;
-  box-shadow: 0 20px 60px -15px rgb(255 122 26 / 0.45);
+    linear-gradient(rgb(232 236 247 / 0.38) 0 0) border-box;
 }
 
 .field {
@@ -239,10 +214,6 @@ h1 em {
   outline: none; /* the panel ring plus the tint below show focus */
 }
 
-.field-select:focus-within {
-  background: var(--bg-hover);
-}
-
 .field-select:focus-within .chevron {
   color: var(--text);
 }
@@ -288,9 +259,9 @@ h1 em {
   aspect-ratio: 3 / 4;
   overflow: hidden;
   padding: 0;
-  border: 1px solid var(--border);
+  border: 0;
   border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--tint-a) 18%, var(--bg-raised));
+  background: var(--bg-raised);
   text-align: left;
   cursor: pointer;
   transition:
@@ -298,9 +269,11 @@ h1 em {
     border-color 0.2s;
 }
 
+/* Keyboard focus: a plain outline (no frame on hover). */
 .theme-tile:focus-visible {
   transform: translateY(-3px);
-  border-color: color-mix(in srgb, var(--tint-a) 75%, transparent);
+  outline: 2px solid var(--orange);
+  outline-offset: 3px;
 }
 /* Mouse: a highlight without frame or background colour (lift, the poster zooms and brightens). */
 @media (hover: hover) {
@@ -683,12 +656,6 @@ h1 em {
   .message {
     margin-block: 1.5rem;
     padding: 2rem 1.25rem;
-  }
-}
-
-@keyframes drift {
-  to {
-    transform: translate3d(4%, 6%, 0) rotate(6deg) scale(1.1);
   }
 }
 

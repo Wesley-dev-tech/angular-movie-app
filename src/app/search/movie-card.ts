@@ -124,20 +124,17 @@ import { RatingsStore } from '../ratings/ratings.store';
     .card {
       display: block;
       overflow: hidden;
-      border: 1px solid var(--border);
       border-radius: var(--radius);
       background: #0e1838;
       box-shadow: var(--shadow);
       color: var(--text);
       text-decoration: none;
       outline-offset: 4px;
-      transition:
-        border-color 0.3s,
-        box-shadow 0.3s;
     }
+    /* Keyboard focus: a plain outline. */
     .card:focus-visible {
-      border-color: rgb(255 122 26 / 0.55);
-      box-shadow: var(--glow);
+      outline: 2px solid var(--orange);
+      outline-offset: 3px;
     }
     /* Mouse: no frame, ring or glow; the highlight is the lift and the poster brightening. */
 
@@ -167,9 +164,7 @@ import { RatingsStore } from '../ratings/ratings.store';
       gap: 0.5rem;
       height: 100%;
       padding: 3.25rem 0 6.25rem;
-      background:
-        radial-gradient(circle at 30% 20%, rgb(255 122 26 / 0.18), transparent 55%),
-        radial-gradient(circle at 80% 90%, rgb(64 110 255 / 0.22), transparent 55%);
+      background: var(--bg-raised);
     }
     .placeholder svg {
       width: 40px;
@@ -194,8 +189,7 @@ import { RatingsStore } from '../ratings/ratings.store';
       padding: 0 0.55rem;
       border: 1px solid rgb(255 255 255 / 0.14);
       border-radius: 999px;
-      background: rgb(7 14 34 / 0.62);
-      backdrop-filter: blur(8px);
+      background: rgb(7 14 34 / 0.78);
       color: var(--text);
       font-size: 0.68rem;
       font-weight: 800;

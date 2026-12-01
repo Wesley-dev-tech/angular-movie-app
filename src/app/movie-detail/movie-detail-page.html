@@ -1,12 +1,6 @@
 @let d = detail();
 @let h = head();
 
-@if (poster(); as backdrop) {
-  <div class="backdrop" aria-hidden="true">
-    <div class="backdrop-img" [style.background-image]="'url(' + backdrop + ')'"></div>
-  </div>
-}
-
 <div class="container page">
   <a href="/" class="back" (click)="goBack($event)"><app-icon name="arrow-left" /> Terug</a>
 
@@ -89,12 +83,6 @@
             <div class="cell rating">
               <span class="ring-wrap">
                 <svg class="ring" viewBox="0 0 60 60" aria-hidden="true">
-                  <defs>
-                    <linearGradient id="ring-gradient" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0%" stop-color="#ff7a1a" />
-                      <stop offset="100%" stop-color="#ffd166" />
-                    </linearGradient>
-                  </defs>
                   <circle class="ring-track" cx="30" cy="30" r="26" />
                   <circle
                     class="ring-value"

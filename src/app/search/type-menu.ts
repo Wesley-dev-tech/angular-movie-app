@@ -290,9 +290,7 @@ let nextId = 0;
       border: 1px solid var(--border-strong);
       border-radius: 18px;
       background: var(--bg-solid);
-      box-shadow:
-        var(--shadow),
-        0 18px 60px -22px rgb(255 122 26 / 0.35);
+      box-shadow: var(--shadow);
       color: var(--text);
       font-size: 0.92rem;
       font-weight: 500;
@@ -412,11 +410,7 @@ let nextId = 0;
       --icon-tone: var(--tint-a, var(--orange));
       color: var(--tint-b, var(--sun));
       border-color: color-mix(in srgb, var(--tint-a, var(--orange)) 45%, transparent);
-      background: linear-gradient(
-        135deg,
-        color-mix(in srgb, var(--tint-a, var(--orange)) 32%, transparent),
-        color-mix(in srgb, var(--tint-b, var(--sun)) 14%, transparent)
-      );
+      background: color-mix(in srgb, var(--tint-a, var(--orange)) 22%, transparent);
     }
 
     /* Desktop: a steady width, so the bar does not jump when the choice changes. */

@@ -129,11 +129,7 @@ const DRAG_THRESHOLD = 6;
       height: 34px;
       border: 1px solid color-mix(in srgb, var(--tint-a, var(--orange)) 45%, transparent);
       border-radius: 10px;
-      background: linear-gradient(
-        135deg,
-        color-mix(in srgb, var(--tint-a, var(--orange)) 32%, transparent),
-        color-mix(in srgb, var(--tint-b, var(--sun)) 14%, transparent)
-      );
+      background: color-mix(in srgb, var(--tint-a, var(--orange)) 22%, transparent);
       --icon-tone: var(--tint-a, var(--orange));
       color: var(--tint-b, var(--sun));
       line-height: 1;

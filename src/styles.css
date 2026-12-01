@@ -23,10 +23,8 @@
   --text-dim: #6f7a99;
 
   --accent: var(--orange);
-  --accent-2: #ffa23d; /* between orange and sun, for gradients */
   --accent-3: var(--sun);
   --accent-ink: #1f0e02;
-  --gradient: linear-gradient(120deg, var(--orange) 0%, var(--accent-2) 50%, var(--sun) 100%);
   --danger: #ff6b6b;
   --good: #3ddc84;
   --mixed: var(--sun);
@@ -34,7 +32,6 @@
   --radius: 22px;
   --radius-sm: 14px;
   --shadow: 0 20px 45px -20px rgb(2 6 20 / 0.9);
-  --glow: 0 0 0 2px rgb(255 122 26 / 0.55), 0 22px 50px -14px rgb(255 122 26 / 0.45);
   --content-width: 1240px;
   /* Space between the content and the screen edge. */
   --gutter: 1.25rem;
@@ -65,26 +62,7 @@ body {
   margin: 0;
   overflow-x: clip; /* safety net; clip (not hidden) keeps position: sticky working */
   min-height: 100dvh;
-  background:
-    radial-gradient(1100px 600px at 85% -10%, rgb(255 122 26 / 0.12), transparent 60%),
-    radial-gradient(900px 600px at -10% 5%, rgb(64 110 255 / 0.16), transparent 60%),
-    linear-gradient(180deg, var(--midnight) 0%, var(--midnight-deep) 70%);
-  background-attachment: fixed;
-}
-
-/* A faint compass grid in the background: the brand's "map". */
-body::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  opacity: 0.35;
-  background-image:
-    linear-gradient(rgb(232 236 247 / 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(232 236 247 / 0.035) 1px, transparent 1px);
-  background-size: 64px 64px;
-  mask-image: radial-gradient(ellipse at 50% 0%, #000 20%, transparent 70%);
+  background: var(--midnight-deep);
 }
 
 ::selection {
@@ -124,11 +102,8 @@ textarea {
   letter-spacing: -0.03em;
 }
 
-.gradient-text {
-  background: var(--gradient);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+.accent-text {
+  color: var(--orange);
 }
 
 /* One standard height for every button (44px: a comfortable touch target). */
@@ -144,7 +119,6 @@ textarea {
   border: 1px solid var(--border);
   border-radius: 999px;
   background: var(--bg-raised);
-  backdrop-filter: blur(10px);
   font-weight: 500;
   cursor: pointer;
   text-decoration: none;
@@ -173,10 +147,9 @@ textarea {
 
 .btn-primary {
   border-color: transparent;
-  background: var(--gradient);
-  color: #fff;
+  background: var(--orange);
+  color: var(--accent-ink);
   font-weight: 600;
-  box-shadow: 0 10px 30px -10px rgb(255 122 26 / 0.6);
 }
 
 @media (hover: hover) {

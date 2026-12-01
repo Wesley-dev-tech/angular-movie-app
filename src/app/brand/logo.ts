@@ -54,7 +54,6 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
     }
     .north {
       fill: var(--orange);
-      filter: drop-shadow(0 0 3px rgb(255 122 26 / 0.7));
     }
     .south {
       fill: var(--mist);
