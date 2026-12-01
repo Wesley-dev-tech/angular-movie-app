@@ -41,36 +41,55 @@
   color: var(--orange);
 }
 
-/* ── main menu: a pill with three items ───────────────────── */
+/*
+ * ── main menu: a pill with three items ─────────────────────
+ * All geometry lives in these variables so every item gets exactly the same box:
+ *   pill   = 1px border + --nav-pad on all four sides, --nav-pad between the items
+ *   item   = --item-h tall, --item-pad left and right, --item-gap between its parts
+ *            (icon → label → count), so the space after the last part is always --item-pad
+ *   corner = concentric: item radius = pill radius − border − --nav-pad
+ * Desktop: pill 50px tall (1 + 4 + 40 + 4 + 1) in the 68px bar → 9px above and below.
+ */
 .nav {
+  --nav-pad: 4px;
+  --nav-radius: calc(var(--item-h) / 2 + var(--nav-pad) + 1px); /* 25px: fully round */
+  --item-h: 40px;
+  --item-pad: 14px;
+  --item-gap: 7px;
   display: flex;
-  min-width: 0;
-  gap: 0.25rem;
-  padding: 4px;
+  flex: none;
+  gap: var(--nav-pad);
+  padding: var(--nav-pad);
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: var(--nav-radius);
   background: var(--bg-raised);
 }
 
 .nav a {
   position: relative;
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.45rem;
-  min-height: 40px; /* touch target */
-  --item-pad: 0.95rem;
+  gap: var(--item-gap);
+  height: var(--item-h);
   padding: 0 var(--item-pad);
-  border-radius: 999px;
+  border-radius: calc(var(--nav-radius) - 1px - var(--nav-pad)); /* 20px */
   color: var(--text-muted);
   font-size: 0.92rem;
-  font-weight: 500;
-  line-height: 1.2;
+  font-weight: 500; /* same weight in every state: hover/active never change the width */
+  line-height: 1;
   white-space: nowrap;
   text-decoration: none;
   transition:
     color 0.2s,
     background 0.2s;
+}
+
+/* 44px touch target without changing the look: the hit area reaches 2px into the pill's padding. */
+.nav a::after {
+  content: '';
+  position: absolute;
+  inset: -2px 0;
 }
 
 .nav a:hover {
@@ -86,44 +105,54 @@
   color: var(--orange);
 }
 
+/* Keep the focus ring inside the pill (1px offset + 2px ring < 4px padding). */
+.nav a:focus-visible {
+  outline-offset: 1px;
+}
+
 /*
  * Optical centring: Plus Jakarta Sans has more room above the letters than below, so
  * plain flex centring puts the text a hair lower than the icon. Trimming the label's
- * line box to the cap height and baseline centres the letters on the icon exactly.
+ * line box to the cap height and baseline makes flex centre the capitals on the icon.
  */
 .nav .label {
-  line-height: 1;
   text-box: trim-both cap alphabetic;
 }
 
 /*
- * Optical tweaks: the heart and star glyphs are drawn smaller inside their box than the
- * house, so they get an 18px box (all three look 16px tall), and the icons sit 1px lower
- * to meet the visual middle of mostly lower-case labels.
+ * Icons: the heart and star glyphs are drawn smaller inside their box than the house,
+ * so they get an 18px box and the house a 16px one (house 16×16, heart 18×15.75 and
+ * star 17×16.4 of ink: they look the same size). Every icon box is 18px tall, so the
+ * labels line up exactly when the icon sits above the label on phones.
  */
 .nav app-icon {
-  align-self: center;
-  translate: 0 1px;
+  height: 18px;
 }
 
-/*
- * The count sits on the heart's top-right corner instead of taking room in the line,
- * so all three menu items have exactly the same spacing.
- */
+/* The favourites count: a small pill right after the label, centred on its capitals. */
 .badge {
-  position: absolute;
-  top: 3px;
-  left: calc(var(--item-pad) + 11px); /* item padding + most of the 18px heart */
-  min-width: 1.05rem;
-  padding: 0 0.25rem;
-  border: 2px solid var(--midnight);
-  border-radius: 999px;
+  --badge-h: 18px;
+  box-sizing: border-box;
+  height: var(--badge-h);
+  min-width: var(--badge-h);
+  padding: 0 5px;
+  border-radius: calc(var(--badge-h) / 2);
   background: var(--orange);
   color: var(--accent-ink);
-  font-size: 0.62rem;
+  font-size: 0.68rem;
   font-weight: 800;
-  line-height: calc(1.05rem - 4px);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--badge-h);
   text-align: center;
+}
+
+/* Where supported, centre the digits on their cap height instead of the font's line box. */
+@supports (text-box: trim-both cap alphabetic) {
+  .badge {
+    padding-block: calc((var(--badge-h) - 1cap) / 2);
+    line-height: 1;
+    text-box: trim-both cap alphabetic;
+  }
 }
 
 main {
@@ -168,8 +197,13 @@ main:focus {
 
 /* ── tablets ──────────────────────────────────────────────── */
 @media (max-width: 760px) {
+  /* Fits next to logo + wordmark down to 561px, even with a three-digit count. */
+  .nav {
+    --item-pad: 9px;
+    --item-gap: 6px;
+  }
   .nav a {
-    --item-pad: 0.8rem;
+    font-size: 0.875rem;
   }
 }
 
@@ -182,30 +216,31 @@ main:focus {
   .wordmark {
     display: none;
   }
+  /* Pill 54px tall (1 + 4 + 44 + 4 + 1) in the 60px bar → 3px above and below. */
   .nav {
-    gap: 2px;
-    border-radius: var(--radius-sm);
+    --nav-radius: var(--radius-sm); /* 14px → items 14 − 1 − 4 = 9px */
+    --item-h: 44px;
+    --item-pad: 8px;
+    --item-gap: 3px;
   }
   .nav a {
     flex-direction: column;
-    gap: 2px;
-    min-width: 48px;
-    min-height: 44px;
-    padding: 0 0.6rem;
-    border-radius: 10px;
     font-size: 0.7rem;
     font-weight: 600;
     letter-spacing: 0.01em;
   }
-  /* The count sits on the heart's top-right corner. */
+  /*
+   * The count sits on the heart's top-right corner (2px from the item's top, 5px right of
+   * the heart's centre). Its ring ends at 20px; the label starts ~28px down, so they never touch.
+   */
   .badge {
+    --badge-h: 16px;
     position: absolute;
     top: 2px;
-    left: calc(50% + 4px);
-    min-width: 1.05rem;
-    padding: 0 0.25rem;
-    font-size: 0.62rem;
-    line-height: 1.05rem;
+    left: calc(50% + 5px);
+    padding-inline: 4px;
+    box-shadow: 0 0 0 2px var(--midnight);
+    font-size: 0.6rem;
   }
   .footer {
     margin-top: 3rem;
@@ -221,8 +256,11 @@ main:focus {
 /* Very narrow screens: icons only (the label stays for screen readers). */
 @media (max-width: 359.98px) {
   .nav a {
-    min-width: 44px;
+    width: 44px;
     padding: 0;
+  }
+  .badge {
+    left: calc(50% + 3px);
   }
   .nav .label {
     position: absolute;
