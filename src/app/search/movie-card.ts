@@ -20,8 +20,7 @@ import { RatingsStore } from '../ratings/ratings.store';
  *   │ poster    ♥   │  only the heart and (if rated) your score sit on the poster
  *   │ [Jij ★ 4]     │
  *   ├───────────────┤
- *   │ Title, max    │  always two lines high
- *   │ two lines     │
+ *   │ Title…        │  one line (full title in the tooltip and aria-label)
  *   │ 2014 · Film ★8,7  year and type left, IMDb score right
  *   └───────────────┘
  */
@@ -63,7 +62,7 @@ import { RatingsStore } from '../ratings/ratings.store';
         </div>
 
         <div class="body">
-          <h3 class="title">{{ m.title }}</h3>
+          <h3 class="title" [title]="m.title">{{ m.title }}</h3>
           <p class="meta">
             <span class="facts">{{ m.year }} · {{ typeLabel() }}</span>
             @if (rating(); as r) {
@@ -168,31 +167,27 @@ import { RatingsStore } from '../ratings/ratings.store';
     }
 
     /* ── info area: fixed structure ── */
+    /* Compact info area: one line title + one meta line, same height on every card. */
     .body {
-      display: flex;
-      flex: 1;
-      flex-direction: column;
-      gap: 0.35rem;
-      padding: 0.7rem 0.8rem 0.8rem;
+      display: grid;
+      gap: 0.2rem;
+      padding: 0.6rem 0.75rem 0.7rem;
     }
     .title {
-      /* Always room for two lines, so every card has the same height. */
-      min-height: calc(2 * 1.25em);
       margin: 0;
-      font-size: 0.95rem;
-      font-weight: 700;
-      line-height: 1.25;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
       overflow: hidden;
+      font-size: 0.92rem;
+      font-weight: 700;
+      line-height: 1.3;
+      white-space: nowrap;
+      text-overflow: ellipsis;
     }
     .meta {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 0.5rem;
-      margin: auto 0 0;
+      margin: 0;
       color: var(--text-muted);
       font-size: 0.8rem;
       line-height: 1.2;
