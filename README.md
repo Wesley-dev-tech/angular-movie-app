@@ -1,6 +1,6 @@
 # Filmkompas
 
-Your compass for films and series. Filmkompas is a film and series database as an installable web app (PWA): search while you type, browse by theme and year, keep favourites and give your own star ratings. It is built in Angular 22 with signals only (no RxJS). The app consumes its own REST API in Node and Express, and that API in turn consumes two external APIs: the [OMDb API](https://www.omdbapi.com) for the film data and the [DeepL API](https://www.deepl.com/pro-api) to translate plots and awards into Dutch.
+Your compass for films and series. Filmkompas is a film and series database as an installable web app (PWA): search while you type, browse by theme and year, keep favourites and give your own star ratings. It is built in Angular 22 with signals only (no RxJS). The app consumes its own REST API in Node and Express, and that API in turn consumes two external APIs: the [OMDb API](https://www.omdbapi.com) for the film data and the [DeepL API](https://www.deepl.com/pro-api) to translate plots and awards into Dutch. DeepL is optional: without a DeepL key the API skips it and those texts stay in English.
 
 The interface is in Dutch (nl-BE). A Dutch version of this README is in [docs/README.nl.md](docs/README.nl.md).
 
