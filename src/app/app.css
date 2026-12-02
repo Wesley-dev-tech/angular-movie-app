@@ -8,8 +8,11 @@
   position: sticky;
   top: 0;
   z-index: 20;
-  /* iPhone home-screen app: the status bar is translucent, keep the header below it. */
-  padding-top: env(safe-area-inset-top);
+  /*
+   * iPhone home-screen app: the status bar is translucent, keep the header below it, with a
+   * little air in between (--header-drop).
+   */
+  padding-top: calc(env(safe-area-inset-top) + var(--header-drop));
   border-bottom: 1px solid var(--border);
   /* Liquid glass header: the page scrolls visibly underneath it. */
   background: rgb(40 54 24 / 0.62);

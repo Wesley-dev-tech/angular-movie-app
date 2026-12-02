@@ -458,9 +458,9 @@ h1 em {
   }
 }
 
-/* Rows are jump targets: keep them clear of the sticky header. */
+/* Rows are jump targets: keep them clear of the sticky header (taller under a status bar). */
 .row-anchor {
-  scroll-margin-top: 84px;
+  scroll-margin-top: calc(84px + env(safe-area-inset-top) + var(--header-drop));
 }
 
 .row-placeholder {
