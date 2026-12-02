@@ -8,6 +8,16 @@ import { noDashes } from './text.ts';
 const BASE_URL = 'https://www.omdbapi.com/';
 const PAGE_SIZE = 10;
 const MAX_PAGE = 100;
+/**
+ * How long a key that OMDb turned down is left alone (ms). OMDb does not say when its day
+ * starts again, so a key at its limit is simply tried once an hour: it is back in use within
+ * the hour of its reset, at the price of one refused request per hour.
+ */
+const REST_MS = 3_600_000;
+/** A title that always exists (The Shawshank Redemption): the request that tests a key. */
+const PROBE_ID = 'tt0111161';
+/** How long an answer of keyReport() is kept (ms), so asking often cannot use up a key. */
+const KEY_REPORT_MS = 5 * 60_000;
 
 export interface SearchQuery {
   search: string;
@@ -20,6 +30,21 @@ export interface SearchQuery {
 export interface MovieSource {
   search(query: SearchQuery, signal?: AbortSignal): Promise<SearchResult>;
   details(imdbId: string, signal?: AbortSignal): Promise<MovieDetail>;
+  /** What OMDb answers to each key right now (for GET /api/health/omdb). */
+  keyReport?(): Promise<KeyReport>;
+}
+
+/**
+ * What OMDb answers to one key: it works, its daily limit is reached, OMDb refuses it (wrong
+ * or not activated yet), or OMDb itself could not be reached.
+ */
+export type KeyState = 'ok' | 'limit' | 'invalid' | 'unreachable';
+
+/** The state of every key, in the order they are used. Never a key itself. */
+export interface KeyReport {
+  keys: KeyState[];
+  working: number;
+  checkedAt: string;
 }
 
 // ── raw OMDb shapes ─────────────────────────────────────────────
@@ -107,6 +132,7 @@ export class OmdbClient implements MovieSource {
   private readonly ttlMs: number;
   private readonly fetchFn: typeof fetch;
   private readonly cache: JsonCollection<CacheEntry>;
+  private lastReport: { at: number; report: KeyReport } | undefined;
 
   constructor(options: OmdbOptions) {
     this.keys = options.apiKey
@@ -180,8 +206,44 @@ export class OmdbClient implements MovieSource {
   }
 
   /**
+   * Asks OMDb about every key with one small request each: does it work, is its daily limit
+   * reached, or is it refused? The answer is kept for a few minutes. A key that works again
+   * is taken back into use at once.
+   */
+  async keyReport(): Promise<KeyReport> {
+    const last = this.lastReport;
+    if (last && Date.now() - last.at < KEY_REPORT_MS) return last.report;
+    const keys = await Promise.all(this.keys.map((key) => this.keyState(key)));
+    const report: KeyReport = {
+      keys,
+      working: keys.filter((state) => state === 'ok').length,
+      checkedAt: new Date().toISOString(),
+    };
+    this.lastReport = { at: Date.now(), report };
+    return report;
+  }
+
+  private async keyState(key: string): Promise<KeyState> {
+    const url = new URL(BASE_URL);
+    url.searchParams.set('i', PROBE_ID);
+    url.searchParams.set('apikey', key);
+    try {
+      await this.fetchFromOmdb<RawDetail>(url);
+    } catch (err) {
+      const code = err instanceof HttpError ? err.code : '';
+      if (code === 'UPSTREAM_LIMIT') return 'limit';
+      if (code === 'UPSTREAM_AUTH') return 'invalid';
+      // "Not found" is still an answer to a key that OMDb accepts.
+      if (code !== 'NOT_FOUND') return 'unreachable';
+    }
+    this.resting.delete(key);
+    return 'ok';
+  }
+
+  /**
    * Tries the keys in turn. A key is skipped when it reached its daily budget (counted here,
-   * kept on disk) or OMDb reported its limit; it rests until the next UTC day.
+   * kept on disk: it rests until the next UTC day) or when OMDb turned it down (its limit is
+   * reached or it is refused: it is tried again after REST_MS).
    */
   private async fetchWithAnyKey<T>(base: URL, signal?: AbortSignal): Promise<T> {
     let lastError: unknown = new HttpError(503, 'UPSTREAM_LIMIT', 'De daglimiet van OMDb is bereikt.');
@@ -198,7 +260,7 @@ export class OmdbClient implements MovieSource {
       } catch (err) {
         const code = err instanceof HttpError ? err.code : '';
         if (code !== 'UPSTREAM_LIMIT' && code !== 'UPSTREAM_AUTH') throw err;
-        this.resting.set(key, code === 'UPSTREAM_LIMIT' ? nextUtcDay() : Date.now() + 3_600_000);
+        this.resting.set(key, Date.now() + REST_MS);
         lastError = err;
       }
     }
@@ -238,7 +300,7 @@ export class OmdbClient implements MovieSource {
   }
 }
 
-/** Midnight UTC after now: when OMDb's daily counter starts again (roughly). */
+/** Midnight UTC after now: when our own count of a key's requests starts again. */
 function nextUtcDay(): number {
   const d = new Date();
   return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1);

@@ -59,6 +59,61 @@ describe('several API keys', () => {
   });
 });
 
+describe('key report', () => {
+  /** A fake OMDb that answers per key: a = limit, b = refused, c = works, d = no answer. */
+  function perKey() {
+    const used: string[] = [];
+    const fn = (async (url: URL) => {
+      const key = new URL(url).searchParams.get('apikey') ?? '';
+      used.push(key);
+      if (key === 'd') throw new Error('network down');
+      const body =
+        key === 'a'
+          ? { Response: 'False', Error: 'Request limit reached!' }
+          : key === 'b'
+            ? { Response: 'False', Error: 'Invalid API key!' }
+            : movie;
+      return new Response(JSON.stringify(body));
+    }) as unknown as typeof fetch;
+    return { fn, used };
+  }
+
+  test('tells per key whether it works, is at its limit or is refused', async () => {
+    const omdb = perKey();
+    const client = new OmdbClient({ apiKey: 'a,b,c,d', fetchFn: omdb.fn });
+    const report = await client.keyReport();
+    assert.deepEqual(report.keys, ['limit', 'invalid', 'ok', 'unreachable']);
+    assert.equal(report.working, 1);
+    assert.doesNotMatch(JSON.stringify(report), /"[abcd]"/); // states only, never a key
+  });
+
+  test('is kept for a while: asking again sends no new requests', async () => {
+    const omdb = perKey();
+    const client = new OmdbClient({ apiKey: 'a,c', fetchFn: omdb.fn });
+    await client.keyReport();
+    await client.keyReport();
+    assert.deepEqual(omdb.used, ['a', 'c']);
+  });
+
+  test('a key that works again is used again at once', async () => {
+    let limited = true;
+    const used: string[] = [];
+    const fn = (async (url: URL) => {
+      const key = new URL(url).searchParams.get('apikey') ?? '';
+      used.push(key);
+      const refused = key === 'a' && limited;
+      const body = refused ? { Response: 'False', Error: 'Request limit reached!' } : movie;
+      return new Response(JSON.stringify(body));
+    }) as unknown as typeof fetch;
+    const client = new OmdbClient({ apiKey: 'a,b', fetchFn: fn });
+    await client.details('tt0816692'); // a is refused and rests, b answers
+    limited = false;
+    await client.keyReport(); // a answers again
+    await client.details('tt1375666');
+    assert.deepEqual(used, ['a', 'b', 'a', 'b', 'a']);
+  });
+});
+
 describe('daily budget', () => {
   test('a key is not used beyond its budget; the cache answers instead', async () => {
     const omdb = fakeFetch(movie);

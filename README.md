@@ -86,6 +86,7 @@ All answers are JSON. Errors always have the shape `{ "error": { "code", "messag
 
 | Method | Path | What |
 | --- | --- | --- |
+| `GET` | `/api/health/omdb` | The state of every OMDb key: `ok`, `limit`, `invalid` or `unreachable` (never the key) |
 | `GET` | `/api/movies?search=&type=&year=&page=` | Search by title (at least 2 characters) |
 | `GET` | `/api/discover?type=&year=&page=` | Browse by type and/or year, without a title |
 | `GET` | `/api/movies/:imdbId` | Details, with plot and awards in Dutch |

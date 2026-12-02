@@ -37,6 +37,15 @@ export function createApp({
     res.json({ status: 'ok' });
   });
 
+  /**
+   * Does OMDb accept our keys right now? Per key only its state ("ok", "limit", "invalid" or
+   * "unreachable"), never the key. Tells a used-up daily limit from a wrong key at a glance.
+   */
+  api.get('/health/omdb', async (_req, res) => {
+    const report = await movies.keyReport?.();
+    res.set('Cache-Control', 'no-store').json(report ?? { keys: [], working: 0, checkedAt: null });
+  });
+
   // ── movies (read-only proxy over OMDb) ───────────────────────
   api.get('/movies', async (req, res) => {
     const query = {
