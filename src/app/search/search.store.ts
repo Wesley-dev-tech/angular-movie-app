@@ -320,12 +320,14 @@ export class SearchStore {
   });
 
   /**
-   * True while the search that was asked for is still being read: nothing of it is shown
-   * yet, or only its first page. The number of pages is not known then: the page line and
-   * the pager wait, and the compass turns in front of the page (brand/busy.ts).
+   * True while what was asked for is still being read: the titles of a theme, or a search of
+   * which nothing is shown yet, or only its first page. The compass turns in front of the page
+   * meanwhile (brand/busy.ts); for a search the page line and the pager wait as well, because
+   * the number of pages is not known yet.
    */
   readonly busy = computed(() => {
-    if (!this.loading() || this.mode() === 'theme') return false;
+    if (!this.loading()) return false;
+    if (this.mode() === 'theme') return true;
     const shown = this.searchVisible();
     return !shown || shown.partial || shown.terms !== this.terms();
   });
