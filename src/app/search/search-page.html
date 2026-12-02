@@ -161,24 +161,29 @@
         <div class="status-text">
           <span class="eyebrow">Je bladert door</span>
           <strong class="query">{{ filterLabel() }}</strong>
-          @if (page) {
-            <span class="sub">Pagina {{ page.page }}</span>
+          <!--
+            Which page of how many: a real number, known once the whole filter is read. Until
+            then the line is kept free (nothing moves when the number comes) and the compass
+            turns in front of the page (app-busy, below).
+          -->
+          @if (store.busy()) {
+            <span class="sub" aria-hidden="true">&nbsp;</span>
+          } @else if (page) {
+            <span class="sub">Pagina {{ page.page }} van {{ page.totalPages }}</span>
           }
         </div>
         <button type="button" class="btn btn-sm" (click)="store.clearFilters()">
           <app-icon name="close" size="0.9em" /> Filters wissen
         </button>
-      } @else if (page && page.total) {
+      } @else if (store.mode() === 'search' && (store.busy() || page?.total)) {
         <div class="status-text">
           <span class="eyebrow">Zoekresultaten</span>
           <strong class="query">“{{ store.query().trim() }}”</strong>
-          <span class="sub">
-            {{ page.total.toLocaleString('nl-BE') }}
-            {{ page.total === 1 ? 'resultaat' : 'resultaten' }}
-            @if (page.totalPages > 1) {
-              · pagina {{ page.page }} van {{ page.totalPages }}
-            }
-          </span>
+          @if (store.busy()) {
+            <span class="sub" aria-hidden="true">&nbsp;</span>
+          } @else if (page) {
+            <span class="sub">Pagina {{ page.page }} van {{ page.totalPages }}</span>
+          }
         </div>
       } @else if (store.tooShort()) {
         <div class="status-text">
@@ -186,6 +191,11 @@
         </div>
       }
     </div>
+
+    <!-- Busy with a search: the turning compass in front of the page until everything is in. -->
+    @if (store.busy()) {
+      <app-busy />
+    }
 
     @if (error) {
       <div class="message" data-glass="lift" role="alert">
@@ -212,7 +222,7 @@
       </div>
     } @else if (showSkeletons()) {
       <ul class="grid" aria-hidden="true">
-        @for (i of skeletons; track i) {
+        @for (i of skeletons(); track i) {
           <li class="skeleton shimmer"></li>
         }
       </ul>
@@ -232,13 +242,23 @@
         }
       </div>
     } @else if (page) {
-      <ul class="grid" [class.stale]="store.loading()">
+      <!--
+        Always whole rows (see the ruler below): a title that drops out is replaced. Dimmed
+        while it is not what was asked for yet, and for as long as the compass turns.
+      -->
+      <ul class="grid" [class.stale]="store.stale() || store.busy()">
         @for (movie of page.items; track movie.imdbId; let i = $index) {
-          <li><app-movie-card [movie]="movie" [index]="i" /></li>
+          <li>
+            <app-movie-card
+              [movie]="movie"
+              [index]="i"
+              (posterMissing)="store.hide(movie.imdbId)"
+            />
+          </li>
         }
       </ul>
 
-      @if (page.totalPages > 1) {
+      @if (!store.busy() && page.totalPages > 1) {
         <!-- Previous · up to five page numbers around the current one · next: equal round buttons. -->
         <nav class="pager" aria-label="Paginering">
           <button
@@ -276,3 +296,15 @@
     }
   </section>
 }
+
+<!--
+  The ruler: an invisible, empty copy of the results grid. It only measures how many posters
+  fit on one row on this screen, so a page of results is always whole rows (SearchStore).
+-->
+<div class="container" aria-hidden="true">
+  <ul class="grid ruler" #ruler>
+    @for (i of rulerCells; track i) {
+      <li></li>
+    }
+  </ul>
+</div>

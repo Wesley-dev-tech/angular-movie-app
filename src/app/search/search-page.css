@@ -552,6 +552,13 @@ h1 em {
   filter: saturate(0.6);
 }
 
+/* Measures the columns of the grid above (see the template); takes up no room itself. */
+.ruler {
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
 /* Same box as a loaded card: a 2:3 poster with the info as an overlay, no extra area. */
 .skeleton {
   box-sizing: content-box; /* 2:3 inside the border, exactly like the card */

@@ -9,7 +9,7 @@ The interface is in Dutch (nl-BE). A Dutch version of this README is in [docs/RE
 ## What's in the app
 
 - **Home:** a rotating spotlight (_In de kijker_) and 12 themes as tiles and as scrolling rows: iconic films, series, science fiction, the Low Countries, animation, crime, comedy, horror, romance, documentaries, war and fantasy.
-- **Search:** results while you type, for films, series and episodes, with posters.
+- **Search:** results while you type, for films, series and episodes, with posters. A page of results always fills its rows, on every screen, and the number of pages is real: a search is read as a whole and titles whose poster no longer exists are left out before anything is shown.
 - **Filters:** by type, theme and year, also without a search term ("Series from 2008", "Horror").
 - **Detail page:** IMDb score, Metascore, the plot in Dutch (translated with DeepL), cast and crew, and trivia.
 - **Favourites:** save a title, tick it off as _watched_ and add a note.

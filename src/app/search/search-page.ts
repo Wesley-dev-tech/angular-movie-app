@@ -1,7 +1,9 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
+  afterNextRender,
   computed,
   inject,
   resource,
@@ -18,10 +20,12 @@ import { ScrollRow } from '../showcase/scroll-row';
 import { ShowcaseRow } from '../showcase/showcase-row';
 import { Icon } from '../brand/icon';
 import { Logo } from '../brand/logo';
+import { Busy } from '../brand/busy';
 import { MovieCard } from './movie-card';
 import { TypeMenu } from './type-menu';
 import { YearMenu } from './year-menu';
 import { SearchStore } from './search.store';
+import { columnsOf } from './full-pages';
 
 /** Oldest year in the year filter. */
 const FIRST_YEAR = 1920;
@@ -53,6 +57,7 @@ interface TypeOption {
     TypeMenu,
     YearMenu,
     PosterImage,
+    Busy,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './search-page.html',
@@ -112,7 +117,30 @@ export class SearchPage {
 
   /** Skeleton cards only on the very first load, when there is nothing to show yet. */
   protected readonly showSkeletons = computed(() => this.store.loading() && !this.store.visible());
-  protected readonly skeletons = Array.from({ length: 10 }, (_, i) => i);
+  /** As many as a page holds, so the skeleton fills its rows too. */
+  protected readonly skeletons = computed(() =>
+    Array.from({ length: this.store.pageSize() }, (_, i) => i),
+  );
+
+  /**
+   * An invisible copy of the results grid, always on the page: it tells how many posters fit
+   * on one row on this screen. The store makes every page of results whole rows of that.
+   */
+  private readonly ruler = viewChild.required<ElementRef<HTMLElement>>('ruler');
+  protected readonly rulerCells = Array.from({ length: 12 }, (_, i) => i);
+
+  constructor() {
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      const ruler = this.ruler().nativeElement;
+      const measure = () => this.store.setColumns(columnsOf(ruler));
+      // Again whenever the grid gets another width: a resized window, a turned phone.
+      const observer = new ResizeObserver(measure);
+      observer.observe(ruler);
+      measure();
+      destroyRef.onDestroy(() => observer.disconnect());
+    });
+  }
 
   /** No title and no filters: show the curated movie and series rows instead. */
   protected readonly isHome = computed(() => this.store.mode() === 'home');

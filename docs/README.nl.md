@@ -10,7 +10,9 @@ Filmkompas is een film- en seriedatabank in **Angular 22**, gebouwd met **alleen
 
 ## Wat kan de app?
 
-- **Zoeken terwijl je typt** naar films, series en afleveringen, met posters
+- **Zoeken terwijl je typt** naar films, series en afleveringen, met posters; een pagina
+  resultaten vult altijd haar rijen, op elk scherm, en het aantal pagina's klopt van bij het
+  begin (titels zonder werkende poster vallen vooraf weg)
 - **Filteren op type, thema en jaar**, ook zonder zoekterm ("Series uit 2008", "Horror")
 - **Startpagina** met een roterende _In de kijker_, 12 thema's als tegels en als rijen
   (iconische films, series, sciencefiction, Lage Landen, animatie, misdaad, komedie,

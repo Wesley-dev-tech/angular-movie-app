@@ -19,6 +19,11 @@ export interface SearchResult {
   /** Unknown (null) when browsing by type/year via /api/discover. */
   total: number | null;
   hasMore?: boolean;
+  /**
+   * Set by the app, not by the API: true while the rest of this search is still being read.
+   * The titles of this page are final, the number of pages is not known yet.
+   */
+  partial?: boolean;
   page: number;
   totalPages: number;
 }

@@ -8,6 +8,7 @@ import {
   inject,
   input,
   linkedSignal,
+  output,
   signal,
   viewChild,
 } from '@angular/core';
@@ -55,7 +56,7 @@ import { RatingsStore } from '../ratings/ratings.store';
       >
         <div class="poster">
           @if (posterUrl(); as src) {
-            <app-poster-image [src]="src" (failed)="posterFailed.set(true)" />
+            <app-poster-image [src]="src" (failed)="onPosterFailed()" />
           } @else {
             <div class="placeholder" aria-hidden="true">
               <svg viewBox="0 0 24 24">
@@ -398,6 +399,11 @@ export class MovieCard {
    * shape and its highlight.
    */
   readonly info = input(true);
+  /**
+   * The poster did not load, so this card hides itself. A list that fills whole rows (the
+   * search results) puts the next title in its place.
+   */
+  readonly posterMissing = output<void>();
 
   /** The user's own score (0 = not rated). */
   protected readonly myStars = computed(
@@ -412,6 +418,11 @@ export class MovieCard {
 
   /** The poster URL, or null when there is none or it failed to load. */
   protected readonly posterUrl = computed(() => (this.posterFailed() ? null : this.movie().poster));
+
+  protected onPosterFailed(): void {
+    this.posterFailed.set(true);
+    this.posterMissing.emit();
+  }
 
   protected readonly typeLabel = computed(() => typeLabel(this.movie().type));
   protected readonly yearLabel = yearLabel;
