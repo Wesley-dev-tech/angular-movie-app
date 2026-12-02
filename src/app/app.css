@@ -70,12 +70,15 @@
   flex: none;
   gap: var(--nav-pad);
   padding: var(--nav-pad);
-  border: 1px solid transparent;
+  /*
+   * The outline is a real 1px border: drawn sharp on every screen. The pill has no blur of
+   * its own; it sits on the header, which is the glass already (a second blur only softened
+   * its edge on iPhones). The items inside cast a tight shadow (--glass-shadow-tight) that
+   * stays within the 4px padding and never covers this outline.
+   */
+  border: 1px solid var(--glass-rest-border);
   border-radius: var(--nav-radius);
   background: var(--glass-rest);
-  box-shadow: var(--glass-rest-shadow);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
   /* A finger on the menu slides the glass; it does not scroll or zoom the page. */
   touch-action: none;
 }
@@ -115,7 +118,7 @@
 @media (hover: hover) {
   .nav a:hover {
     background: var(--glass-bg);
-    box-shadow: var(--glass-shadow);
+    box-shadow: var(--glass-shadow-tight);
     -webkit-backdrop-filter: var(--glass-blur);
     backdrop-filter: var(--glass-blur);
     color: var(--text);
@@ -125,7 +128,7 @@
 /* The current page: liquid glass. */
 .nav a.active {
   background: var(--glass-bg);
-  box-shadow: var(--glass-shadow);
+  box-shadow: var(--glass-shadow-tight);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
   color: var(--text);
@@ -147,7 +150,7 @@
   height: var(--item-h);
   border-radius: 999px;
   background: var(--glass-bg);
-  box-shadow: var(--glass-shadow);
+  box-shadow: var(--glass-shadow-tight);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
   opacity: 0;

@@ -50,6 +50,9 @@
    *   --shadow       under floating panels (the menus)
    *   --lift-shadow  under a poster, tile or frame while it is lifted (hover, finger)
    *   --shadow-icon  under what has no box: a star, the logo, a dot, a text link
+   *   --shadow-tight under a glass item inside an outlined pill (the header menu, the
+   *                  sort and filter switches): it stays within the pill's padding, so the
+   *                  pill's outline is never covered and stays sharp
    * Whatever lights up on hover or under a finger also gets its shadow: one of these four.
    * No poster has a shadow at rest, the big one on a title's page included: it gets the
    * same --lift-shadow as every other poster while it is lifted.
@@ -58,6 +61,7 @@
   --shadow: 0 14px 30px -16px rgb(14 19 8 / 0.55);
   --lift-shadow: 0 16px 24px -14px rgb(14 19 8 / 0.6);
   --shadow-icon: 0 3px 4px rgb(14 19 8 / 0.55);
+  --shadow-tight: 0 1px 3px -1px rgb(14 19 8 / 0.55);
 
   /*
    * Button sizes, taken from the header menu: pill-shaped buttons and button groups are
@@ -76,12 +80,16 @@
   --glass-bg: rgb(254 250 224 / 0.16);
   --glass-edge: inset 0 0 0 1px rgb(254 250 224 / 0.28), inset 0 1px 0 rgb(254 250 224 / 0.5);
   --glass-shadow: var(--glass-edge), var(--shadow-soft);
+  /* The same glass for an item inside an outlined pill (see --shadow-tight). */
+  --glass-shadow-tight: var(--glass-edge), var(--shadow-tight);
   /*
    * At rest a glass button has NO fill: only a hairline edge so it still reads as a button.
    * The light glass (--glass-bg) appears only on hover, selection or the active item.
    */
   --glass-rest: transparent;
   --glass-rest-shadow: inset 0 0 0 1px rgb(254 250 224 / 0.16);
+  /* That hairline as a real border, for a pill that holds glass items: always sharp. */
+  --glass-rest-border: rgb(254 250 224 / 0.16);
   /* Highlight for large frames (In de kijker, the search bar): the same glass, softer. */
   --glass-panel: rgb(254 250 224 / 0.08);
   --glass-blur: blur(16px) saturate(1.6);

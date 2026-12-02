@@ -56,10 +56,10 @@
   display: inline-flex;
   max-width: 100%;
   padding: 3px;
-  border: 1px solid transparent;
+  /* A sharp outline, never covered by the option inside (see the header menu in app.css). */
+  border: 1px solid var(--glass-rest-border);
   border-radius: 999px;
   background: var(--glass-rest);
-  box-shadow: var(--glass-rest-shadow);
 }
 
 .segmented button {
@@ -82,7 +82,7 @@
 @media (hover: hover) {
   .segmented button:hover:not(:disabled) {
     background: var(--glass-bg);
-    box-shadow: var(--glass-shadow);
+    box-shadow: var(--glass-shadow-tight);
     -webkit-backdrop-filter: var(--glass-blur);
     backdrop-filter: var(--glass-blur);
     color: var(--text);
@@ -91,7 +91,7 @@
 /* Touch: the same highlight under a finger (brand/touch-highlight.ts). */
 .segmented button[data-touch]:not(:disabled) {
   background: var(--glass-bg);
-  box-shadow: var(--glass-shadow);
+  box-shadow: var(--glass-shadow-tight);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
   color: var(--text);
@@ -132,7 +132,7 @@
 /* The chosen option: liquid glass. */
 .segmented button.active {
   background: var(--glass-bg);
-  box-shadow: var(--glass-shadow);
+  box-shadow: var(--glass-shadow-tight);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
   color: var(--text);

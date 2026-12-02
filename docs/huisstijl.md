@@ -57,12 +57,15 @@ glass from button to button with a finger (`src/app/brand/nav-glass.ts`).
 All colours are CSS variables in `src/styles.css` (`--midnight`, `--orange`, ...).
 
 Shadows are subtle and soft and always follow the rounded shape of what casts them. There are
-four, as variables in `src/styles.css`: `--shadow-soft` (under glass buttons and frames), `--shadow`
-(under floating panels), `--lift-shadow` (under a poster, tile or frame that lifts) and
-`--shadow-icon` (under what has no box: a star, the logo, a dot, a text link). Whatever lights up
-on hover or under a finger also gets its shadow. They are small on purpose: under a poster in a
-scrolling row there is only about 22px of room, and a shadow that reaches further is cut off
-there in a straight, hard line.
+five, as variables in `src/styles.css`: `--shadow-soft` (under glass buttons and frames),
+`--shadow` (under floating panels), `--lift-shadow` (under a poster, tile or frame that lifts),
+`--shadow-icon` (under what has no box: a star, the logo, a dot, a text link) and
+`--shadow-tight` (under a glass item inside an outlined pill, such as the header menu and the
+sort and filter switches). Whatever lights up on hover or under a finger also gets its shadow.
+They are small on purpose: under a poster in a scrolling row there is only about 22px of room,
+and a shadow that reaches further is cut off there in a straight, hard line. For the same reason
+an item inside a pill gets the tight one: it stays within the pill's padding, so the pill's
+outline, a real 1px border, stays sharp.
 
 ## Typography
 
