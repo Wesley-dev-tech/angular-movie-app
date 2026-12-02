@@ -3,11 +3,11 @@ import { createApp } from './app.ts';
 import { JsonFileFavorites } from './favorites.ts';
 import { OmdbClient, omdbKeysFromEnv } from './omdb.ts';
 import { JsonFileRatings } from './ratings.ts';
-import { DeepLTranslator, MovieLocalizer } from './translate.ts';
+import { MovieLocalizer, deeplFromEnv } from './translate.ts';
 import { keepWarm } from './warm.ts';
 
 const port = Number(process.env['PORT'] ?? 3000);
-// OMDB_API_KEY, plus OMDB_API_KEY_2, OMDB_API_KEY_3 ... for extra keys (see omdbKeysFromEnv).
+// OMDB_API_KEY, plus OMDB_API_KEY_1, OMDB_API_KEY_2 ... for extra keys (see env-keys.ts).
 const apiKey = omdbKeysFromEnv(process.env);
 
 if (!apiKey) {
@@ -20,8 +20,9 @@ if (!apiKey) {
 /** A file in server/data/ (gitignored). */
 const dataPath = (name: string) => fileURLToPath(new URL(`../data/${name}`, import.meta.url));
 
-const deeplKey = process.env['DEEPL_API_KEY'] ?? '';
-if (!deeplKey) {
+// DEEPL_API_KEY, plus DEEPL_API_KEY_1, DEEPL_API_KEY_2 ... for extra keys (see env-keys.ts).
+const translator = deeplFromEnv(process.env);
+if (!translator) {
   console.warn('DEEPL_API_KEY is not set: plots stay in English. See server/.env.example.');
 }
 const staticDir = fileURLToPath(new URL('../../dist/movie-search/browser', import.meta.url));
@@ -38,7 +39,7 @@ const app = createApp({
   favorites: new JsonFileFavorites(dataPath('favorites.json')),
   ratings: new JsonFileRatings(dataPath('ratings.json')),
   localizer: new MovieLocalizer(
-    deeplKey ? new DeepLTranslator({ apiKey: deeplKey }) : undefined,
+    translator,
     dataPath('translations.json'),
   ),
   staticDir,

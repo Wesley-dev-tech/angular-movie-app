@@ -3,7 +3,7 @@ import { createApp } from './app.ts';
 import { JsonFileFavorites } from './favorites.ts';
 import { OmdbClient, omdbKeysFromEnv } from './omdb.ts';
 import { JsonFileRatings } from './ratings.ts';
-import { DeepLTranslator, MovieLocalizer } from './translate.ts';
+import { MovieLocalizer, deeplFromEnv } from './translate.ts';
 
 /**
  * The API as one Vercel function (bundled by scripts/vercel-build.mjs). Same app as
@@ -18,13 +18,13 @@ import { DeepLTranslator, MovieLocalizer } from './translate.ts';
  * - favorites and ratings are kept in each visitor's browser in the online version
  *   (USER_DATA_IN_BROWSER); the endpoints still exist, but are not used there.
  *
- * Keys come from Vercel's environment variables: OMDB_API_KEY, plus OMDB_API_KEY_2,
- * OMDB_API_KEY_3 ... for extra keys (each may also hold several, separated by commas; when one
- * is used up for the day the next is taken), and DEEPL_API_KEY (optional).
+ * Keys come from Vercel's environment variables: OMDB_API_KEY, plus OMDB_API_KEY_1,
+ * OMDB_API_KEY_2 ... for extra keys (each may also hold several, separated by commas; when one
+ * is used up for the day the next is taken), and DEEPL_API_KEY with DEEPL_API_KEY_1, ... in
+ * the same way (optional: without any, plots stay in English).
  */
 const tmp = (name: string) => `/tmp/filmkompas-${name}`;
 const omdbKey = omdbKeysFromEnv(process.env);
-const deeplKey = process.env['DEEPL_API_KEY'] ?? '';
 
 const app = createApp({
   movies: new OmdbClient({
@@ -36,7 +36,7 @@ const app = createApp({
   favorites: new JsonFileFavorites(tmp('favorites.json')),
   ratings: new JsonFileRatings(tmp('ratings.json')),
   localizer: new MovieLocalizer(
-    deeplKey ? new DeepLTranslator({ apiKey: deeplKey }) : undefined,
+    deeplFromEnv(process.env),
     tmp('translations.json'),
   ),
 });

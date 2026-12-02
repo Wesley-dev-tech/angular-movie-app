@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { JsonCollection } from './json-collection.ts';
 import type { LocalizedMovieDetail, MovieDetail } from './types.ts';
+import { keysFromEnv } from './env-keys.ts';
 import { noDashes } from './text.ts';
 
 /** Translates English text to Dutch. */
@@ -41,10 +42,64 @@ export class DeepLTranslator implements Translator {
       },
       body: JSON.stringify({ text: texts, source_lang: 'EN', target_lang: 'NL' }),
     });
-    if (!res.ok) throw new Error(`DeepL answered HTTP ${res.status}`);
+    if (!res.ok) throw new DeepLError(res.status);
     const body = (await res.json()) as { translations: { text: string }[] };
     return body.translations.map((t) => t.text);
   }
+}
+
+/** An error answer from DeepL, with its HTTP status. */
+export class DeepLError extends Error {
+  readonly status: number;
+
+  constructor(status: number) {
+    super(`DeepL answered HTTP ${status}`);
+    this.status = status;
+  }
+}
+
+/**
+ * Several DeepL keys, used in order: when a key's monthly quota is used up (HTTP 456) or the
+ * key is refused (403), it rests and the next one translates. Any other failure is passed on
+ * (the localizer then keeps the English text).
+ */
+export class RotatingTranslator implements Translator {
+  readonly name = 'DeepL' as const;
+  private readonly resting = new Map<Translator, number>();
+  private readonly translators: Translator[];
+  private readonly now: () => number;
+
+  constructor(translators: Translator[], now: () => number = Date.now) {
+    this.translators = translators;
+    this.now = now;
+  }
+
+  async translate(texts: string[]): Promise<string[]> {
+    let lastError: unknown = new Error('No DeepL key available');
+    for (const translator of this.translators) {
+      if ((this.resting.get(translator) ?? 0) > this.now()) continue;
+      try {
+        return await translator.translate(texts);
+      } catch (err) {
+        const status = err instanceof DeepLError ? err.status : 0;
+        if (status !== 456 && status !== 403) throw err;
+        // Out of quota: a day (the quota is monthly, so it is simply tried again daily).
+        this.resting.set(translator, this.now() + (status === 456 ? 86_400_000 : 3_600_000));
+        lastError = err;
+      }
+    }
+    throw lastError;
+  }
+}
+
+/**
+ * A translator for the DeepL keys in the environment (DEEPL_API_KEY, DEEPL_API_KEY_1, ...),
+ * or undefined when there are none: then plots stay in English.
+ */
+export function deeplFromEnv(env: Record<string, string | undefined>): Translator | undefined {
+  const keys = keysFromEnv(env, 'DEEPL_API_KEY');
+  if (keys.length === 0) return undefined;
+  return new RotatingTranslator(keys.map((apiKey) => new DeepLTranslator({ apiKey })));
 }
 
 interface CachedTranslation {
