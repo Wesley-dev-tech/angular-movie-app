@@ -5,21 +5,28 @@
       <span class="wordmark">Film<span>kompas</span></span>
     </a>
 
-    <nav class="nav" aria-label="Hoofdmenu">
+    <!--
+      Touch: one drop of liquid glass (.nav-glass) that you slide from button to button with
+      a finger, see brand/nav-glass.ts. The links are not draggable, so a slide never starts
+      dragging a link instead.
+    -->
+    <nav #nav class="nav" aria-label="Hoofdmenu">
+      <span class="nav-glass" aria-hidden="true"></span>
       <a
         routerLink="/"
         routerLinkActive="active"
         [routerLinkActiveOptions]="{ exact: true }"
+        draggable="false"
         (click)="goHome()"
       >
         <app-icon name="home" size="16px" />
         <span class="label">Home</span>
       </a>
-      <a routerLink="/favorieten" routerLinkActive="active">
+      <a routerLink="/favorieten" routerLinkActive="active" draggable="false">
         <app-icon name="heart-outline" size="18px" />
         <span class="label">Favorieten</span>
       </a>
-      <a routerLink="/scores" routerLinkActive="active">
+      <a routerLink="/scores" routerLinkActive="active" draggable="false">
         <app-icon name="star-outline" size="18px" />
         <span class="label">Scores</span>
       </a>

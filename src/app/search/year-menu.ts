@@ -181,6 +181,11 @@ let nextId = 0;
         box-shadow: var(--glass-shadow);
       }
     }
+    /* Touch: the same highlight under a finger (brand/touch-highlight.ts). */
+    .trigger[data-touch] .lead {
+      background: var(--glass-bg);
+      box-shadow: var(--glass-shadow);
+    }
     .trigger.is-set .lead {
       color: var(--accent);
     }
@@ -211,6 +216,10 @@ let nextId = 0;
       .trigger:hover .chevron {
         color: var(--text);
       }
+    }
+    /* Touch: the same highlight under a finger (brand/touch-highlight.ts). */
+    .trigger[data-touch] .chevron {
+      color: var(--text);
     }
     .trigger[aria-expanded='true'] .chevron {
       rotate: -90deg;
@@ -279,6 +288,15 @@ let nextId = 0;
         backdrop-filter: var(--glass-blur);
         color: var(--text);
       }
+    }
+    /* Touch: the same highlight under a finger (brand/touch-highlight.ts). */
+    .option[data-touch],
+    .year[data-touch] {
+      background: var(--glass-bg);
+      box-shadow: var(--glass-shadow);
+      -webkit-backdrop-filter: var(--glass-blur);
+      backdrop-filter: var(--glass-blur);
+      color: var(--text);
     }
     .option:focus-visible,
     .year:focus-visible {
@@ -419,6 +437,15 @@ let nextId = 0;
           box-shadow: none;
         }
       }
+      /* Touch: the same highlight under a finger (brand/touch-highlight.ts). */
+      .trigger[data-touch] {
+        background: var(--glass-bg);
+        box-shadow: var(--glass-shadow);
+      }
+      .trigger[data-touch] .lead {
+        background: none;
+        box-shadow: none;
+      }
       .trigger.is-set::after {
         content: '';
         position: absolute;
@@ -474,6 +501,12 @@ let nextId = 0;
         box-shadow: var(--glass-shadow);
         color: #fefae0;
       }
+    }
+    /* Touch: the same highlight under a finger (brand/touch-highlight.ts). */
+    .clear[data-touch] {
+      background: var(--glass-bg);
+      box-shadow: var(--glass-shadow);
+      color: #fefae0;
     }
     @media (max-width: 760px) {
       :host {

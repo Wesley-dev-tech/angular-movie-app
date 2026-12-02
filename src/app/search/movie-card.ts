@@ -40,6 +40,7 @@ import { RatingsStore } from '../ratings/ratings.store';
     '[style.--i]': 'index()',
     // No poster (or it failed to load): the card is hidden, see styles.css.
     '[class.no-poster]': '!posterUrl()',
+    '[class.bare]': '!info()',
     '(mouseenter)': 'prefetch.target.set(movie().imdbId)',
     '(focusin)': 'prefetch.target.set(movie().imdbId)',
     '(mouseleave)': 'prefetch.target.set(undefined)',
@@ -47,7 +48,11 @@ import { RatingsStore } from '../ratings/ratings.store';
   template: `
     @let m = movie();
     <article class="frame">
-      <a class="card" [routerLink]="['/title', m.imdbId]" [attr.aria-label]="label()">
+      <a
+        class="card"
+        [routerLink]="link() ? ['/title', m.imdbId] : null"
+        [attr.aria-label]="label()"
+      >
         <div class="poster">
           @if (posterUrl(); as src) {
             <app-poster-image [src]="src" (failed)="posterFailed.set(true)" />
@@ -119,8 +124,15 @@ import { RatingsStore } from '../ratings/ratings.store';
         transform: translateY(-6px);
       }
       .frame:hover .card {
-        box-shadow: 0 28px 50px -20px rgb(14 19 8 / 0.95);
+        box-shadow: var(--lift-shadow);
       }
+    }
+    /* Touch: the same highlight under a finger (brand/touch-highlight.ts). */
+    .frame[data-touch] {
+      transform: translateY(-6px);
+    }
+    .frame[data-touch] .card {
+      box-shadow: var(--lift-shadow);
     }
 
     /* The card is just the poster: no separate info area, so it is never taller than it. */
@@ -160,6 +172,11 @@ import { RatingsStore } from '../ratings/ratings.store';
         transform: scale(1.06);
         filter: brightness(1.16);
       }
+    }
+    /* Touch: the same highlight under a finger (brand/touch-highlight.ts). */
+    .frame[data-touch] app-poster-image {
+      transform: scale(1.06);
+      filter: brightness(1.16);
     }
     /* No poster: icon and label centred in the part between the chips and the info band. */
     .placeholder {
@@ -330,6 +347,16 @@ import { RatingsStore } from '../ratings/ratings.store';
       font-size: 0.85em;
     }
 
+    /*
+     * Poster only (:host(.bare), the big poster on a title's own page): no type chip, no band
+     * with title, year and score, no heart. The whole picture shows, to the bottom edge.
+     */
+    :host(.bare) .type,
+    :host(.bare) .info,
+    :host(.bare) .actions {
+      display: none;
+    }
+
     /* Heart top-right, on the same inset as the rest (+1px for the card border). */
     .actions {
       position: absolute;
@@ -363,6 +390,14 @@ export class MovieCard {
   readonly rating = input<number | null>(null);
   /** Position in a list, used to stagger the fade-in. */
   readonly index = input(0);
+  /** False on the title's own page: the same card, but it does not link anywhere. */
+  readonly link = input(true);
+  /**
+   * False on the title's own page, where all of it stands beside the poster: only the poster,
+   * without the type chip, the band with title, year and score, and the heart. It keeps its
+   * shape and its highlight.
+   */
+  readonly info = input(true);
 
   /** The user's own score (0 = not rated). */
   protected readonly myStars = computed(

@@ -66,6 +66,10 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
         rotate: 395deg;
       }
     }
+    /* Touch: the same highlight under a finger (brand/touch-highlight.ts). */
+    :host([data-touch]) .needle {
+      rotate: 395deg;
+    }
     :host(.spinning) .needle {
       animation: seek 1.1s cubic-bezier(0.45, 0, 0.55, 1) infinite;
     }

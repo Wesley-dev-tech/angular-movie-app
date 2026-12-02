@@ -13,7 +13,6 @@ import { Location } from '@angular/common';
 import { Router } from '@angular/router';
 import { MovieApi } from '../api/movie-api';
 import { Icon } from '../brand/icon';
-import { PosterImage } from '../brand/poster-image';
 import { FavoriteButton } from '../favorites/favorite-button';
 import { StarRating } from '../ratings/star-rating';
 import {
@@ -26,11 +25,12 @@ import {
   yearLabel,
 } from '../api/labels';
 import { ApiError, MovieDetail, MovieSummary } from '../api/movie.models';
+import { MovieCard } from '../search/movie-card';
 import { SearchStore } from '../search/search.store';
 
 @Component({
   selector: 'app-movie-detail-page',
-  imports: [Icon, PosterImage, FavoriteButton, StarRating],
+  imports: [Icon, MovieCard, FavoriteButton, StarRating],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './movie-detail-page.html',
   styleUrl: './movie-detail-page.css',
@@ -80,13 +80,6 @@ export class MovieDetailPage {
     }
     return err instanceof ApiError ? err.message : 'Er ging iets mis.';
   });
-
-  protected readonly posterFailed = linkedSignal({
-    source: () => this.head()?.poster,
-    computation: () => false,
-  });
-
-  protected readonly poster = computed(() => (this.posterFailed() ? null : this.head()?.poster));
 
   protected readonly subtitle = computed(() => {
     const d = this.detail();

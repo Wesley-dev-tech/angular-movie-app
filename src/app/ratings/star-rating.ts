@@ -6,6 +6,9 @@ import { RatingsStore, STAR_WORDS } from './ratings.store';
  * Five stars to give your own score. Hovering previews a score; clicking saves it;
  * clicking the current score again removes it. Works with the keyboard (radio group).
  *
+ * The preview is only for a mouse and the keyboard. A finger taps: there a preview would stay
+ * behind after the tap and hide the result (a removed score would still look set).
+ *
  * Size the stars with the CSS variable `--star-size` (default 30px). Each star button
  * adds padding around the star, so the touch target is bigger than the star itself.
  */
@@ -18,7 +21,7 @@ import { RatingsStore, STAR_WORDS } from './ratings.store';
       class="stars"
       role="radiogroup"
       [attr.aria-label]="'Jouw score voor ' + movie().title"
-      (mouseleave)="hover.set(0)"
+      (pointerleave)="hover.set(0)"
     >
       @for (n of [1, 2, 3, 4, 5]; track n) {
         <button
@@ -30,8 +33,8 @@ import { RatingsStore, STAR_WORDS } from './ratings.store';
           [attr.aria-checked]="n === stars()"
           [attr.aria-label]="n + (n === 1 ? ' ster' : ' sterren') + ': ' + words[n]"
           [title]="words[n]"
-          (mouseenter)="hover.set(n)"
-          (focus)="hover.set(n)"
+          (pointerenter)="previewPointer(n, $event)"
+          (focus)="previewFocus(n, $event)"
           (blur)="hover.set(0)"
           (click)="rate(n, $event)"
         >
@@ -109,6 +112,10 @@ import { RatingsStore, STAR_WORDS } from './ratings.store';
         transform: scale(1.15);
       }
     }
+    /* Touch: the same highlight under a finger (brand/touch-highlight.ts). */
+    .star[data-touch] {
+      transform: scale(1.15);
+    }
     /* Fingers need bigger targets than a mouse pointer. */
     @media (pointer: coarse) {
       :host {
@@ -158,7 +165,29 @@ export class StarRating {
     // The stars can sit inside a clickable card.
     event.preventDefault();
     event.stopPropagation();
-    if (n === this.stars()) this.store.clear(this.movie().imdbId);
-    else this.store.rate(this.movie(), n);
+    if (n === this.stars()) {
+      this.store.clear(this.movie().imdbId);
+      // Show at once that the score is gone, also while the mouse is still on the star.
+      this.hover.set(0);
+    } else {
+      this.store.rate(this.movie(), n);
+    }
+  }
+
+  /** A mouse over a star previews that score; a finger or pen does not (it taps). */
+  protected previewPointer(n: number, event: PointerEvent): void {
+    if (event.pointerType === 'mouse') this.hover.set(n);
+  }
+
+  /** Keyboard focus previews the score; focus that comes from a tap or click does not. */
+  protected previewFocus(n: number, event: FocusEvent): void {
+    const star = event.target as HTMLElement;
+    let byKeyboard = true;
+    try {
+      byKeyboard = star.matches(':focus-visible');
+    } catch {
+      // An old browser without :focus-visible: keep the preview.
+    }
+    if (byKeyboard) this.hover.set(n);
   }
 }

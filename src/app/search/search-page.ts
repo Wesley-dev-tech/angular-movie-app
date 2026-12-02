@@ -26,6 +26,16 @@ import { SearchStore } from './search.store';
 /** Oldest year in the year filter. */
 const FIRST_YEAR = 1920;
 
+/**
+ * A finger that stays on the resting search field this long (ms) is on its way to a long
+ * press: shorter than the phone's own long press (about 500 ms), longer than a tap.
+ */
+const HOLD_MS = 350;
+/** The field is set aside this long (ms) at most: by then the phone's long press has passed. */
+const HOLD_RELEASE_MS = 1200;
+/** A finger that moves further than this (px) is not holding still any more. */
+const HOLD_SLOP = 10;
+
 interface TypeOption {
   value: MediaType;
   label: string;
@@ -172,6 +182,42 @@ export class SearchPage {
   protected clear(): void {
     this.store.query.set('');
     this.searchInput().nativeElement.focus();
+  }
+
+  /**
+   * Touch screens: true while a finger stays on the resting search field. The field is then
+   * set aside (see .hold in the CSS), so the phone's long press finds nothing to act on: no
+   * magnifier, no paste menu. A tap is shorter than HOLD_MS and is left alone, and so is
+   * everything while you type (the field has the focus then).
+   */
+  protected readonly held = signal(false);
+  private holdTimer: ReturnType<typeof setTimeout> | undefined;
+  private holdFrom: { x: number; y: number } | null = null;
+
+  protected holdStart(event: TouchEvent): void {
+    this.holdEnd();
+    const touch = event.touches[0];
+    if (!touch || document.activeElement === this.searchInput().nativeElement) return;
+    this.holdFrom = { x: touch.clientX, y: touch.clientY };
+    this.holdTimer = setTimeout(() => {
+      this.held.set(true);
+      // Never leave the field set aside, also when the end of the touch does not reach us.
+      this.holdTimer = setTimeout(() => this.holdEnd(), HOLD_RELEASE_MS);
+    }, HOLD_MS);
+  }
+
+  /** A finger always trembles a little: only a real move ends the hold. */
+  protected holdMove(event: TouchEvent): void {
+    const touch = event.touches[0];
+    const from = this.holdFrom;
+    if (!touch || !from) return;
+    if (Math.hypot(touch.clientX - from.x, touch.clientY - from.y) > HOLD_SLOP) this.holdEnd();
+  }
+
+  protected holdEnd(): void {
+    clearTimeout(this.holdTimer);
+    this.holdFrom = null;
+    this.held.set(false);
   }
 
   /** A theme tile: scroll smoothly to that row (deferred rows load when they come into view). */

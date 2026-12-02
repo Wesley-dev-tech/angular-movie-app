@@ -37,8 +37,30 @@ No colour outside this palette is used in the app (only transparency and dark ti
 Liquid glass: at rest a button has **no fill**, only a hairline. The light glass layer
 (`--glass-bg`, for large panels `--glass-panel`) only appears on hover, on selection or for the
 active page. Posters have no shadow at rest; it only comes with the lift on hover.
+Large frames light up the same way, in the softer glass (`--glass-panel`): the spotlight
+(In de kijker), the search bar, the score strip and the details on the detail page, the star bar
+under a poster and the empty states and messages (Nog geen favorieten, Geen titels gevonden, ...).
+A new frame only needs the attribute `data-glass` (or `data-glass="lift"` if it should also lift);
+the rules are in `src/styles.css`. The big poster on the detail page is the same card as in the
+rows, but poster only (`<app-movie-card [link]="false" [info]="false">`, without chip, band and
+heart): same shape, same highlight, same shadow (only while it is lifted).
+
+Touch screens: what a mouse gets on hover, a finger gets for as long as it touches the screen,
+also while scrolling and on a long press; the highlight follows the finger and stays for a moment
+after you let go. The element under the finger then carries `data-touch`
+(`src/app/brand/touch-highlight.ts`); every hover rule therefore has a twin with `[data-touch]`
+right below it. If you write a new hover rule, add that twin. On a touch screen a long press does
+nothing but show that highlight: selecting text and the phone's own menus are switched off
+(`src/styles.css`), except in the search field while you type. In the header menu you slide the
+glass from button to button with a finger (`src/app/brand/nav-glass.ts`).
 
 All colours are CSS variables in `src/styles.css` (`--midnight`, `--orange`, ...).
+
+Shadows are subtle and soft and always follow the rounded shape of what casts them. There are
+three, as variables in `src/styles.css`: `--shadow-soft` (under glass buttons), `--shadow` (under
+floating panels) and `--lift-shadow` (under a poster, tile or frame that lifts). They are small on
+purpose: under a poster in a scrolling row there is only about 22px of room, and a shadow that
+reaches further is cut off there in a straight, hard line.
 
 ## Typography
 

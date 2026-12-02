@@ -75,6 +75,13 @@ h1 em {
     backdrop-filter: var(--glass-blur);
   }
 }
+/* Touch: the same highlight under a finger (brand/touch-highlight.ts). */
+.search-panel[data-touch] {
+  background: var(--glass-panel);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
 
 .search-panel:focus-within {
   border-color: rgb(254 250 224 / 0.38);
@@ -109,17 +116,27 @@ h1 em {
 
 /* Title field: [icon][input][spinner or clear]. */
 .field-query {
+  --lead-pad: 1.4rem; /* the space in front of the magnifier */
   flex: 1;
   min-width: 0;
   gap: 0.75rem;
-  padding-inline: 1.4rem 0.6rem;
+  padding-inline: var(--lead-pad) 0.6rem;
 }
 
+/*
+ * The field starts at the left edge of the bar and lies under the magnifier too (negative
+ * margin, the same amount as padding, so the text starts where it always did). A tap on the
+ * magnifier is therefore a tap on the field itself: the browser puts the cursor in it, at
+ * the start of the text. (A label that focused the field left the cursor of an iPhone
+ * hanging next to the magnifier.)
+ */
 .field-query input {
+  --under: calc(var(--lead-pad) + var(--icon-btn) + 0.75rem);
   flex: 1;
   min-width: 0;
   height: var(--bar-h);
-  padding: 0;
+  margin-left: calc(-1 * var(--under));
+  padding: 0 0 0 var(--under);
   border: 0;
   background: none;
   font-size: 1.05rem;
@@ -137,14 +154,14 @@ h1 em {
   display: none;
 }
 
-/* The magnifier in a liquid glass circle; it lights up on hover and while typing. A click
-   on it focuses the search field (it is a label for the input). */
+/* The magnifier in a liquid glass circle; it lights up on hover and while typing. It lies on
+   top of the field and lets every click and tap through to it (pointer-events: none). */
 .field-query .lead {
+  position: relative;
+  z-index: 1;
   display: grid;
   flex: none;
   place-items: center;
-  pointer-events: auto;
-  cursor: pointer;
   box-sizing: border-box;
   width: var(--icon-btn);
   height: var(--icon-btn);
@@ -169,6 +186,21 @@ h1 em {
     background: var(--glass-bg);
     box-shadow: var(--glass-shadow);
   }
+}
+/* Touch: the same highlight under a finger (brand/touch-highlight.ts). */
+.field-query[data-touch] .lead {
+  background: var(--glass-bg);
+  box-shadow: var(--glass-shadow);
+}
+
+/*
+ * Touch screens: a finger that stays on the resting field (a long press) gets no magnifier
+ * or paste menu from the phone. The field is set aside for that moment (.hold, see
+ * search-page.ts); a tap is untouched, so the cursor lands where the phone puts it. While
+ * you type, a long press in the field works as usual (select, paste).
+ */
+.field-query.hold input {
+  pointer-events: none;
 }
 
 /* Always reserved, so the text does not jump when the spinner or ✕ appears. */
@@ -203,6 +235,12 @@ h1 em {
     box-shadow: var(--glass-shadow);
     color: #fefae0;
   }
+}
+/* Touch: the same highlight under a finger (brand/touch-highlight.ts). */
+.clear[data-touch] {
+  background: var(--glass-bg);
+  box-shadow: var(--glass-shadow);
+  color: #fefae0;
 }
 
 .clear:focus-visible {
@@ -264,6 +302,10 @@ h1 em {
     color: var(--text);
   }
 }
+/* Touch: the same highlight under a finger (brand/touch-highlight.ts). */
+.field-select[data-touch] .chevron {
+  color: var(--text);
+}
 
 /* A filter that is switched on: white text, orange icon. */
 .field-select.is-set select {
@@ -321,8 +363,13 @@ h1 em {
 @media (hover: hover) {
   .theme-tile:hover {
     transform: translateY(-6px);
-    box-shadow: 0 28px 50px -20px rgb(14 19 8 / 0.95);
+    box-shadow: var(--lift-shadow);
   }
+}
+/* Touch: the same highlight under a finger (brand/touch-highlight.ts). */
+.theme-tile[data-touch] {
+  transform: translateY(-6px);
+  box-shadow: var(--lift-shadow);
 }
 
 .theme-art {
@@ -341,6 +388,11 @@ h1 em {
     transform: scale(1.06);
     filter: brightness(1.16);
   }
+}
+/* Touch: the same highlight under a finger (brand/touch-highlight.ts). */
+.theme-tile[data-touch] .theme-art {
+  transform: scale(1.06);
+  filter: brightness(1.16);
 }
 
 /* Dark band at the bottom: badge left, name and count beside it, one line each. */
@@ -552,6 +604,15 @@ h1 em {
     color: var(--text);
   }
 }
+/* Touch: the same highlight under a finger (brand/touch-highlight.ts). */
+.pager-btn[data-touch]:not(:disabled, .current) {
+  border-color: transparent;
+  background: var(--glass-bg);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  color: var(--text);
+}
 
 /* The current page: liquid glass, the number in orange. */
 .pager-btn.current {
@@ -610,7 +671,7 @@ h1 em {
     --bar-h: 56px;
   }
   .field-query {
-    padding-left: 1.2rem;
+    --lead-pad: 1.2rem;
   }
   .field-select select {
     padding: 0 2.3rem 0 2.6rem;
@@ -640,9 +701,10 @@ h1 em {
     padding-right: 0.45rem;
   }
   .field-query {
+    --lead-pad: 1rem;
     flex: 1 1 auto;
     min-width: 0;
-    padding-inline: 1rem 0.25rem;
+    padding-inline: var(--lead-pad) 0.25rem;
   }
   .field-query input {
     font-size: 1rem; /* 16px: iOS does not zoom in on focus */

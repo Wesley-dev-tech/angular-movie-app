@@ -65,6 +65,7 @@
    * them: the space around Home, Favorieten and Scores is identical, and the pill keeps one
    * fixed width whichever page is active (nothing in it changes size on a click).
    */
+  position: relative; /* the sliding glass (.nav-glass) is placed inside the pill */
   display: flex;
   flex: none;
   gap: var(--nav-pad);
@@ -75,6 +76,8 @@
   box-shadow: var(--glass-rest-shadow);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
+  /* A finger on the menu slides the glass; it does not scroll or zoom the page. */
+  touch-action: none;
 }
 
 .nav a {
@@ -92,6 +95,11 @@
   line-height: 1;
   white-space: nowrap;
   text-decoration: none;
+  /* A finger that holds or slides: no link preview, no text selection, no grey flash. */
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
   transition:
     color 0.2s,
     background 0.2s;
@@ -124,6 +132,49 @@
 }
 
 .nav a.active app-icon {
+  color: var(--orange);
+}
+
+/*
+ * ── touch: one drop of liquid glass that slides with the finger ──
+ * Moved by brand/nav-glass.ts; hidden at rest. It is the same glass as the current page's
+ * own (.nav a.active), so swapping the two when the slide starts and ends is invisible.
+ */
+.nav-glass {
+  position: absolute;
+  top: var(--nav-pad);
+  left: 0;
+  height: var(--item-h);
+  border-radius: 999px;
+  background: var(--glass-bg);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* While sliding, the glass is the only highlight: the buttons themselves carry none. */
+.nav[data-sliding] a,
+.nav[data-sliding] a.active {
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  color: var(--text-muted);
+}
+
+.nav[data-sliding] a.active app-icon {
+  color: inherit;
+}
+
+/* The button under the glass looks like the current page: cream text, copper icon. */
+.nav[data-sliding] a[data-lit] {
+  color: var(--text);
+}
+
+.nav[data-sliding] a[data-lit] app-icon {
   color: var(--orange);
 }
 
@@ -229,14 +280,15 @@ main:focus {
   }
   /*
    * Phones: brand line and copyright centred, one under the other. The bottom keeps room
-   * for the round back-to-top button (--icon-btn + its 14px margin), so it never covers the text.
+   * for the round back-to-top button (--to-top-touch + its 14px margin), so it never covers
+   * the text.
    */
   .footer-inner {
     flex-direction: column;
     align-items: center;
     gap: 0.6rem;
     padding-top: 1.5rem;
-    padding-bottom: calc(var(--icon-btn) + 0.875rem + 1rem + env(safe-area-inset-bottom));
+    padding-bottom: calc(var(--to-top-touch) + 0.875rem + 1rem + env(safe-area-inset-bottom));
     text-align: center;
   }
   .footer-brand {

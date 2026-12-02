@@ -38,7 +38,7 @@ const SHOW_AFTER_PX = 400;
       z-index: 40;
       display: grid;
       place-items: center;
-      /* A round icon button like every other one: --icon-btn, the arrow 15px. */
+      /* A round icon button like every other one: --icon-btn, the arrow 15px (phones: below). */
       width: var(--icon-btn);
       height: var(--icon-btn);
       font-size: 15px;
@@ -50,7 +50,7 @@ const SHOW_AFTER_PX = 400;
       box-shadow:
         inset 0 0 0 1px rgb(188 108 37 / 0.35),
         inset 0 1px 0 rgb(254 250 224 / 0.3),
-        0 10px 24px -10px rgb(14 19 8 / 0.7);
+        var(--shadow-soft);
       -webkit-backdrop-filter: var(--glass-blur);
       backdrop-filter: var(--glass-blur);
       color: var(--orange);
@@ -73,21 +73,43 @@ const SHOW_AFTER_PX = 400;
         box-shadow:
           inset 0 0 0 1px rgb(188 108 37 / 0.55),
           inset 0 1px 0 rgb(254 250 224 / 0.45),
-          0 10px 24px -10px rgb(14 19 8 / 0.7);
+          var(--shadow-soft);
         color: #fefae0;
       }
     }
-    .to-top:active {
+    /* Touch: the same highlight under a finger (brand/touch-highlight.ts). */
+    .to-top[data-touch] {
+      background: rgb(188 108 37 / 0.26);
+      box-shadow:
+        inset 0 0 0 1px rgb(188 108 37 / 0.55),
+        inset 0 1px 0 rgb(254 250 224 / 0.45),
+        var(--shadow-soft);
+      color: #fefae0;
+    }
+    .to-top:active,
+    .to-top[data-touch] {
       transform: scale(0.94);
     }
     .to-top app-icon {
       filter: drop-shadow(0 1px 1px rgb(14 19 8 / 0.25));
     }
-    /* Phones: a bit smaller and closer to the edge, clear of the home bar. */
+    /* Phones: closer to the edge, clear of the home bar. */
     @media (max-width: 560px) {
       .to-top {
         right: max(0.875rem, env(safe-area-inset-right));
         bottom: max(0.875rem, calc(env(safe-area-inset-bottom) + 0.5rem));
+      }
+    }
+    /*
+     * Phones and other touch screens: clearly bigger (--to-top-touch, 52px against the 44px
+     * header menu), so it is in proportion with the posters it floats over and easy to hit
+     * with a thumb. The arrow grows along.
+     */
+    @media (max-width: 560px), (pointer: coarse) {
+      .to-top {
+        width: var(--to-top-touch);
+        height: var(--to-top-touch);
+        font-size: 22px;
       }
     }
     @media (prefers-reduced-motion: reduce) {

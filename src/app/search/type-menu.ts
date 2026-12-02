@@ -237,6 +237,12 @@ let nextId = 0;
         box-shadow: var(--glass-shadow);
       }
     }
+    /* Touch: the same highlight under a finger (brand/touch-highlight.ts). */
+    .trigger[data-touch] .lead,
+    .trigger[data-touch] .mini {
+      background: var(--glass-bg);
+      box-shadow: var(--glass-shadow);
+    }
 
     :host(.is-set) .lead {
       color: var(--orange);
@@ -278,6 +284,10 @@ let nextId = 0;
       .trigger:hover .chevron {
         color: var(--text);
       }
+    }
+    /* Touch: the same highlight under a finger (brand/touch-highlight.ts). */
+    .trigger[data-touch] .chevron {
+      color: var(--text);
     }
 
     :host(.is-open) .chevron {
@@ -382,6 +392,13 @@ let nextId = 0;
         backdrop-filter: var(--glass-blur);
       }
     }
+    /* Touch: the same highlight under a finger (brand/touch-highlight.ts). */
+    .option[data-touch] {
+      background: var(--glass-bg);
+      box-shadow: var(--glass-shadow);
+      -webkit-backdrop-filter: var(--glass-blur);
+      backdrop-filter: var(--glass-blur);
+    }
 
     .option:focus-visible {
       outline: 2px solid var(--orange);
@@ -429,6 +446,10 @@ let nextId = 0;
       .option:hover .badge {
         color: var(--orange);
       }
+    }
+    /* Touch: the same highlight under a finger (brand/touch-highlight.ts). */
+    .option[data-touch] .badge {
+      color: var(--orange);
     }
 
     /* Desktop: a steady width, so the bar does not jump when the choice changes. */
@@ -505,6 +526,18 @@ let nextId = 0;
           box-shadow: none;
         }
       }
+      /* Touch: the same highlight under a finger (brand/touch-highlight.ts). */
+      .trigger[data-touch],
+      .trigger[data-touch] .lead,
+      .trigger[data-touch] .mini {
+        background: var(--glass-bg);
+        box-shadow: var(--glass-shadow);
+      }
+      .trigger[data-touch] .lead,
+      .trigger[data-touch] .mini {
+        background: none;
+        box-shadow: none;
+      }
       :host(.is-set) .trigger::after {
         content: '';
         position: absolute;
@@ -578,6 +611,12 @@ let nextId = 0;
         box-shadow: var(--glass-shadow);
         color: #fefae0;
       }
+    }
+    /* Touch: the same highlight under a finger (brand/touch-highlight.ts). */
+    .clear[data-touch] {
+      background: var(--glass-bg);
+      box-shadow: var(--glass-shadow);
+      color: #fefae0;
     }
     @media (max-width: 760px) {
       :host {

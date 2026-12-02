@@ -64,13 +64,22 @@ import { FavoritesStore } from './favorites.store';
         background 0.2s,
         border-color 0.2s;
     }
-    /* Hover: liquid glass, like every highlight in the app. */
+    /*
+     * Hover: liquid glass, like every highlight in the app. Only the saved heart on a poster
+     * keeps its solid orange (it shrinks a little when pressed, see .icon:active).
+     */
     @media (hover: hover) {
-      button:hover:not(.on) {
+      button:hover:not(.icon.on) {
         border-color: transparent;
         background: var(--glass-bg);
         box-shadow: var(--glass-shadow);
       }
+    }
+    /* Touch: the same highlight under a finger (brand/touch-highlight.ts). */
+    button[data-touch]:not(.icon.on) {
+      border-color: transparent;
+      background: var(--glass-bg);
+      box-shadow: var(--glass-shadow);
     }
     .icon {
       width: var(--icon-btn);
@@ -85,7 +94,8 @@ import { FavoritesStore } from './favorites.store';
       inset: -4px;
       border-radius: 50%;
     }
-    .icon:active {
+    .icon:active,
+    .icon[data-touch] {
       transform: scale(0.9);
     }
     .full {
@@ -103,7 +113,8 @@ import { FavoritesStore } from './favorites.store';
       line-height: 1.2;
       text-align: center;
     }
-    .full:active {
+    .full:active,
+    .full[data-touch] {
       transform: scale(0.97);
     }
     /* The label always stays on one line (where two buttons do not fit, they stack). */

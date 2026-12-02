@@ -37,6 +37,20 @@ writeFileSync(
 writeFileSync(`${fn}/package.json`, JSON.stringify({ type: 'module' }));
 
 // 3. Routes.
+/*
+ * The API keys are set for the live site. A test branch (a Vercel "preview" deployment)
+ * that has no OMDB_API_KEY of its own cannot start the function, so the app would load no
+ * titles at all. Such a preview borrows the API of the live site instead: /api/* is passed
+ * on to it. Give the Preview environment its own key in Vercel and it uses its own function
+ * again (needed to try out changes to the server on a branch).
+ */
+const LIVE_SITE = 'https://filmkompas.vercel.app';
+const borrowLiveApi = !process.env.OMDB_API_KEY && process.env.VERCEL_ENV !== 'production';
+const apiRoute = borrowLiveApi
+  ? { src: '^/api(/.*)?$', dest: `${LIVE_SITE}/api$1` }
+  : { src: '^/api(?:/.*)?$', dest: '/api' };
+console.log(borrowLiveApi ? `\nNo OMDB_API_KEY here: /api goes to ${LIVE_SITE}` : '\n/api: own function');
+
 writeFileSync(
   `${out}/config.json`,
   JSON.stringify(
@@ -45,7 +59,7 @@ writeFileSync(
       routes: [
         // The service worker and its manifest must never be cached, or updates stall.
         { src: '^/(ngsw-worker\\.js|ngsw\\.json|safety-worker\\.js)$', headers: { 'cache-control': 'no-cache' }, continue: true },
-        { src: '^/api(?:/.*)?$', dest: '/api' },
+        apiRoute,
         { handle: 'filesystem' },
         // Angular routes (/title/..., /favorieten, /scores): the app handles them.
         { src: '^/(.*)$', dest: '/index.html' },

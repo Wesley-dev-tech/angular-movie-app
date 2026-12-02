@@ -37,6 +37,13 @@
     color: #fefae0;
   }
 }
+/* Touch: the same highlight under a finger (brand/touch-highlight.ts). */
+.back[data-touch] {
+  border-color: transparent;
+  background: var(--glass-bg);
+  box-shadow: var(--glass-shadow);
+  color: #fefae0;
+}
 
 /* ── layout ───────────────────────────────────────────────── */
 /*
@@ -67,17 +74,25 @@
   grid-area: poster;
   align-self: start;
   aspect-ratio: 2 / 3;
-  overflow: hidden;
+  /* For the placeholder and the skeleton; the card inside brings its own rounded corners. */
   border-radius: var(--radius);
-  background: var(--bg-solid);
-  /* No drop shadow behind posters at rest (same rule as the cards). */
-  animation: fade-up 0.6s ease both;
+}
+
+/*
+ * The poster is the same card as in the rows (search/movie-card.ts), so it looks and lights
+ * up exactly the same. A card without a picture hides itself in a row (styles.css); here it
+ * stays, with its own "Geen poster" picture.
+ */
+.poster app-movie-card.no-poster {
+  display: block;
 }
 
 .placeholder {
   display: grid;
   place-items: center;
   height: 100%;
+  border-radius: inherit;
+  background: var(--bg-solid);
   padding: 1.5rem;
   font-size: 2rem;
   text-align: center;
@@ -213,15 +228,24 @@ h1 {
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
+  text-align: center;
 }
 
-/* Stars and their label side by side, never on two lines. */
+/*
+ * Caption, stars and the word for the score (Slecht ... Geweldig) one under the other, each
+ * centred: the five stars sit exactly in the middle of the section, whatever the word is.
+ */
 .mine app-star-rating {
+  flex-direction: column;
   flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.3rem;
 }
 
 .caption {
   margin: 0;
+  /* Letter-spacing also adds space after the last letter: the same in front centres the word. */
+  padding-left: 0.14em;
   color: var(--text-dim);
   font-size: 0.72rem;
   font-weight: 700;
@@ -364,6 +388,10 @@ h1 {
   .link-btn:hover {
     text-decoration: underline;
   }
+}
+/* Touch: the same highlight under a finger (brand/touch-highlight.ts). */
+.link-btn[data-touch] {
+  text-decoration: underline;
 }
 
 /* ── details ──────────────────────────────────────────────── */
@@ -514,6 +542,33 @@ dd {
 @container detail (min-width: 760px) {
   .scorebar:has(> .rating:nth-child(3)) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+/*
+ * Sections one under the other (phones): the score badges stand in one column and the texts
+ * beside them start on one line, so IMDb, Metascore and the rest line up exactly. The two
+ * columns are as wide as their widest badge and text, and sit centred in the strip. Each
+ * section borrows the strip's columns (subgrid), that is what keeps them in line.
+ */
+@supports (grid-template-columns: subgrid) {
+  @container detail (width < 440px) {
+    .scorebar {
+      grid-template-columns: minmax(0, 1fr) auto auto minmax(0, 1fr);
+    }
+    .cell {
+      grid-column: 1 / -1;
+    }
+    .cell.rating {
+      display: grid;
+      grid-template-columns: subgrid;
+    }
+    .cell.rating > :first-child {
+      grid-column: 2;
+      justify-self: center;
+    }
+    .cell.rating > .score-text {
+      grid-column: 3;
+    }
   }
 }
 /* Everything in one row: 2 sections from 560px, 3 from 820px (Jouw score needs 271px). */

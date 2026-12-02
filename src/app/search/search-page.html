@@ -19,12 +19,15 @@
       On phones the title gets its own row and the two filters share the row below.
     -->
     <form class="search-panel" role="search" (submit)="$event.preventDefault()">
-      <div class="field field-query">
+      <div class="field field-query" [class.hold]="held()">
         <label for="q" class="visually-hidden">Zoek een titel</label>
-        <!-- A click on the magnifier puts the cursor in the field: start typing at once. -->
-        <label for="q" class="lead" aria-hidden="true">
+        <!--
+          The field itself lies under the magnifier (see the CSS), so a click or tap on the
+          magnifier lands on the field and puts the cursor in it: start typing at once.
+        -->
+        <span class="lead" aria-hidden="true">
           <app-icon name="search" size="16px" />
-        </label>
+        </span>
         <input
           #searchInput
           id="q"
@@ -37,6 +40,10 @@
           [value]="store.query()"
           (input)="setQuery(searchInput.value)"
           (keydown.escape)="clear()"
+          (touchstart)="holdStart($event)"
+          (touchmove)="holdMove($event)"
+          (touchend)="holdEnd()"
+          (touchcancel)="holdEnd()"
         />
         <span class="trail">
           @if (store.loading()) {
@@ -181,7 +188,7 @@
     </div>
 
     @if (error) {
-      <div class="message" role="alert">
+      <div class="message" data-glass="lift" role="alert">
         @switch (error.code) {
           @case ('TOO_MANY_RESULTS') {
             <app-icon class="message-icon" name="ph-film-strip" size="3rem" />
@@ -210,7 +217,7 @@
         }
       </ul>
     } @else if (page && page.items.length === 0) {
-      <div class="message">
+      <div class="message" data-glass="lift">
         <app-icon class="message-icon" name="ph-magnifying-glass" size="3rem" />
         <h3>Geen titels gevonden</h3>
         @if (store.mode() === 'theme') {

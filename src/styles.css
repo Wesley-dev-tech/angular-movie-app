@@ -42,7 +42,19 @@
 
   --radius: 22px;
   --radius-sm: 14px;
-  --shadow: 0 20px 45px -20px rgb(14 19 8 / 0.85);
+  /*
+   * Shadows: subtle and soft, and always the rounded shape of what casts them. They are
+   * small on purpose: a lifted poster in a scrolling row has about 22px of room below it,
+   * and a shadow that reaches further is cut off there in a straight, hard line.
+   *   --shadow-soft  under glass controls (buttons, the header menu, back to top)
+   *   --shadow       under floating panels (the menus)
+   *   --lift-shadow  under a poster, tile or frame while it is lifted (hover, finger)
+   * No poster has a shadow at rest, the big one on a title's page included: it gets the
+   * same --lift-shadow as every other poster while it is lifted.
+   */
+  --shadow-soft: 0 8px 20px -12px rgb(14 19 8 / 0.5);
+  --shadow: 0 14px 30px -16px rgb(14 19 8 / 0.55);
+  --lift-shadow: 0 16px 24px -14px rgb(14 19 8 / 0.6);
 
   /*
    * Button sizes, taken from the header menu: pill-shaped buttons and button groups are
@@ -50,6 +62,8 @@
    */
   --btn-h: 44px;
   --icon-btn: 34px;
+  /* The floating back-to-top button on phones and touch screens: a size for a thumb. */
+  --to-top-touch: 52px;
 
   /*
    * Liquid glass: THE highlight of the app (selected and hovered items), like iOS. A
@@ -59,7 +73,7 @@
   --glass-bg: rgb(254 250 224 / 0.16);
   --glass-shadow:
     inset 0 0 0 1px rgb(254 250 224 / 0.28), inset 0 1px 0 rgb(254 250 224 / 0.5),
-    0 10px 28px -12px rgb(14 19 8 / 0.75);
+    var(--shadow-soft);
   /*
    * At rest a glass button has NO fill: only a hairline edge so it still reads as a button.
    * The light glass (--glass-bg) appears only on hover, selection or the active item.
@@ -98,6 +112,8 @@
   background: var(--bg);
   color: var(--text);
   -webkit-font-smoothing: antialiased;
+  /* No grey flash on a tap: the highlight under a finger is the app's own liquid glass. */
+  -webkit-tap-highlight-color: transparent;
 }
 
 *,
@@ -194,8 +210,17 @@ textarea {
     color: #fefae0;
   }
 }
+/* Touch: the same highlight under a finger (brand/touch-highlight.ts). */
+.btn[data-touch]:not(:disabled) {
+  border-color: transparent;
+  background: var(--glass-bg);
+  box-shadow: var(--glass-shadow);
+  color: #fefae0;
+}
 
-.btn:active:not(:disabled) {
+/* Pressed, with a mouse (:active) or a finger ([data-touch], see brand/touch-highlight.ts). */
+.btn:active:not(:disabled),
+.btn[data-touch]:not(:disabled) {
   transform: scale(0.97);
 }
 
@@ -219,6 +244,69 @@ textarea {
   backdrop-filter: var(--glass-blur);
   color: var(--text);
   font-weight: 600;
+}
+
+/*
+ * Touch screens: the app behaves like an app. A long press only shows the app's own
+ * highlight; what the phone itself would do is switched off everywhere: selecting text (and
+ * the magnifier bubble that comes with it), the preview and menu of a link or picture, and
+ * dragging a link or picture away. Only the search field keeps normal text editing.
+ * See also brand/touch-highlight.ts.
+ */
+@media (hover: none), (pointer: coarse) {
+  body {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  input,
+  textarea {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  a,
+  img {
+    -webkit-user-drag: none;
+  }
+}
+
+/*
+ * Large frames (the empty states and messages, the score strip, the details) light up as
+ * liquid glass on hover and under a finger: the softer glass for large frames, like the
+ * search bar. Put data-glass on the frame; data-glass="lift" also lifts it, like In de kijker.
+ * The html in front makes these rules win from the frame's own background in its component.
+ */
+[data-glass] {
+  transition:
+    transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1),
+    background 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+@media (hover: hover) {
+  html [data-glass]:hover {
+    border-color: transparent;
+    background: var(--glass-panel);
+    box-shadow: var(--glass-shadow);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+  }
+  html [data-glass='lift']:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--glass-shadow), var(--lift-shadow);
+  }
+}
+/* Touch: the same highlight under a finger (brand/touch-highlight.ts). */
+html [data-glass][data-touch] {
+  border-color: transparent;
+  background: var(--glass-panel);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+html [data-glass='lift'][data-touch] {
+  transform: translateY(-6px);
+  box-shadow: var(--glass-shadow), var(--lift-shadow);
 }
 
 .visually-hidden {

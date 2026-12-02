@@ -12,14 +12,14 @@
         phone:          poster | title, genres  ·  story · buttons · scores · details
     -->
     <article class="detail">
+      <!--
+        The big poster is the very same card as in the rows on the home page (same shape, same
+        highlight), but poster only: no type chip, no band with title, year and score, no
+        heart (all of that stands beside or below it here), and it is not a link.
+      -->
       <div class="poster">
-        @if (poster(); as src) {
-          <app-poster-image
-            [src]="src"
-            [alt]="'Poster van ' + h.title"
-            loading="eager"
-            (failed)="posterFailed.set(true)"
-          />
+        @if (h.poster) {
+          <app-movie-card [movie]="h" [link]="false" [info]="false" />
         } @else {
           <div class="placeholder display" aria-hidden="true">{{ h.title }}</div>
         }
@@ -78,7 +78,7 @@
 
       @if (d) {
         <!-- Score bar: one row of equal-height cells, your own score last. -->
-        <div class="scorebar">
+        <div class="scorebar" data-glass>
           @if (imdbScore(); as s) {
             <div class="cell rating">
               <span class="ring-wrap">
@@ -132,7 +132,7 @@
 
         @if (details().length) {
           <!-- Every fact on its own row: label left, value right. -->
-          <section class="panel details" aria-labelledby="details-title">
+          <section class="panel details" data-glass aria-labelledby="details-title">
             <h2 id="details-title" class="section-title">Details</h2>
             <dl class="rows">
               @for (row of details(); track row.label) {
@@ -155,7 +155,7 @@
       }
     </article>
   } @else if (errorMessage()) {
-    <div class="message" role="alert">
+    <div class="message" data-glass="lift" role="alert">
       <app-icon class="message-icon" name="ph-film-strip" size="3rem" />
       <h1>Scène zoek</h1>
       <p>{{ errorMessage() }}</p>

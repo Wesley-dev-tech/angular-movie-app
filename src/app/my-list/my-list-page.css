@@ -88,6 +88,14 @@
     color: var(--text);
   }
 }
+/* Touch: the same highlight under a finger (brand/touch-highlight.ts). */
+.segmented button[data-touch]:not(:disabled) {
+  background: var(--glass-bg);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  color: var(--text);
+}
 
 /* A score nobody has yet: visible but off. */
 .segmented button:disabled {
@@ -177,6 +185,28 @@
   border: 1px solid var(--border);
   border-radius: 999px;
   background: var(--bg-raised);
+  transition:
+    background 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+/* The bar lights up as liquid glass, like every frame. */
+@media (hover: hover) {
+  .panel.stars:hover {
+    border-color: transparent;
+    background: var(--glass-panel);
+    box-shadow: var(--glass-shadow);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+  }
+}
+/* Touch: the same highlight under a finger (brand/touch-highlight.ts). */
+.panel.stars[data-touch] {
+  border-color: transparent;
+  background: var(--glass-panel);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
 }
 
 /* ── states ───────────────────────────────────────────────── */

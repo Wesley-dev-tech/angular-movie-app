@@ -24,12 +24,18 @@
   .spotlight:hover {
     transform: translateY(-6px);
     background: var(--glass-panel);
-    box-shadow:
-      var(--glass-shadow),
-      0 28px 50px -20px rgb(14 19 8 / 0.95);
+    box-shadow: var(--glass-shadow), var(--lift-shadow);
     -webkit-backdrop-filter: var(--glass-blur);
     backdrop-filter: var(--glass-blur);
   }
+}
+/* Touch: the same highlight under a finger (brand/touch-highlight.ts). */
+.spotlight[data-touch] {
+  transform: translateY(-6px);
+  background: var(--glass-panel);
+  box-shadow: var(--glass-shadow), var(--lift-shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
 }
 
 /*
@@ -278,6 +284,13 @@ h2 {
     color: #fefae0;
   }
 }
+/* Touch: the same highlight under a finger (brand/touch-highlight.ts). */
+.nav-btn[data-touch] {
+  border-color: transparent;
+  background: var(--glass-bg);
+  box-shadow: var(--glass-shadow);
+  color: #fefae0;
+}
 
 .dots {
   display: flex;
@@ -314,6 +327,10 @@ h2 {
   .dot-btn:hover:not(.active)::before {
     transform: scale(1.35);
   }
+}
+/* Touch: the same highlight under a finger (brand/touch-highlight.ts). */
+.dot-btn[data-touch]:not(.active)::before {
+  transform: scale(1.35);
 }
 
 .dot-btn.active {

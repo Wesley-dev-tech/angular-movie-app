@@ -168,6 +168,13 @@ const DRAG_THRESHOLD = 6;
         color: #fefae0;
       }
     }
+    /* Touch: the same highlight under a finger (brand/touch-highlight.ts). */
+    .arrow[data-touch]:not(:disabled) {
+      border-color: transparent;
+      background: var(--glass-bg);
+      box-shadow: var(--glass-shadow);
+      color: #fefae0;
+    }
     .arrow:disabled {
       opacity: 0.3;
       cursor: default;
