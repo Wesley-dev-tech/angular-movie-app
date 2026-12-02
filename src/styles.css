@@ -46,15 +46,18 @@
    * Shadows: subtle and soft, and always the rounded shape of what casts them. They are
    * small on purpose: a lifted poster in a scrolling row has about 22px of room below it,
    * and a shadow that reaches further is cut off there in a straight, hard line.
-   *   --shadow-soft  under glass controls (buttons, the header menu, back to top)
+   *   --shadow-soft  under glass controls and frames (buttons, the header menu, panels)
    *   --shadow       under floating panels (the menus)
    *   --lift-shadow  under a poster, tile or frame while it is lifted (hover, finger)
+   *   --shadow-icon  under what has no box: a star, the logo, a dot, a text link
+   * Whatever lights up on hover or under a finger also gets its shadow: one of these four.
    * No poster has a shadow at rest, the big one on a title's page included: it gets the
    * same --lift-shadow as every other poster while it is lifted.
    */
-  --shadow-soft: 0 8px 20px -12px rgb(14 19 8 / 0.5);
+  --shadow-soft: 0 10px 18px -8px rgb(14 19 8 / 0.6);
   --shadow: 0 14px 30px -16px rgb(14 19 8 / 0.55);
   --lift-shadow: 0 16px 24px -14px rgb(14 19 8 / 0.6);
+  --shadow-icon: 0 3px 4px rgb(14 19 8 / 0.55);
 
   /*
    * Button sizes, taken from the header menu: pill-shaped buttons and button groups are
@@ -71,9 +74,8 @@
    * colour. Use the four lines together: background, box-shadow, backdrop-filter (+ -webkit-).
    */
   --glass-bg: rgb(254 250 224 / 0.16);
-  --glass-shadow:
-    inset 0 0 0 1px rgb(254 250 224 / 0.28), inset 0 1px 0 rgb(254 250 224 / 0.5),
-    var(--shadow-soft);
+  --glass-edge: inset 0 0 0 1px rgb(254 250 224 / 0.28), inset 0 1px 0 rgb(254 250 224 / 0.5);
+  --glass-shadow: var(--glass-edge), var(--shadow-soft);
   /*
    * At rest a glass button has NO fill: only a hairline edge so it still reads as a button.
    * The light glass (--glass-bg) appears only on hover, selection or the active item.
@@ -293,7 +295,7 @@ textarea {
   }
   html [data-glass='lift']:hover {
     transform: translateY(-6px);
-    box-shadow: var(--glass-shadow), var(--lift-shadow);
+    box-shadow: var(--glass-edge), var(--lift-shadow);
   }
 }
 /* Touch: the same highlight under a finger (brand/touch-highlight.ts). */
@@ -306,7 +308,7 @@ html [data-glass][data-touch] {
 }
 html [data-glass='lift'][data-touch] {
   transform: translateY(-6px);
-  box-shadow: var(--glass-shadow), var(--lift-shadow);
+  box-shadow: var(--glass-edge), var(--lift-shadow);
 }
 
 .visually-hidden {

@@ -24,7 +24,7 @@
   .spotlight:hover {
     transform: translateY(-6px);
     background: var(--glass-panel);
-    box-shadow: var(--glass-shadow), var(--lift-shadow);
+    box-shadow: var(--glass-edge), var(--lift-shadow);
     -webkit-backdrop-filter: var(--glass-blur);
     backdrop-filter: var(--glass-blur);
   }
@@ -33,7 +33,7 @@
 .spotlight[data-touch] {
   transform: translateY(-6px);
   background: var(--glass-panel);
-  box-shadow: var(--glass-shadow), var(--lift-shadow);
+  box-shadow: var(--glass-edge), var(--lift-shadow);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
 }
@@ -319,18 +319,21 @@ h2 {
   transition:
     width 0.3s,
     background 0.3s,
-    transform 0.2s;
+    transform 0.2s,
+    box-shadow 0.2s;
 }
 
 @media (hover: hover) {
   /* The dot grows a little: a highlight without changing a colour. */
   .dot-btn:hover:not(.active)::before {
     transform: scale(1.35);
+    box-shadow: var(--shadow-icon);
   }
 }
 /* Touch: the same highlight under a finger (brand/touch-highlight.ts). */
 .dot-btn[data-touch]:not(.active)::before {
   transform: scale(1.35);
+  box-shadow: var(--shadow-icon);
 }
 
 .dot-btn.active {

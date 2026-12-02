@@ -57,10 +57,12 @@ glass from button to button with a finger (`src/app/brand/nav-glass.ts`).
 All colours are CSS variables in `src/styles.css` (`--midnight`, `--orange`, ...).
 
 Shadows are subtle and soft and always follow the rounded shape of what casts them. There are
-three, as variables in `src/styles.css`: `--shadow-soft` (under glass buttons), `--shadow` (under
-floating panels) and `--lift-shadow` (under a poster, tile or frame that lifts). They are small on
-purpose: under a poster in a scrolling row there is only about 22px of room, and a shadow that
-reaches further is cut off there in a straight, hard line.
+four, as variables in `src/styles.css`: `--shadow-soft` (under glass buttons and frames), `--shadow`
+(under floating panels), `--lift-shadow` (under a poster, tile or frame that lifts) and
+`--shadow-icon` (under what has no box: a star, the logo, a dot, a text link). Whatever lights up
+on hover or under a finger also gets its shadow. They are small on purpose: under a poster in a
+scrolling row there is only about 22px of room, and a shadow that reaches further is cut off
+there in a straight, hard line.
 
 ## Typography
 

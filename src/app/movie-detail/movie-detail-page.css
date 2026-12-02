@@ -387,11 +387,13 @@ h1 {
 @media (hover: hover) {
   .link-btn:hover {
     text-decoration: underline;
+    text-shadow: var(--shadow-icon);
   }
 }
 /* Touch: the same highlight under a finger (brand/touch-highlight.ts). */
 .link-btn[data-touch] {
   text-decoration: underline;
+  text-shadow: var(--shadow-icon);
 }
 
 /* ── details ──────────────────────────────────────────────── */

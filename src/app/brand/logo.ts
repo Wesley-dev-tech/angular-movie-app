@@ -35,6 +35,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
       width: 100%;
       height: 100%;
       overflow: visible;
+      transition: filter 0.3s;
     }
     .ring {
       fill: rgb(254 250 224 / 0.06);
@@ -65,10 +66,16 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
       :host(:hover) .needle {
         rotate: 395deg;
       }
+      :host(:hover) svg {
+        filter: drop-shadow(var(--shadow-icon));
+      }
     }
     /* Touch: the same highlight under a finger (brand/touch-highlight.ts). */
     :host([data-touch]) .needle {
       rotate: 395deg;
+    }
+    :host([data-touch]) svg {
+      filter: drop-shadow(var(--shadow-icon));
     }
     :host(.spinning) .needle {
       animation: seek 1.1s cubic-bezier(0.45, 0, 0.55, 1) infinite;

@@ -83,7 +83,8 @@ import { RatingsStore, STAR_WORDS } from './ratings.store';
       -webkit-tap-highlight-color: transparent;
       transition:
         color 0.15s,
-        transform 0.15s;
+        transform 0.15s,
+        filter 0.15s;
     }
     .star:focus-visible {
       outline-offset: 0;
@@ -110,11 +111,13 @@ import { RatingsStore, STAR_WORDS } from './ratings.store';
     @media (hover: hover) {
       .star:hover {
         transform: scale(1.15);
+        filter: drop-shadow(var(--shadow-icon));
       }
     }
     /* Touch: the same highlight under a finger (brand/touch-highlight.ts). */
     .star[data-touch] {
       transform: scale(1.15);
+      filter: drop-shadow(var(--shadow-icon));
     }
     /* Fingers need bigger targets than a mouse pointer. */
     @media (pointer: coarse) {
