@@ -1,116 +1,117 @@
-# Filmkompas — huisstijl
+# Filmkompas - house style
 
-> **Filmkompas** · jouw kompas voor film & series
+> **Filmkompas** · your compass for films & series
 
-Filmkompas wijst je de weg naar je volgende film of serie. De stijl is warm, vriendelijk
-en zelfzeker: een nachtblauwe "kaart" met één oranje naald die de richting aangeeft.
+Filmkompas shows you the way to your next film or series. The style is warm, friendly
+and confident: a night-blue "map" with a single orange needle that points the way.
 
 ## Logo
 
-Een kompas met een naald die naar het noordoosten wijst (35°): vooruitkijkend.
-De noordpunt is **kompasoranje**, de zuidpunt **mist**.
+A compass with a needle pointing north-east (35°): looking ahead.
+The north tip is **compass orange**, the south tip **mist**.
 
-| Gebruik       | Bestand / component                                          |
-| ------------- | ------------------------------------------------------------ |
-| In de app     | `<app-logo [size]="34" />` (`src/app/brand/logo.ts`)         |
-| Laadindicator | `<app-logo [spinning]="true" />`: de naald zoekt het noorden |
-| Favicon       | `public/favicon.svg`                                         |
+| Use               | File / component                                         |
+| ----------------- | -------------------------------------------------------- |
+| In the app        | `<app-logo [size]="34" />` (`src/app/brand/logo.ts`)     |
+| Loading indicator | `<app-logo [spinning]="true" />`: the needle seeks north |
+| Favicon           | `public/favicon.svg`                                     |
 
-**Woordmerk:** `Film` in wit + `kompas` in oranje, Plus Jakarta Sans ExtraBold (800),
-letterafstand −0,035em.
+**Wordmark:** `Film` in white + `kompas` in orange, Plus Jakarta Sans ExtraBold (800),
+letter-spacing -0.035em.
 
-Niet doen: het logo vervormen, de naald recht naar boven zetten, andere kleuren dan hieronder.
+Don't: distort the logo, point the needle straight up, use colours other than the ones below.
 
-## Kleuren
+## Colours
 
-Palet van coolors.co: [606c38-283618-fefae0-dda15e-bc6c25](https://coolors.co/palette/606c38-283618-fefae0-dda15e-bc6c25).
-Er komt geen kleur buiten dit palet in de app (alleen transparantie en donkere tinten van de achtergrond).
+Palette from coolors.co: [606c38-283618-fefae0-dda15e-bc6c25](https://coolors.co/palette/606c38-283618-fefae0-dda15e-bc6c25).
+No colour outside this palette is used in the app (only transparency and dark tints of the background).
 
-| Naam     | Hex       | Rol                                                       |
-| -------- | --------- | --------------------------------------------------------- |
-| Bosgroen | `#283618` | achtergrond                                               |
-| Olijf    | `#606C38` | vlakken (met bosgroen gemengd), score goed                |
-| Room     | `#FEFAE0` | tekst, iconen, lijnen, liquid glass                       |
-| Karamel  | `#DDA15E` | kleine accenttekst (contrast), sterren, score gemengd     |
-| Koper    | `#BC6C25` | accent: actieve staat, vullingen, iconen, grote merktekst |
+| Name         | Hex       | Role                                                 |
+| ------------ | --------- | ---------------------------------------------------- |
+| Forest green | `#283618` | background                                           |
+| Olive        | `#606C38` | surfaces (mixed with forest green), good score       |
+| Cream        | `#FEFAE0` | text, icons, lines, liquid glass                     |
+| Caramel      | `#DDA15E` | small accent text (contrast), stars, mixed score     |
+| Copper       | `#BC6C25` | accent: active state, fills, icons, large brand text |
 
-Liquid glass: in rust heeft een knop **geen vulling**, alleen een haarlijn. De lichte glaslaag
-(`--glass-bg`, voor grote kaders `--glass-panel`) verschijnt pas bij hover, selectie of de
-actieve pagina. Posters hebben in rust geen schaduw; die komt pas met de lift bij hover.
+Liquid glass: at rest a button has **no fill**, only a hairline. The light glass layer
+(`--glass-bg`, for large panels `--glass-panel`) only appears on hover, on selection or for the
+active page. Posters have no shadow at rest; it only comes with the lift on hover.
 
-Alle kleuren staan als CSS-variabelen in `src/styles.css` (`--midnight`, `--orange`, …).
+All colours are CSS variables in `src/styles.css` (`--midnight`, `--orange`, ...).
 
-## Typografie
+## Typography
 
-- **Plus Jakarta Sans** (400–800) voor alles: rond, vriendelijk, goed leesbaar.
-- Titels: 800, strakke letterafstand (−0,03 tot −0,045em).
-- Tekst: 400–500, regelhoogte 1,5–1,75.
+- **Plus Jakarta Sans** (400-800) for everything: round, friendly, easy to read.
+- Titles: 800, tight letter-spacing (-0.03 to -0.045em).
+- Text: 400-500, line height 1.5-1.75.
 
-## Vormen en details
+## Shapes and details
 
-- Ronde hoeken: kaarten `22px`, kleine elementen `14px`, knoppen en chips volledig rond.
-- Zachte oranje gloed bij hover en focus (`--glow`).
-- Achtergrond: een vaag raster (de "kaart") met een oranje en een blauwe lichtvlek.
-- Iconen: altijd `<app-icon>` (zie hieronder), nooit teksttekens zoals ‹ › ✕ of emoji:
-  die zitten nooit mooi gecentreerd en zien er op elk toestel anders uit.
+- Rounded corners: cards `22px`, small elements `14px`, buttons and chips fully round.
+- Soft orange glow on hover and focus (`--glow`).
+- Background: a faint grid (the "map") with one orange and one blue patch of light.
+- Icons: always `<app-icon>` (see below), never text characters such as ‹ › ✕ or emoji:
+  they never sit nicely centred and look different on every device.
 
-## Iconen
+## Icons
 
-Eén component voor alle iconen: `<app-icon name="heart" size="20px" />`
-(`src/app/brand/icon.ts`). Iconen nemen de tekstkleur over (`currentColor`) en zijn
-decoratief (`aria-hidden`): zet de betekenis in de tekst of in een `aria-label` op de knop.
+One component for all icons: `<app-icon name="heart" size="20px" />`
+(`src/app/brand/icon.ts`). Icons take the text colour (`currentColor`) and are
+decorative (`aria-hidden`): put the meaning in the text or in an `aria-label` on the button.
 
-**Eén bron, één stijl, één kleur**
+**One source, one style, one colour**
 
-- **Phosphor Icons** (`@phosphor-icons/core` 2.1.1, MIT), gewicht **duotone**: een dunne lijn
-  met een zachte vulling van 20%. Alleen de gebruikte iconen staan in
-  `src/app/brand/phosphor.ts` (gegenereerd uit het pakket).
-- **Iconen op knoppen** (pijlen, vinkje, sluiten, zoeken, filter, kalender, menu) gebruiken het
-  gewicht **bold**: steviger en goed leesbaar waar je klikt. Duotone blijft voor de grotere
-  type- en thema-iconen in hun tegel.
-- Een "aan"-staat (bewaard hart, gegeven ster) gebruikt het gewicht **fill** van hetzelfde
-  icoon: dezelfde vorm, ingevuld.
-- Lage Landen is zelf getekend in dezelfde stijl (256-raster, lijnen van 16, ronde hoeken).
-- Alle iconen hebben dezelfde kleur: room (`--icon-color`) op dezelfde neutrale tegel
-  (`--icon-tile-bg`, `--icon-tile-border`). Alleen een geselecteerde of gehoverde optie
-  kleurt koper. Geen kleur per thema.
+- **Phosphor Icons** (`@phosphor-icons/core` 2.1.1, MIT), weight **duotone**: a thin line
+  with a soft 20% fill. Only the icons that are used are in
+  `src/app/brand/phosphor.ts` (generated from the package).
+- **Icons on buttons** (arrows, check, close, search, filter, calendar, menu) use the
+  weight **bold**: sturdier and easy to read where you click. Duotone stays for the larger
+  type and theme icons in their tile.
+- An "on" state (saved heart, given star) uses the weight **fill** of the same
+  icon: the same shape, filled in.
+- The Low Countries icon is drawn by hand in the same style (256 grid, 16 strokes, rounded corners).
+- All icons have the same colour: cream (`--icon-color`) on the same neutral tile
+  (`--icon-tile-bg`, `--icon-tile-border`). Only a selected or hovered option
+  turns copper. No colour per theme.
 
-**Maten**
+**Sizes**
 
-| Maat                | Waar                                               |
-| ------------------- | -------------------------------------------------- |
-| `1.1em` (standaard) | in een tekstregel of knop met tekst                |
-| `18–20px`           | ronde icoonknoppen (pijlen, sluiten)               |
-| `22–28px`           | themategels, lege toestanden                       |
-| `48px+`             | grote illustratieve plekken (bv. "niets gevonden") |
+| Size              | Where                                           |
+| ----------------- | ----------------------------------------------- |
+| `1.1em` (default) | in a line of text or a button with text         |
+| `18-20px`         | round icon buttons (arrows, close)              |
+| `22-28px`         | theme tiles, empty states                       |
+| `48px+`           | large illustrative spots (e.g. "nothing found") |
 
-`<app-icon>` zet elk icoon in een vierkant vak, zodat het altijd netjes in het midden van een
-knop staat.
+`<app-icon>` puts every icon in a square box, so it always sits neatly in the middle of a
+button.
 
-**Namen**
+**Names**
 
-| Naam                             | Bron (Phosphor)                     | Gebruik                      |
-| -------------------------------- | ----------------------------------- | ---------------------------- |
-| `chevron-left` / `chevron-right` | `caret-left` / `caret-right` (bold) | scrollen in rijen, carrousel |
-| `arrow-left` / `arrow-right`     | `arrow-left` / `arrow-right`        | terug, "meer info"           |
-| `arrow-up`                       | `arrow-up`                          | naar boven                   |
-| `close`                          | `x`                                 | sluiten, wissen              |
-| `search`                         | `magnifying-glass`                  | zoeken                       |
-| `external`                       | `arrow-square-out`                  | externe link (IMDb, …)       |
-| `home`                           | `house`                             | startpagina                  |
-| `heart` / `heart-outline`        | `heart` fill / bold                 | favoriet aan / uit           |
-| `star` / `star-outline`          | `star` fill / bold                  | score, beoordeling           |
-| `check`                          | `check`                             | bevestiging, gekozen         |
-| `play`                           | `play`                              | trailer, afspelen            |
-| `calendar`                       | `calendar-blank`                    | jaar, releasedatum           |
-| `filter`                         | `funnel`                            | filters                      |
-| `ph-…`                           | duotone, zelfde naam                | types, thema's, meldingen    |
-| `lowlands`                       | eigen tekening in de Phosphor-stijl | thema Lage Landen            |
+| Name                             | Source (Phosphor)                   | Use                         |
+| -------------------------------- | ----------------------------------- | --------------------------- |
+| `chevron-left` / `chevron-right` | `caret-left` / `caret-right` (bold) | scrolling in rows, carousel |
+| `arrow-left` / `arrow-right`     | `arrow-left` / `arrow-right`        | back, "more info"           |
+| `arrow-up`                       | `arrow-up`                          | to top                      |
+| `close`                          | `x`                                 | close, clear                |
+| `search`                         | `magnifying-glass`                  | search                      |
+| `external`                       | `arrow-square-out`                  | external link (IMDb, ...)   |
+| `home`                           | `house`                             | home page                   |
+| `heart` / `heart-outline`        | `heart` fill / bold                 | favourite on / off          |
+| `star` / `star-outline`          | `star` fill / bold                  | score, rating               |
+| `check`                          | `check`                             | confirmation, chosen        |
+| `play`                           | `play`                              | trailer, play               |
+| `calendar`                       | `calendar-blank`                    | year, release date          |
+| `filter`                         | `funnel`                            | filters                     |
+| `ph-...`                         | duotone, same name                  | types, themes, messages     |
+| `lowlands`                       | own drawing in the Phosphor style   | the Low Countries theme     |
 
-Een nieuw icoon nodig? Kies het op phosphoricons.com (duotone) en voeg het toe aan de lijst
-in het generatiescript, zodat `phosphor.ts` opnieuw wordt opgebouwd uit
-`@phosphor-icons/core`. Teken geen eigen iconen in een andere stijl.
+Need a new icon? Pick it on phosphoricons.com (duotone) and add it to the list
+in the generation script, so that `phosphor.ts` is rebuilt from
+`@phosphor-icons/core`. Don't draw your own icons in a different style.
 
-## Toon
+## Tone
 
-Je, kort, behulpzaam, met een knipoog naar het kompas: _"Welke kant op vanavond?"_
+Informal (the Dutch "je"), short, helpful, with a wink to the compass:
+_"Welke kant op vanavond?"_ (Which way tonight?)
