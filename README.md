@@ -2,7 +2,7 @@
 
 Your compass for films and series. Filmkompas is a film and series database as an installable web app (PWA): search while you type, browse by theme and year, keep favourites and give your own star ratings. It is built in Angular 22 with signals only (no RxJS). The app consumes its own REST API in Node and Express, and that API in turn consumes two external APIs: the [OMDb API](https://www.omdbapi.com) for the film data and the [DeepL API](https://www.deepl.com/pro-api) to translate plots and awards into Dutch. DeepL is optional: without a DeepL key the API skips it and those texts stay in English.
 
-The interface is in Dutch (nl-BE). A Dutch version of this README is in [docs/README.nl.md](docs/README.nl.md).
+The interface is in Dutch (nl-BE).
 
 **[Open the live app](https://filmkompas.vercel.app)**
 
@@ -17,7 +17,7 @@ The interface is in Dutch (nl-BE). A Dutch version of this README is in [docs/RE
 - **My lists:** separate pages for favourites and ratings, plus a back-to-top button.
 - **Installable:** add it to the home screen of an iPhone or Android phone and it opens like an app.
 
-Filmkompas is responsive and has its own house style, see [docs/huisstijl.md](docs/huisstijl.md) (in Dutch). The colour palette comes from [Coolors](https://coolors.co/palette/606c38-283618-fefae0-dda15e-bc6c25): olive, forest green, cream, caramel and copper, and no colour outside it.
+Filmkompas is responsive and has its own house style, see [docs/huisstijl.md](docs/huisstijl.md). The colour palette comes from [Coolors](https://coolors.co/palette/606c38-283618-fefae0-dda15e-bc6c25): olive, forest green, cream, caramel and copper, and no colour outside it.
 
 ## Built with
 
@@ -144,7 +144,7 @@ server/src/
   favorites.ts, ratings.ts, json-collection.ts   storage in server/data/*.json
   vercel.ts         Entry point for the Vercel function
 scripts/            Vercel build
-docs/               Dutch README and house style
+docs/               House style
 ```
 
 ## Privacy
