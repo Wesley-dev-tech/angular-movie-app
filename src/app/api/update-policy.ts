@@ -71,3 +71,41 @@ export class UpdatePolicy {
     return true;
   }
 }
+
+/*
+ * The service worker's own update can be slow on an iPhone (the app is put to sleep before it
+ * is done). So the app also compares versions itself: the server's ngsw.json names the main
+ * bundle of the newest version (main-<hash>.js), the page knows which one it runs. Different
+ * means a newer version is online; a reload then fetches it, because the page itself always
+ * comes from the network first (navigationRequestStrategy "freshness" in ngsw-config.json).
+ */
+
+/** The main bundle in the server's ngsw.json ("main-ABC123.js"), or null. */
+export function serverMain(manifest: unknown): string | null {
+  const table = (manifest as { hashTable?: Record<string, string> } | null)?.hashTable;
+  if (!table) return null;
+  const path = Object.keys(table).find((key) => /^\/main-[\w-]+\.js$/.test(key));
+  return path ? path.slice(1) : null;
+}
+
+/** The main bundle this page runs ("main-ABC123.js"), or null. */
+export function runningMain(scripts: ArrayLike<{ src: string }>): string | null {
+  for (const script of Array.from(scripts)) {
+    const name = script.src.split('/').pop()?.split('?')[0] ?? '';
+    if (/^main-[\w-]+\.js$/.test(name)) return name;
+  }
+  return null;
+}
+
+/**
+ * Is the server's version newer than the running one? Never twice for the same server
+ * version: if a reload for it did not bring it (the server was still busy publishing), the
+ * app waits for the next version instead of reloading again and again.
+ */
+export function newerOnServer(
+  server: string | null,
+  running: string | null,
+  triedBefore: string | null,
+): boolean {
+  return !!server && !!running && server !== running && server !== triedBefore;
+}

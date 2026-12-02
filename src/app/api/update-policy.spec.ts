@@ -1,4 +1,12 @@
-import { CHECK_EVERY_MS, FRESH_MS, MIN_GAP_MS, UpdatePolicy } from './update-policy';
+import {
+  CHECK_EVERY_MS,
+  FRESH_MS,
+  MIN_GAP_MS,
+  UpdatePolicy,
+  newerOnServer,
+  runningMain,
+  serverMain,
+} from './update-policy';
 
 describe('UpdatePolicy', () => {
   it('looks for a new version when the app starts and when it comes back to the screen', () => {
@@ -43,5 +51,26 @@ describe('UpdatePolicy', () => {
     expect(policy.ready(FRESH_MS + 1, true)).toBe(false);
     expect(policy.pending).toBe(true);
     expect(policy.takeOver()).toBe(true); // the next link tap or return to the screen
+  });
+});
+
+describe('version compare', () => {
+  it('reads the main bundle from ngsw.json and from the page', () => {
+    const manifest = { hashTable: { '/index.html': 'a', '/main-ABC123.js': 'b', '/x.css': 'c' } };
+    expect(serverMain(manifest)).toBe('main-ABC123.js');
+    expect(serverMain({})).toBe(null);
+    expect(serverMain(null)).toBe(null);
+    const scripts = [{ src: 'https://x.app/polyfills.js' }, { src: 'https://x.app/main-ABC123.js' }];
+    expect(runningMain(scripts)).toBe('main-ABC123.js');
+    expect(runningMain([])).toBe(null);
+  });
+
+  it('sees a newer version once, and never with missing information', () => {
+    expect(newerOnServer('main-NEW.js', 'main-OLD.js', null)).toBe(true);
+    expect(newerOnServer('main-NEW.js', 'main-NEW.js', null)).toBe(false);
+    // A reload for it already happened and did not bring it: do not loop.
+    expect(newerOnServer('main-NEW.js', 'main-OLD.js', 'main-NEW.js')).toBe(false);
+    expect(newerOnServer(null, 'main-OLD.js', null)).toBe(false);
+    expect(newerOnServer('main-NEW.js', null, null)).toBe(false);
   });
 });
