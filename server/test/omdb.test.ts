@@ -87,3 +87,24 @@ describe('search results', () => {
     assert.deepEqual(result.items.map((m) => m.title), ['With']);
   });
 });
+
+describe('OMDb keys from the environment', () => {
+  test('OMDB_API_KEY first, then OMDB_API_KEY_2, _3 ... in number order', async () => {
+    const { omdbKeysFromEnv } = await import('../src/omdb.ts');
+    const env = {
+      OMDB_API_KEY_10: 'j',
+      OMDB_API_KEY_2: 'b, c',
+      OMDB_API_KEY: 'a',
+      OMDB_API_KEY_3: 'd',
+      OMDB_API_KEY_X: 'ignored',
+      DEEPL_API_KEY: 'ignored',
+    };
+    assert.equal(omdbKeysFromEnv(env), 'a,b,c,d,j');
+  });
+
+  test('empty and double keys are left out', async () => {
+    const { omdbKeysFromEnv } = await import('../src/omdb.ts');
+    assert.equal(omdbKeysFromEnv({ OMDB_API_KEY: 'a,,a', OMDB_API_KEY_2: ' ' }), 'a');
+    assert.equal(omdbKeysFromEnv({}), '');
+  });
+});

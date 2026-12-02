@@ -1,7 +1,7 @@
 import express from 'express';
 import { createApp } from './app.ts';
 import { JsonFileFavorites } from './favorites.ts';
-import { OmdbClient } from './omdb.ts';
+import { OmdbClient, omdbKeysFromEnv } from './omdb.ts';
 import { JsonFileRatings } from './ratings.ts';
 import { DeepLTranslator, MovieLocalizer } from './translate.ts';
 
@@ -18,11 +18,12 @@ import { DeepLTranslator, MovieLocalizer } from './translate.ts';
  * - favorites and ratings are kept in each visitor's browser in the online version
  *   (USER_DATA_IN_BROWSER); the endpoints still exist, but are not used there.
  *
- * Keys come from Vercel's environment variables: OMDB_API_KEY (several keys may be
- * separated by commas) and DEEPL_API_KEY (optional).
+ * Keys come from Vercel's environment variables: OMDB_API_KEY, plus OMDB_API_KEY_2,
+ * OMDB_API_KEY_3 ... for extra keys (each may also hold several, separated by commas; when one
+ * is used up for the day the next is taken), and DEEPL_API_KEY (optional).
  */
 const tmp = (name: string) => `/tmp/filmkompas-${name}`;
-const omdbKey = process.env['OMDB_API_KEY'] ?? '';
+const omdbKey = omdbKeysFromEnv(process.env);
 const deeplKey = process.env['DEEPL_API_KEY'] ?? '';
 
 const app = createApp({

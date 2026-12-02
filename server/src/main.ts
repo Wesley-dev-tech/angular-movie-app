@@ -1,13 +1,14 @@
 import { fileURLToPath } from 'node:url';
 import { createApp } from './app.ts';
 import { JsonFileFavorites } from './favorites.ts';
-import { OmdbClient } from './omdb.ts';
+import { OmdbClient, omdbKeysFromEnv } from './omdb.ts';
 import { JsonFileRatings } from './ratings.ts';
 import { DeepLTranslator, MovieLocalizer } from './translate.ts';
 import { keepWarm } from './warm.ts';
 
 const port = Number(process.env['PORT'] ?? 3000);
-const apiKey = process.env['OMDB_API_KEY'] ?? '';
+// OMDB_API_KEY, plus OMDB_API_KEY_2, OMDB_API_KEY_3 ... for extra keys (see omdbKeysFromEnv).
+const apiKey = omdbKeysFromEnv(process.env);
 
 if (!apiKey) {
   console.error(

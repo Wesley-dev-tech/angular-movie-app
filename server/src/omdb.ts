@@ -64,6 +64,25 @@ interface CacheEntry {
   value: unknown;
 }
 
+/**
+ * All OMDb keys from the environment, in order: OMDB_API_KEY, then OMDB_API_KEY_2,
+ * OMDB_API_KEY_3 and so on (each may also hold several keys separated by commas). A key can
+ * be added as a variable of its own, without knowing the value of the ones already set
+ * (Vercel never shows a secret again). Returns them comma-separated, as OmdbOptions expects.
+ */
+export function omdbKeysFromEnv(env: Record<string, string | undefined>): string {
+  const names = Object.keys(env)
+    .filter((name) => /^OMDB_API_KEY(_\d+)?$/.test(name))
+    .sort((a, b) => keyNumber(a) - keyNumber(b));
+  const keys = names.flatMap((name) => (env[name] ?? '').split(','));
+  return [...new Set(keys.map((key) => key.trim()).filter(Boolean))].join(',');
+}
+
+/** OMDB_API_KEY counts as 1, OMDB_API_KEY_2 as 2, ... */
+function keyNumber(name: string): number {
+  return Number(name.match(/_(\d+)$/)?.[1] ?? 1);
+}
+
 export interface OmdbOptions {
   /** One key, or several separated by commas: when one hits its daily limit the next is used. */
   apiKey: string;

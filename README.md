@@ -77,7 +77,7 @@ The app runs on Vercel from this repository: the Angular build as static files a
 - `scripts/vercel-build.mjs` builds the app (`--configuration production,vercel`) and bundles the API (`server/src/vercel.ts`) with esbuild.
 - Online, favourites and ratings are kept in the browser of each visitor (localStorage), so everyone has their own list. Locally they go to the REST API.
 - Search results and titles are cached for a day on the Vercel CDN (cleared on every deploy), so most visitors never reach OMDb or DeepL.
-- The keys are environment variables in the Vercel project: `OMDB_API_KEY` (several keys separated by commas) and `DEEPL_API_KEY`.
+- The keys are environment variables in the Vercel project: `OMDB_API_KEY`, extra OMDb keys as `OMDB_API_KEY_2`, `OMDB_API_KEY_3`, ... (or several in one variable, separated by commas) and `DEEPL_API_KEY`. When one OMDb key is used up for the day, the next one is taken.
 - A test branch (preview deployment) without its own `OMDB_API_KEY` uses the API of the live site, so it still shows titles.
 
 ## REST API
