@@ -1,20 +1,25 @@
 import express from 'express';
+import { randomUUID } from 'node:crypto';
 import { createApp } from './app.ts';
 import { JsonFileFavorites } from './favorites.ts';
-import { OmdbClient, omdbKeysFromEnv } from './omdb.ts';
+import { OmdbClient, omdbKeysFromEnv, type CacheEntry } from './omdb.ts';
 import { JsonFileRatings } from './ratings.ts';
-import { MovieLocalizer, deeplFromEnv } from './translate.ts';
+import { SharedStore, hasRuntimeCache } from './shared-store.ts';
+import { MovieLocalizer, deeplFromEnv, type CachedTranslation } from './translate.ts';
 
 /**
  * The API as one Vercel function (bundled by scripts/vercel-build.mjs). Same app as
  * main.ts, adapted to serverless:
  *
  * - no listen() and no warm-up timer: Vercel starts and stops instances itself
- * - the only writable folder is /tmp, so the OMDb and translation caches live there for as
- *   long as an instance lives
- * - movie answers (search, discover, details) are cached by Vercel's CDN for a day, so most
- *   visitors never reach OMDb or DeepL; a new deploy clears that cache. Browsers still
- *   revalidate (Cache-Control: no-cache from app.ts), so they never show a stale answer.
+ * - the answers of OMDb and the translations of DeepL are kept in Vercel's Runtime Cache
+ *   (shared-store.ts): every instance shares them and a new deploy keeps them. A file in
+ *   /tmp, the only writable folder, would live as long as one instance and be gone after
+ *   every deploy, so everything would be fetched (and counted against the quota) again.
+ * - movie answers (search, discover, details) are also cached by Vercel's CDN for a day, so
+ *   most visitors never reach the function; a new deploy clears that cache, and the function
+ *   then answers from the Runtime Cache. Browsers still revalidate (Cache-Control: no-cache
+ *   from app.ts), so they never show a stale answer.
  * - favorites and ratings are kept in each visitor's browser in the online version
  *   (USER_DATA_IN_BROWSER); the endpoints still exist, but are not used there.
  *
@@ -25,21 +30,36 @@ import { MovieLocalizer, deeplFromEnv } from './translate.ts';
  */
 const tmp = (name: string) => `/tmp/filmkompas-${name}`;
 const omdbKey = omdbKeysFromEnv(process.env);
+/** How long the Runtime Cache keeps an item at most (s). OMDb answers say themselves when
+ * they are no longer fresh (CacheEntry.expires); an older one still helps when OMDb is out. */
+const KEEP_SECONDS = 30 * 24 * 60 * 60;
 
 const app = createApp({
   movies: new OmdbClient({
     apiKey: omdbKey,
-    cacheFile: tmp('omdb-cache.json'),
-    usageFile: tmp('omdb-usage.json'),
+    cache: new SharedStore<CacheEntry>((e) => e.key, 'omdb', KEEP_SECONDS),
+    // The count per key lives in memory: a file in /tmp is not shared between instances
+    // either, and OMDb itself says when a key is used up.
     dailyBudget: 900,
   }),
   favorites: new JsonFileFavorites(tmp('favorites.json')),
   ratings: new JsonFileRatings(tmp('ratings.json')),
   localizer: new MovieLocalizer(
     deeplFromEnv(process.env),
-    tmp('translations.json'),
+    new SharedStore<CachedTranslation>((t) => t.key, 'deepl', KEEP_SECONDS),
   ),
 });
+
+/** What one visit to /api/health/cache leaves behind for the next one. */
+interface Probe {
+  key: string;
+  at: string;
+  instance: string;
+  deployment: string;
+}
+const instance = randomUUID();
+const deployment = process.env['VERCEL_DEPLOYMENT_ID'] ?? '';
+const probe = new SharedStore<Probe>((p) => p.key, 'probe', KEEP_SECONDS);
 
 const CDN_CACHE = 'max-age=86400, stale-while-revalidate=604800';
 const cacheable = /^\/api\/(movies|discover)(\/|\?|$)/;
@@ -51,6 +71,25 @@ handler.use((req, res, next) => {
     res.set('Vercel-CDN-Cache-Control', CDN_CACHE);
   }
   next();
+});
+/**
+ * Is the Runtime Cache there, and does it really outlive an instance and a deploy? Each visit
+ * reads what the previous one left and leaves its own. No ids in the answer, only whether
+ * the previous visit was answered by another instance or another deployment.
+ */
+handler.get('/api/health/cache', async (_req, res) => {
+  const previous = await probe.get('probe');
+  await probe.set({ key: 'probe', at: new Date().toISOString(), instance, deployment });
+  res.set('Cache-Control', 'no-store').json({
+    runtimeCache: hasRuntimeCache(),
+    previous: previous
+      ? {
+          at: previous.at,
+          otherInstance: previous.instance !== instance,
+          otherDeployment: previous.deployment !== deployment,
+        }
+      : null,
+  });
 });
 handler.use(app);
 

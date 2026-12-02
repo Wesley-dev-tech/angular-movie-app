@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { JsonCollection } from './json-collection.ts';
+import type { Store } from './shared-store.ts';
 import type { LocalizedMovieDetail, MovieDetail } from './types.ts';
 import { keysFromEnv } from './env-keys.ts';
 import { noDashes } from './text.ts';
@@ -102,23 +103,28 @@ export function deeplFromEnv(env: Record<string, string | undefined>): Translato
   return new RotatingTranslator(keys.map((apiKey) => new DeepLTranslator({ apiKey })));
 }
 
-interface CachedTranslation {
+export interface CachedTranslation {
   key: string; // sha1 of the English text
   nl: string;
 }
 
 /**
  * Puts plot and awards of a title into Dutch. Every text is translated once and kept
- * in a JSON file, so the DeepL quota is only spent on titles nobody opened before.
+ * (in a JSON file, or in the store that is passed in), so the DeepL quota is only spent on
+ * titles nobody opened before.
  * Without a translator, or when DeepL fails, the English texts are returned as they are.
  */
 export class MovieLocalizer {
   private readonly translator: Translator | undefined;
-  private readonly cache: JsonCollection<CachedTranslation>;
+  private readonly cache: Store<CachedTranslation>;
 
-  constructor(translator: Translator | undefined, cacheFile?: string) {
+  /** @param cache a JSON file, or a store of its own (on Vercel: shared-store.ts) */
+  constructor(translator: Translator | undefined, cache?: string | Store<CachedTranslation>) {
     this.translator = translator;
-    this.cache = new JsonCollection<CachedTranslation>((t) => t.key, cacheFile);
+    this.cache =
+      cache === undefined || typeof cache === 'string'
+        ? new JsonCollection<CachedTranslation>((t) => t.key, cache)
+        : cache;
   }
 
   async localize(movie: MovieDetail): Promise<LocalizedMovieDetail> {

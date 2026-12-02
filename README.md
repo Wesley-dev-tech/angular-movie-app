@@ -76,7 +76,8 @@ The app runs on Vercel from this repository: the Angular build as static files a
 
 - `scripts/vercel-build.mjs` builds the app (`--configuration production,vercel`) and bundles the API (`server/src/vercel.ts`) with esbuild.
 - Online, favourites and ratings are kept in the browser of each visitor (localStorage), so everyone has their own list. Locally they go to the REST API.
-- Search results and titles are cached for a day on the Vercel CDN (cleared on every deploy), so most visitors never reach OMDb or DeepL.
+- Search results and titles are cached for a day on the Vercel CDN (cleared on every deploy), so most visitors never reach the function.
+- The answers of OMDb and the translations of DeepL are kept in Vercel's [Runtime Cache](https://vercel.com/docs/runtime-cache) (`server/src/shared-store.ts`): every instance of the function shares them and a new deploy keeps them, so a deploy does not cost the OMDb quota again. `GET /api/health/cache` shows whether it works.
 - The keys are environment variables in the Vercel project: `OMDB_API_KEY` and `DEEPL_API_KEY`, with extra keys as `OMDB_API_KEY_1`, `OMDB_API_KEY_2`, ... and `DEEPL_API_KEY_1`, `DEEPL_API_KEY_2`, ... (or several in one variable, separated by commas). When one key is used up, the next one is taken.
 - A test branch (preview deployment) without its own `OMDB_API_KEY` uses the API of the live site, so it still shows titles.
 

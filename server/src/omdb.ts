@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { HttpError, notFound } from './errors.ts';
 import type { MediaType, MovieDetail, MovieSummary, SearchResult } from './types.ts';
 import { JsonCollection } from './json-collection.ts';
+import type { Store } from './shared-store.ts';
 import { noDashes } from './text.ts';
 
 const BASE_URL = 'https://www.omdbapi.com/';
@@ -84,7 +85,8 @@ interface Usage {
   count: number;
 }
 
-interface CacheEntry {
+/** One answer of OMDb, with the time (ms) until which it counts as fresh. */
+export interface CacheEntry {
   key: string;
   expires: number;
   value: unknown;
@@ -109,6 +111,11 @@ export interface OmdbOptions {
    */
   cacheFile?: string;
   /**
+   * Another place for the cache, instead of cacheFile: on Vercel a store that every instance
+   * shares and that is kept across deploys (shared-store.ts).
+   */
+  cache?: Store<CacheEntry>;
+  /**
    * Most requests per key per UTC day (default 900: a margin below OMDb's free 1,000).
    * At the budget the key is not used again that day; the cache answers instead.
    */
@@ -131,7 +138,7 @@ export class OmdbClient implements MovieSource {
   private readonly usage: JsonCollection<Usage>;
   private readonly ttlMs: number;
   private readonly fetchFn: typeof fetch;
-  private readonly cache: JsonCollection<CacheEntry>;
+  private readonly cache: Store<CacheEntry>;
   private lastReport: { at: number; report: KeyReport } | undefined;
 
   constructor(options: OmdbOptions) {
@@ -141,7 +148,8 @@ export class OmdbClient implements MovieSource {
       .filter(Boolean);
     if (this.keys.length === 0) throw new Error('OMDB_API_KEY is not set');
     this.ttlMs = options.ttlMs ?? 3 * 24 * 60 * 60_000; // titles rarely change
-    this.cache = new JsonCollection<CacheEntry>((e) => e.key, options.cacheFile);
+    this.cache =
+      options.cache ?? new JsonCollection<CacheEntry>((e) => e.key, options.cacheFile);
     this.dailyBudget = options.dailyBudget ?? 900;
     this.usage = new JsonCollection<Usage>((u) => u.id, options.usageFile);
     this.fetchFn = options.fetchFn ?? fetch;
