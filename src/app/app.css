@@ -19,11 +19,28 @@
 }
 
 /*
+ * iPhone: the whole header turns solid in the colour of the status strip below, so strip and
+ * header are one even surface, also when films scroll underneath. min() keeps the height 0
+ * where there is no status bar (desktop, Android), so the glass header stays there.
+ * The header's backdrop-filter makes it a stacking context: z-index -1 puts this layer above
+ * the glass but under the logo and the menu.
+ */
+.topbar::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: min(calc(env(safe-area-inset-top) * 100), 100%);
+  background-color: rgb(46 57 27);
+  pointer-events: none;
+}
+
+/*
  * iPhone (iOS 26+): when the strip under the status bar is see-through, iOS lays its own soft
  * blur over the top of the page, and that blur fades out over the upper part of the header,
  * which made the top edge of the menu pill look smudged. A solid strip exactly as tall as the
  * status bar gives iOS one colour to fill that area with instead, so the header stays sharp.
- * Same colour as the glass header on the page background. Height 0 everywhere else.
+ * Same colour as the solid header under it (.topbar::before). Height 0 everywhere else.
  */
 .status-strip {
   position: fixed;
