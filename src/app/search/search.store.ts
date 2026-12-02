@@ -26,11 +26,12 @@ const BROWSE_PAGE = 30;
 const SEARCH_API_PAGES = 100;
 const BROWSE_API_PAGES = 10;
 /**
- * A search with more API pages than this still to read first waits a moment (ms): if the
- * typing goes on, the many requests of a half-typed word are never sent.
+ * A search with more API pages than this still to read first waits a moment (ms) once its
+ * first page is in: if the typing goes on, the many requests of a half-typed word ("ba",
+ * "bat": 100 each) are never sent. The first page is shown meanwhile, so nobody waits for it.
  */
 const BROAD_FROM = 10;
-const BROAD_WAIT_MS = 200;
+const BROAD_WAIT_MS = 600;
 /** Searches whose results are kept, so going back to one costs no request. */
 const FEED_LIMIT = 20;
 /** A load never asks for more rounds of API pages than this (a safety net, not a limit). */
@@ -213,8 +214,11 @@ export class SearchStore {
       for (let round = 0; round < MAX_ROUNDS && !feed.done; round++) {
         const from = feed.pages + 1;
         const broad = from > 1 && feed.left > BROAD_FROM && !this.api.cachedSearch(apiPage(from));
-        if (broad && !waited) await abortableDelay(BROAD_WAIT_MS, abortSignal);
-        waited = true;
+        if (broad && !waited) {
+          // Once per load, and only here: set any earlier, a new search never waited at all.
+          waited = true;
+          await abortableDelay(BROAD_WAIT_MS, abortSignal);
+        }
 
         const numbers = Array.from({ length: feed.pagesToFetch() }, (_, i) => from + i);
         const answers = await Promise.allSettled(
