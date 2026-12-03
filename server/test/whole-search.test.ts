@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { HttpError } from '../src/errors.ts';
-import { mapLimited } from '../src/limit.ts';
+import { Limiter, mapLimited } from '../src/limit.ts';
 import type { MovieSource, SearchQuery } from '../src/omdb.ts';
 import { PosterCheck } from '../src/poster-check.ts';
 import type { MovieDetail, SearchResult } from '../src/types.ts';
@@ -263,12 +263,55 @@ describe('poster check', () => {
     assert.equal(host.asked.length, 3);
   });
 
+  test('posters asked for ahead are not asked for again, also while still on their way', async () => {
+    const host = posterHost();
+    const check = new PosterCheck({ fetchFn: host.fetchFn });
+    check.warm(titles('ok-1', 'dead-1'));
+    const gone = await check.missing(titles('ok-1', 'dead-1'));
+    assert.deepEqual([...gone], ['dead-1']);
+    assert.equal(host.asked.length, 2);
+  });
+
+  test('never asks for more posters side by side than its limit', async () => {
+    let running = 0;
+    let most = 0;
+    const slow = (async () => {
+      most = Math.max(most, ++running);
+      await new Promise((resolve) => setTimeout(resolve, 2));
+      running--;
+      return new Response(null, { status: 200 });
+    }) as unknown as typeof fetch;
+    const check = new PosterCheck({ fetchFn: slow, sideBySide: 3 });
+    check.warm(titles('a', 'b', 'c', 'd'));
+    await check.missing(titles('e', 'f', 'g', 'h', 'a'));
+    assert.equal(most, 3);
+  });
+
   test('a search that is called off is not answered', async () => {
     const host = posterHost();
     const check = new PosterCheck({ fetchFn: host.fetchFn });
     const stop = new AbortController();
     stop.abort();
     await assert.rejects(check.missing(titles('ok-1'), stop.signal));
+  });
+});
+
+describe('Limiter', () => {
+  test('hands a free place to the one waiting longest', async () => {
+    const turns = new Limiter(1);
+    const order: string[] = [];
+    const task = (name: string) => async () => {
+      order.push(name);
+      await new Promise((resolve) => setTimeout(resolve, 1));
+    };
+    await Promise.all([turns.run(task('a')), turns.run(task('b')), turns.run(task('c'))]);
+    assert.deepEqual(order, ['a', 'b', 'c']);
+  });
+
+  test('a task that fails gives its place back', async () => {
+    const turns = new Limiter(1);
+    await assert.rejects(turns.run(async () => Promise.reject(new Error('no'))), /no/);
+    assert.equal(await turns.run(async () => 'next'), 'next');
   });
 });
 

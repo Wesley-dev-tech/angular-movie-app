@@ -35,7 +35,9 @@ const QUICK_BROWSE_PAGES = 2;
 /** A search with at most this many pages is small: also a quick answer reads all of it. */
 const SMALL = 11;
 /** Pages asked for side by side. */
-const SIDE_BY_SIDE = 30;
+const SIDE_BY_SIDE = 50;
+/** A search that took longer than this to read (ms) is mentioned in the log. */
+const SLOW_MS = 1000;
 /** How long a search that was read counts as fresh (ms). */
 const FRESH_MS = 24 * 60 * 60 * 1000;
 
@@ -115,17 +117,35 @@ export class WholeSearch {
     quick: boolean,
     signal?: AbortSignal,
   ): Promise<WholeSearchResult> {
+    const started = performance.now();
     const { pages, complete } = query.search
       ? await this.searchPages({ ...query, search: query.search }, quick, signal)
       : await this.browsePages(query, quick, signal);
+    const read = performance.now();
 
     const seen = new Set<string>();
     const titles = pages
       .flatMap((page) => page.items)
       .filter((title) => !seen.has(title.imdbId) && !!seen.add(title.imdbId));
+    // Asked for already while the pages came in (see `taken`): this mostly waits for the rest.
     const gone = await this.posters.missing(titles, signal);
     const items = titles.filter((title) => !gone.has(title.imdbId));
+
+    const ms = Math.round(performance.now() - started);
+    if (ms > SLOW_MS) {
+      const pagesMs = Math.round(read - started);
+      console.info(
+        `Search ${keyOf(query)}${quick ? ' (quick)' : ''} took ${ms} ms: ${pages.length} pages ` +
+          `in ${pagesMs} ms, ${titles.length} posters ready ${ms - pagesMs} ms later.`,
+      );
+    }
     return { items, total: items.length, complete };
+  }
+
+  /** A page that came in: its posters are asked for at once, while other pages are still read. */
+  private taken<P extends Page>(page: P, signal?: AbortSignal): P {
+    this.posters.warm(page.items, signal);
+    return page;
   }
 
   /** The first page alone (it tells how many there are), then the rest side by side. */
@@ -136,7 +156,8 @@ export class WholeSearch {
   ): Promise<{ pages: Page[]; complete: boolean }> {
     const page = async (n: number): Promise<Page & { totalPages: number }> => {
       const result = await this.movies.search({ ...query, page: n }, signal);
-      return { items: result.items, more: n < result.totalPages, totalPages: result.totalPages };
+      const more = n < result.totalPages;
+      return this.taken({ items: result.items, more, totalPages: result.totalPages }, signal);
     };
     const first = await page(1);
     const total = Math.min(first.totalPages, SEARCH_PAGES);
@@ -154,7 +175,7 @@ export class WholeSearch {
     const limit = quick ? QUICK_BROWSE_PAGES : BROWSE_PAGES;
     const page = async (n: number): Promise<Page> => {
       const result = await discover(this.movies, { ...query, page: n }, signal);
-      return { items: result.items, more: result.hasMore };
+      return this.taken({ items: result.items, more: result.hasMore }, signal);
     };
     const first = await page(1);
     const rest = first.more ? await this.readPages(numbers(2, limit), page) : [];

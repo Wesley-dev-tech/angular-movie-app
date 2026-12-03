@@ -26,3 +26,30 @@ export async function mapLimited<T, R>(
   await Promise.all(workers);
   return answers;
 }
+
+/**
+ * Lets at most `limit` tasks run side by side, whoever starts them: the others wait their
+ * turn. Unlike mapLimited it is shared, so several callers together stay under the limit.
+ */
+export class Limiter {
+  private readonly limit: number;
+  private running = 0;
+  private readonly waiting: (() => void)[] = [];
+
+  constructor(limit: number) {
+    this.limit = Math.max(1, limit);
+  }
+
+  async run<T>(task: () => Promise<T>): Promise<T> {
+    if (this.running < this.limit) this.running++;
+    else await new Promise<void>((resolve) => this.waiting.push(resolve));
+    try {
+      return await task();
+    } finally {
+      // The place is handed straight to the next one waiting, so nobody slips in between.
+      const next = this.waiting.shift();
+      if (next) next();
+      else this.running--;
+    }
+  }
+}

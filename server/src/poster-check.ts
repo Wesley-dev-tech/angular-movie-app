@@ -1,4 +1,4 @@
-import { mapLimited } from './limit.ts';
+import { Limiter } from './limit.ts';
 
 /*
  * Which posters really exist?
@@ -15,8 +15,8 @@ import { mapLimited } from './limit.ts';
 
 /** A poster check that takes longer than this (ms) is left undecided: the title stays. */
 const TIMEOUT_MS = 4000;
-/** Posters asked for side by side. */
-const SIDE_BY_SIDE = 200;
+/** Posters asked for side by side, by all searches of this instance together. */
+const SIDE_BY_SIDE = 100;
 /** Verdicts remembered per instance of the server. */
 const REMEMBER = 20_000;
 
@@ -36,16 +36,26 @@ export interface PosterCheckOptions {
 export class PosterCheck {
   private readonly fetchFn: typeof fetch;
   private readonly timeoutMs: number;
-  private readonly sideBySide: number;
+  private readonly turns: Limiter;
   /** What was found for an address: true = there, false = gone. */
   private readonly known = new Map<string, boolean>();
+  /** Addresses being asked for right now, so no address is asked for twice at a time. */
+  private readonly asking = new Map<string, Promise<Verdict>>();
   /** True once a poster was reached: only then is "gone" believed (see missing). */
   private reached = false;
 
   constructor(options: PosterCheckOptions = {}) {
     this.fetchFn = options.fetchFn ?? fetch;
     this.timeoutMs = options.timeoutMs ?? TIMEOUT_MS;
-    this.sideBySide = options.sideBySide ?? SIDE_BY_SIDE;
+    this.turns = new Limiter(options.sideBySide ?? SIDE_BY_SIDE);
+  }
+
+  /**
+   * Starts asking for these posters without waiting for the answers: a search hands over
+   * each page as it comes in, so the posters are checked while the rest is still being read.
+   */
+  warm(titles: readonly WithPoster[], signal?: AbortSignal): void {
+    for (const title of titles) void this.verdict(title.poster, signal);
   }
 
   /**
@@ -56,9 +66,7 @@ export class PosterCheck {
    * missing, because about the rest nothing is known.
    */
   async missing(titles: readonly WithPoster[], signal?: AbortSignal): Promise<Set<string>> {
-    const verdicts = await mapLimited(titles, this.sideBySide, (title) =>
-      this.verdict(title.poster, signal),
-    );
+    const verdicts = await Promise.all(titles.map((title) => this.verdict(title.poster, signal)));
     signal?.throwIfAborted();
     this.reached ||= verdicts.some((verdict) => verdict === 'there');
     const gone = new Set<string>();
@@ -68,17 +76,27 @@ export class PosterCheck {
     return gone;
   }
 
-  private async verdict(url: string | null, signal?: AbortSignal): Promise<Verdict> {
-    if (!url) return 'gone';
+  /** Never rejects: whatever goes wrong while asking leaves the poster undecided. */
+  private verdict(url: string | null, signal?: AbortSignal): Promise<Verdict> {
+    if (!url) return Promise.resolve('gone');
     const before = this.known.get(url);
-    if (before !== undefined) return before ? 'there' : 'gone';
-    const verdict = await this.ask(url, signal);
-    // "unknown" is not remembered: the next search asks again.
-    if (verdict !== 'unknown') {
-      if (this.known.size >= REMEMBER) this.known.clear();
-      this.known.set(url, verdict === 'there');
+    if (before !== undefined) return Promise.resolve(before ? 'there' : 'gone');
+    let asking = this.asking.get(url);
+    if (!asking) {
+      asking = this.turns
+        .run(() => this.ask(url, signal))
+        .then((verdict) => {
+          // "unknown" is not remembered: the next search asks again.
+          if (verdict !== 'unknown') {
+            if (this.known.size >= REMEMBER) this.known.clear();
+            this.known.set(url, verdict === 'there');
+          }
+          return verdict;
+        })
+        .finally(() => this.asking.delete(url));
+      this.asking.set(url, asking);
     }
-    return verdict;
+    return asking;
   }
 
   private async ask(url: string, signal?: AbortSignal): Promise<Verdict> {
