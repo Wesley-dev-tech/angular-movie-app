@@ -26,11 +26,17 @@ const BROWSE_PAGE = 30;
 const SEARCH_API_PAGES = 100;
 const BROWSE_API_PAGES = 10;
 /**
- * A search with more API pages than this still to read first waits a moment (ms) once its
- * first page is in: if the typing goes on, the many requests of a half-typed word ("ba",
- * "bat": 100 each) are never sent. The first page is shown meanwhile, so nobody waits for it.
+ * A search with more API pages than BROAD_FROM still to read is a broad one. It is read in
+ * two steps, so it neither keeps you waiting nor costs much while you are still typing:
+ *
+ * 1. its first NEAR_PAGES API pages at once. Titles drop out on the way (no poster, or one
+ *    that no longer exists), so one API page rarely fills a page of the grid; these few do,
+ *    and that page is shown as soon as it is certain.
+ * 2. the rest, for the real number of pages, only after BROAD_WAIT_MS: if the typing goes on,
+ *    the many requests of a half-typed word ("ba", "bat": up to 100 each) are never sent.
  */
 const BROAD_FROM = 10;
+const NEAR_PAGES = 5;
 const BROAD_WAIT_MS = 600;
 /** Searches whose results are kept, so going back to one costs no request. */
 const FEED_LIMIT = 20;
@@ -209,18 +215,21 @@ export class SearchStore {
       checkPosters();
 
       // Read it all: the first API page alone (it tells how many there are), then the rest
-      // in large batches side by side.
+      // in large batches side by side. A broad search reads its first few pages before it
+      // waits (see NEAR_PAGES), so the page that is asked for can be shown meanwhile.
       let waited = false;
       for (let round = 0; round < MAX_ROUNDS && !feed.done; round++) {
         const from = feed.pages + 1;
         const broad = from > 1 && feed.left > BROAD_FROM && !this.api.cachedSearch(apiPage(from));
-        if (broad && !waited) {
+        const near = broad && feed.pages < NEAR_PAGES;
+        if (broad && !near && !waited) {
           // Once per load, and only here: set any earlier, a new search never waited at all.
           waited = true;
           await abortableDelay(BROAD_WAIT_MS, abortSignal);
         }
 
-        const numbers = Array.from({ length: feed.pagesToFetch() }, (_, i) => from + i);
+        const count = near ? NEAR_PAGES - feed.pages : feed.pagesToFetch();
+        const numbers = Array.from({ length: count }, (_, i) => from + i);
         const answers = await Promise.allSettled(
           numbers.map((n) => this.api.search(apiPage(n), abortSignal)),
         );

@@ -246,6 +246,15 @@ main {
   flex: 1;
 }
 
+/*
+ * A page is loaded on demand, so for a moment main holds nothing but the router outlet. The
+ * footer would then stand in the middle of the screen and jump away as soon as the page
+ * arrives. It keeps its place but stays out of sight until there is a page above it.
+ */
+main:has(> router-outlet:only-child) + .footer {
+  visibility: hidden;
+}
+
 /* main gets focus from the back-to-top button; no outline for that programmatic focus. */
 main:focus {
   outline: none;
