@@ -21,6 +21,21 @@ export interface SearchResult {
   totalPages: number;
 }
 
+/**
+ * A whole search in one answer (GET /api/search): every title that can be shown, so without
+ * the ones whose poster no longer exists.
+ */
+export interface WholeSearchResult {
+  items: MovieSummary[];
+  /** How many titles there are in this answer. */
+  total: number;
+  /**
+   * False for a quick answer that holds only the beginning of a search with many results:
+   * ask again without `quick` for all of it.
+   */
+  complete: boolean;
+}
+
 export interface Rating {
   source: string;
   value: string;

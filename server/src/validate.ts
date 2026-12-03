@@ -25,6 +25,19 @@ export function searchTerm(value: unknown): string {
   return s;
 }
 
+/** Like searchTerm, but it may be left out (browsing by type or year has no title). */
+export function optionalSearchTerm(value: unknown): string | undefined {
+  return queryString(value, 'search') === undefined ? undefined : searchTerm(value);
+}
+
+/** A switch in the query string: on with "1", off with "0" or when it is left out. */
+export function flag(value: unknown, name: string): boolean {
+  const s = queryString(value, name);
+  if (s === undefined || s === '0') return false;
+  if (s === '1') return true;
+  throw badRequest(`"${name}" moet 1 of 0 zijn.`);
+}
+
 export function mediaType(value: unknown): MediaType | undefined {
   const s = queryString(value, 'type');
   if (s === undefined) return undefined;

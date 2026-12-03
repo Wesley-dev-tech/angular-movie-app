@@ -112,6 +112,26 @@ describe('movies', () => {
     });
   });
 
+  test('a whole search validates its input', async () => {
+    assert.equal((await call('GET', '/search')).status, 400);
+    assert.equal((await call('GET', '/search?search=a')).status, 400);
+    assert.equal((await call('GET', '/search?search=matrix&quick=yes')).status, 400);
+    assert.equal((await call('GET', '/search?type=book')).status, 400);
+  });
+
+  test('a whole search answers with every title and says whether that is all', async () => {
+    const res = await call('GET', '/search?search=matrix&type=movie&quick=1');
+    assert.equal(res.status, 200);
+    // The fake titles have no poster, so none can be shown.
+    assert.deepEqual(res.body, { items: [], total: 0, complete: true });
+    assert.deepEqual(movies.searches.at(-1), {
+      search: 'matrix',
+      type: 'movie',
+      year: undefined,
+      page: 1,
+    });
+  });
+
   test('discover needs a type or a year', async () => {
     const res = await call('GET', '/discover');
     assert.equal(res.status, 400);

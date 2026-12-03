@@ -88,7 +88,8 @@ All answers are JSON. Errors always have the shape `{ "error": { "code", "messag
 | Method | Path | What |
 | --- | --- | --- |
 | `GET` | `/api/health/omdb` | The state of every OMDb key: `ok`, `limit`, `invalid` or `unreachable` (never the key) |
-| `GET` | `/api/movies?search=&type=&year=&page=` | Search by title (at least 2 characters) |
+| `GET` | `/api/search?search=&type=&year=&quick=` | A whole search in one answer: every title with a poster that exists. With `search` by title, without it browsing by `type` and/or `year`. `quick=1` gives only the beginning of a search with many results (`complete: false`) |
+| `GET` | `/api/movies?search=&type=&year=&page=` | One page of ten of a search by title (at least 2 characters) |
 | `GET` | `/api/discover?type=&year=&page=` | Browse by type and/or year, without a title |
 | `GET` | `/api/movies/:imdbId` | Details, with plot and awards in Dutch |
 | `GET` | `/api/favorites` | All favourites |
@@ -108,6 +109,7 @@ The Angular app never calls OMDb or DeepL directly: it only consumes these endpo
 - DeepL translations are **cached** too (`server/src/translate.ts`), so the same text is translated only once.
 - OMDb fields are **cleaned up**: camelCase, `null` instead of `"N/A"`, lists instead of text.
 - OMDb cannot search without a title. `/api/discover` solves that by combining a few common title words with your filters.
+- OMDb answers ten titles at a time, and many of its poster addresses are dead. `/api/search` reads a **whole search** on the server (every page, posters checked) and gives it in one answer, so a phone sends one or two requests for a search instead of dozens (`server/src/whole-search.ts`).
 
 ## Signals, no RxJS
 

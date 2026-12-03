@@ -9,11 +9,14 @@ import type { RatingRepository } from './ratings.ts';
 import { MovieLocalizer } from './translate.ts';
 import type { ApiErrorBody } from './types.ts';
 import * as v from './validate.ts';
+import { WholeSearch } from './whole-search.ts';
 
 export interface AppDeps {
   movies: MovieSource;
   favorites: FavoriteRepository;
   ratings: RatingRepository;
+  /** Reads a whole search in one go; left out, one is made that keeps its answers in memory. */
+  search?: WholeSearch;
   /** Puts plots into Dutch; without it the English OMDb texts are returned. */
   localizer?: MovieLocalizer;
   /** Optional folder with the built Angular app, served for every non-API route. */
@@ -24,6 +27,7 @@ export function createApp({
   movies,
   favorites,
   ratings,
+  search = new WholeSearch({ movies }),
   localizer = new MovieLocalizer(undefined),
   staticDir,
 }: AppDeps): express.Express {
@@ -44,6 +48,30 @@ export function createApp({
   api.get('/health/omdb', async (_req, res) => {
     const report = await movies.keyReport?.();
     res.set('Cache-Control', 'no-store').json(report ?? { keys: [], working: 0, checkedAt: null });
+  });
+
+  /**
+   * A whole search in one answer: every title that can be shown, so the app can cut it into
+   * full pages with a real number of pages (whole-search.ts). With a title it is a search,
+   * with only a type and/or a year it is browsing. `quick=1` asks for an answer at little
+   * cost: all of it when that is known or small, otherwise the beginning (`complete: false`).
+   */
+  api.get('/search', async (req, res) => {
+    const query = {
+      search: v.optionalSearchTerm(req.query['search']),
+      type: v.mediaType(req.query['type']),
+      year: v.year(req.query['year']),
+    };
+    if (!query.search && !query.type && !query.year) {
+      throw badRequest('Geef een "search", een "type" of een "year" op.');
+    }
+    const quick = v.flag(req.query['quick'], 'quick');
+    const result = await search.read(query, quick, abortOnClose(req, res));
+    res.set('Cache-Control', 'no-cache');
+    // The beginning of a search is not for the CDN (Vercel's own header, set in vercel.ts):
+    // it would keep answering with the beginning for a day, also once the whole is known.
+    if (!result.complete) res.set('Vercel-CDN-Cache-Control', 'no-store');
+    res.json(result);
   });
 
   // ── movies (read-only proxy over OMDb) ───────────────────────

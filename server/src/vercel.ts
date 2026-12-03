@@ -6,6 +6,7 @@ import { OmdbClient, omdbKeysFromEnv, type CacheEntry } from './omdb.ts';
 import { JsonFileRatings } from './ratings.ts';
 import { SharedStore, hasRuntimeCache } from './shared-store.ts';
 import { MovieLocalizer, deeplFromEnv, type CachedTranslation } from './translate.ts';
+import { WholeSearch, type CachedSearch } from './whole-search.ts';
 
 /**
  * The API as one Vercel function (bundled by scripts/vercel-build.mjs). Same app as
@@ -16,6 +17,7 @@ import { MovieLocalizer, deeplFromEnv, type CachedTranslation } from './translat
  *   (shared-store.ts): every instance shares them and a new deploy keeps them. A file in
  *   /tmp, the only writable folder, would live as long as one instance and be gone after
  *   every deploy, so everything would be fetched (and counted against the quota) again.
+ * - a whole search that was read (whole-search.ts) is kept there as well, for a day
  * - movie answers (search, discover, details) are also cached by Vercel's CDN for a day, so
  *   most visitors never reach the function; a new deploy clears that cache, and the function
  *   then answers from the Runtime Cache. Browsers still revalidate (Cache-Control: no-cache
@@ -34,13 +36,19 @@ const omdbKey = omdbKeysFromEnv(process.env);
  * they are no longer fresh (CacheEntry.expires); an older one still helps when OMDb is out. */
 const KEEP_SECONDS = 30 * 24 * 60 * 60;
 
+const movies = new OmdbClient({
+  apiKey: omdbKey,
+  cache: new SharedStore<CacheEntry>((e) => e.key, 'omdb', KEEP_SECONDS),
+  // The count per key lives in memory: a file in /tmp is not shared between instances
+  // either, and OMDb itself says when a key is used up.
+  dailyBudget: 900,
+});
+
 const app = createApp({
-  movies: new OmdbClient({
-    apiKey: omdbKey,
-    cache: new SharedStore<CacheEntry>((e) => e.key, 'omdb', KEEP_SECONDS),
-    // The count per key lives in memory: a file in /tmp is not shared between instances
-    // either, and OMDb itself says when a key is used up.
-    dailyBudget: 900,
+  movies,
+  search: new WholeSearch({
+    movies,
+    cache: new SharedStore<CachedSearch>((e) => e.key, 'search', KEEP_SECONDS),
   }),
   favorites: new JsonFileFavorites(tmp('favorites.json')),
   ratings: new JsonFileRatings(tmp('ratings.json')),
@@ -62,7 +70,7 @@ const deployment = process.env['VERCEL_DEPLOYMENT_ID'] ?? '';
 const probe = new SharedStore<Probe>((p) => p.key, 'probe', KEEP_SECONDS);
 
 const CDN_CACHE = 'max-age=86400, stale-while-revalidate=604800';
-const cacheable = /^\/api\/(movies|discover)(\/|\?|$)/;
+const cacheable = /^\/api\/(search|movies|discover)(\/|\?|$)/;
 
 const handler = express();
 handler.disable('x-powered-by');
