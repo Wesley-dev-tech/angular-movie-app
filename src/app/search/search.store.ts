@@ -1,9 +1,8 @@
 import { Injectable, computed, inject, linkedSignal, resource, signal } from '@angular/core';
-import { MovieApi, SearchParams, abortableDelay } from '../api/movie-api';
+import { MovieApi, SearchTerms, abortableDelay } from '../api/movie-api';
 import { ApiError, MediaType, MovieDetail, MovieSummary, SearchResult } from '../api/movie.models';
 import { ALL_THEMES } from '../showcase/collections';
-import { Feed, pageSize } from './full-pages';
-import { PosterCheck } from './poster-check';
+import { pageOf, pageSize } from './full-pages';
 
 const DEBOUNCE_MS = 250;
 const MIN_QUERY_LENGTH = 2;
@@ -11,37 +10,21 @@ const MIN_QUERY_LENGTH = 2;
 const SEARCH_PAGE = 10;
 const BROWSE_PAGE = 30;
 /**
- * A search is read as a whole: every page the API has (it stops at 100, the server's
- * limit). Only then is the number above the grid real ("Pagina 2 van 46") and does it stay as
- * it is; reading on later would mean guessing first and correcting afterwards. The first page
- * is shown as soon as it is certain, the number of pages when everything is read.
+ * A search is read as a whole, by the server (GET /api/search): every title that can be
+ * shown, in one answer. Only then is the number above the grid real ("Pagina 2 van 19") and
+ * does it stay as it is. The list is cut into pages here (full-pages.ts), so paging on costs
+ * no request at all.
  *
- * It is also what a search can cost at OMDb: one request per API page for a title (a specific
- * title a few, "batman" 66, the broadest words 100), four per API page when browsing by type
- * or year. Browsing has no natural end (OMDb has no list of "all films": the server searches
- * 20 common title words, see its discover.ts), so it is kept to ten API pages: every group of
- * words twice, 40 requests, about 14 pages of titles. After that the answers come from the
- * caches: this session, the server, and on Vercel the CDN for a day.
- */
-const SEARCH_API_PAGES = 100;
-const BROWSE_API_PAGES = 10;
-/**
- * A search with more API pages than BROAD_FROM still to read is a broad one. It is read in
- * two steps, so it neither keeps you waiting nor costs much while you are still typing:
+ * A whole search can cost the server many requests at OMDb when nobody searched it before
+ * (a specific title a few, "batman" 66, the broadest words 100), so it is asked for in two
+ * steps:
  *
- * 1. its first NEAR_PAGES API pages at once. Titles drop out on the way (no poster, or one
- *    that no longer exists), so one API page rarely fills a page of the grid; these few do,
- *    and that page is shown as soon as it is certain.
- * 2. the rest, for the real number of pages, only after BROAD_WAIT_MS: if the typing goes on,
- *    the many requests of a half-typed word ("ba", "bat": up to 100 each) are never sent.
+ * 1. a quick answer: the whole search when the server knows it already or it is small,
+ *    otherwise its beginning. That fills the first pages, which are shown at once.
+ * 2. the rest, for the real number of pages, only after REST_WAIT_MS without typing: the many
+ *    requests of a half-typed word ("ba", "bat") are never sent.
  */
-const BROAD_FROM = 10;
-const NEAR_PAGES = 5;
-const BROAD_WAIT_MS = 600;
-/** Searches whose results are kept, so going back to one costs no request. */
-const FEED_LIMIT = 20;
-/** A load never asks for more rounds of API pages than this (a safety net, not a limit). */
-const MAX_ROUNDS = 8;
+const REST_WAIT_MS = 600;
 
 /** What the search loader works from: the search itself, the page, and how to cut it. */
 interface PageParams {
@@ -133,12 +116,6 @@ export class SearchStore {
    */
   private readonly hidden = signal<ReadonlySet<string>>(new Set());
 
-  /** Finds the posters that no longer exist, before a search is shown (poster-check.ts). */
-  private readonly posters = new PosterCheck();
-
-  /** The results read so far, per search (see full-pages.ts). */
-  private readonly feeds = new Map<string, Feed<MovieSummary>>();
-
   /**
    * The asked page of a search that is still being read, as soon as that page is certain:
    * it is shown at once, so a search with many results does not keep you waiting.
@@ -147,18 +124,19 @@ export class SearchStore {
 
   // ── async data ──────────────────────────────────────────────
   private lastTerms = '';
+  /** The search whose rest was asked for after the pause: paging on does not wait again. */
+  private restAsked = '';
 
   /**
    * The search itself. Whenever `params` changes, Angular aborts the running
    * loader (via `abortSignal`) and starts a new one. The loader first waits
    * DEBOUNCE_MS, so fast typing aborts during the wait and sends no request.
    * Paging skips the wait, because a click should respond at once.
-   * Without a title, the API's discover endpoint is used (see MovieApi).
+   * Without a title it is browsing by type and/or year.
    *
-   * The API's own pages are not shown as they come. The whole search is read first (a few
-   * API pages), titles whose poster is gone are left out, and the rest is cut into full
-   * pages (full-pages.ts). So the first answer takes a little longer, and after that every
-   * page of this search is there at once, with a number of pages that is right and stays.
+   * The server gives the whole search, without the titles whose poster is gone, and it is cut
+   * into full pages here (full-pages.ts). So every page of a search is there at once, with a
+   * number of pages that is right and stays.
    */
   readonly results = resource({
     params: (): PageParams | undefined => {
@@ -178,76 +156,36 @@ export class SearchStore {
       const { query, type, year, page, size, hidden } = params;
       const terms = termsKey(query, type, year);
       // No title means browsing by type or year.
-      const feed = this.feedFor(terms, query ? SEARCH_API_PAGES : BROWSE_API_PAGES);
-      const apiPage = (n: number): SearchParams => ({ query, type, year, page: n });
-      const cut = (partial: boolean): ResultPage => ({
-        ...feed.view(page, size, hidden),
+      const search: SearchTerms = { query, type, year };
+      const cut = (titles: readonly MovieSummary[], partial: boolean): ResultPage => ({
+        ...pageOf(titles, page, size, hidden),
         terms,
         size,
         partial,
       });
-      // Read before: every page of this search is there at once.
-      if (feed.ready) return cut(false);
 
-      // Seen before? Answer at once. Paging also skips the wait.
-      const mustAsk = !feed.done && !this.api.cachedSearch(apiPage(feed.pages + 1));
-      if (mustAsk && terms !== this.lastTerms) await abortableDelay(DEBOUNCE_MS, abortSignal);
+      // Read before: every page of this search is there at once. Paging also skips the wait.
+      const known = this.api.cachedWholeSearch(search);
+      if (known) return cut(known.items, false);
+      if (terms !== this.lastTerms) await abortableDelay(DEBOUNCE_MS, abortSignal);
       this.lastTerms = terms;
 
-      // The posters of what is read are checked while the reading goes on.
-      const checks: Promise<void>[] = [];
-      const inCheck = new Set<MovieSummary>();
-      const offerEarly = () => {
-        const certain = !abortSignal.aborted && !feed.ready && feed.firm(page * size, hidden);
-        if (certain) this.early.set(cut(true));
-      };
-      const checkPosters = () => {
-        const fresh = feed.unchecked().filter((title) => !inCheck.has(title));
-        if (fresh.length === 0) return;
-        for (const title of fresh) inCheck.add(title);
-        const check = this.posters.missing(fresh, abortSignal).then((gone) => {
-          feed.settle(fresh, gone);
-          offerEarly();
-        });
-        check.catch(() => undefined); // a search that was called off; the await below reports it
-        checks.push(check);
-      };
-      checkPosters();
+      const quick = await this.api.wholeSearch(search, true, abortSignal);
+      if (quick.complete) return cut(quick.items, false);
 
-      // Read it all: the first API page alone (it tells how many there are), then the rest
-      // in large batches side by side. A broad search reads its first few pages before it
-      // waits (see NEAR_PAGES), so the page that is asked for can be shown meanwhile.
-      let waited = false;
-      for (let round = 0; round < MAX_ROUNDS && !feed.done; round++) {
-        const from = feed.pages + 1;
-        const broad = from > 1 && feed.left > BROAD_FROM && !this.api.cachedSearch(apiPage(from));
-        const near = broad && feed.pages < NEAR_PAGES;
-        if (broad && !near && !waited) {
-          // Once per load, and only here: set any earlier, a new search never waited at all.
-          waited = true;
-          await abortableDelay(BROAD_WAIT_MS, abortSignal);
-        }
+      // Only the beginning so far. The asked page is shown when it is a full one: the titles
+      // on it are final, only the number of pages is not known yet.
+      const begun = cut(quick.items, true);
+      if (begun.page === page && begun.items.length === size) this.early.set(begun);
 
-        const count = near ? NEAR_PAGES - feed.pages : feed.pagesToFetch();
-        const numbers = Array.from({ length: count }, (_, i) => from + i);
-        const answers = await Promise.allSettled(
-          numbers.map((n) => this.api.search(apiPage(n), abortSignal)),
-        );
-        if (abortSignal.aborted) throw abortSignal.reason;
-        answers.forEach((answer, i) => {
-          const n = numbers[i]!;
-          if (answer.status === 'fulfilled') feed.add(n, answer.value);
-          // OMDb has a few broken records: one bad page in the middle is passed over. Any
-          // other failure (the first page, no network, the daily limit) ends the search.
-          else if (n > 1 && isBrokenPage(answer.reason)) feed.skip(n);
-          else throw answer.reason;
-        });
-        checkPosters();
-      }
-
-      await Promise.all(checks);
+      // A title is typed, and the typing may still go on (browsing is picked from a menu).
+      if (query && this.restAsked !== terms) await abortableDelay(REST_WAIT_MS, abortSignal);
+      this.restAsked = terms;
+      const whole = await this.api.wholeSearch(search, false);
+      // That request is not called off with this load (see MovieApi): a load that was, stops here.
+      if (abortSignal.aborted) throw abortSignal.reason;
       this.early.set(undefined);
-      return cut(false);
+      return cut(whole.items, false);
     },
   });
 
@@ -280,7 +218,7 @@ export class SearchStore {
   });
 
   /**
-   * While a search loads: its own first page as soon as that is certain (see `early`), and
+   * While a search loads: its own asked page as soon as that is certain (see `early`), and
    * until then the previous results, so nothing flickers.
    */
   private readonly searchVisible = linkedSignal<
@@ -374,20 +312,6 @@ export class SearchStore {
     this.hidden.update((ids) => new Set(ids).add(imdbId));
   }
 
-  /** The feed of one search; the oldest one makes room when there are too many. */
-  private feedFor(terms: string, limit: number): Feed<MovieSummary> {
-    let feed = this.feeds.get(terms);
-    if (!feed) {
-      if (this.feeds.size >= FEED_LIMIT) {
-        const oldest = this.feeds.keys().next().value;
-        if (oldest !== undefined) this.feeds.delete(oldest);
-      }
-      feed = new Feed<MovieSummary>(limit);
-      this.feeds.set(terms, feed);
-    }
-    return feed;
-  }
-
   /** Back to the start: no title, no filters, so the home rows show again. */
   reset(): void {
     this.query.set('');
@@ -399,11 +323,6 @@ export class SearchStore {
     this.year.set('');
     this.theme.set('');
   }
-}
-
-/** A page OMDb itself could not give (not: no network, no quota, a wrong request). */
-function isBrokenPage(error: unknown): boolean {
-  return error instanceof ApiError && error.code === 'UPSTREAM_ERROR';
 }
 
 /** One key per search: the title (empty when browsing), the type and the year. */

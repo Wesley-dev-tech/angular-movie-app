@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { MovieApi, SearchParams } from '../api/movie-api';
-import { SearchResult } from '../api/movie.models';
+import { MovieApi, SearchTerms } from '../api/movie-api';
+import { WholeSearch } from '../api/movie.models';
 import { SearchStore } from './search.store';
 
 describe('SearchStore', () => {
@@ -67,38 +67,55 @@ describe('SearchStore', () => {
   });
 });
 
-describe('SearchStore: how a broad search is read', () => {
-  /** The API pages asked for, in order. */
-  let asked: number[];
+describe('SearchStore: how a search is read', () => {
+  /** What was asked of the API, in order. */
+  let asked: string[];
+  /** How many titles the search has in all. */
+  let size: number;
   let store: SearchStore;
 
-  /** A search with 100 API pages of ten titles; every poster exists. */
+  const titles = (count: number) =>
+    Array.from({ length: count }, (_, i) => ({
+      imdbId: `tt${i}`,
+      title: `Title ${i}`,
+      year: '2020',
+      type: 'movie',
+      poster: `https://img.example/${i}.jpg`,
+    }));
+
+  /** True: whole answers stay away until release() is called. */
+  let hold: boolean;
+  let release: () => void;
+  const whole = new Map<string, WholeSearch>();
+
+  /**
+   * A server that knows no search yet: a quick answer gives at most the first 46 titles.
+   * Like MovieApi it remembers a whole search that is in.
+   */
   const api = {
-    cachedSearch: () => undefined,
-    search: async ({ page }: SearchParams): Promise<SearchResult> => {
-      asked.push(page);
-      const items = Array.from({ length: 10 }, (_, i) => ({
-        imdbId: `tt${page}-${i}`,
-        title: `Title ${page}-${i}`,
-        year: '2020',
-        type: 'movie' as const,
-        poster: `https://img.example/${page}-${i}.jpg`,
-      }));
-      return { items, total: 1000, page, totalPages: 100 };
+    cachedWholeSearch: ({ query }: SearchTerms) => whole.get(query),
+    wholeSearch: async ({ query }: SearchTerms, quick: boolean): Promise<WholeSearch> => {
+      asked.push(`${quick ? 'quick' : 'whole'} ${query}`);
+      if (!quick && hold) await new Promise<void>((resolve) => (release = resolve));
+      const items = titles(quick ? Math.min(size, 46) : size);
+      const answer = { items, total: items.length, complete: items.length === size };
+      if (answer.complete) whole.set(query, answer);
+      return answer;
     },
   };
 
   beforeEach(() => {
     asked = [];
+    size = 186;
+    hold = false;
+    whole.clear();
     vi.useFakeTimers();
-    vi.stubGlobal('fetch', async () => new Response(null, { status: 200 }));
     TestBed.configureTestingModule({ providers: [{ provide: MovieApi, useValue: api }] });
     store = TestBed.inject(SearchStore);
   });
 
   afterEach(() => {
     vi.useRealTimers();
-    vi.unstubAllGlobals();
   });
 
   /** Lets the loader run for `ms`. */
@@ -108,33 +125,78 @@ describe('SearchStore: how a broad search is read', () => {
     TestBed.tick();
   }
 
-  it('shows the first page from a few API pages, and reads the rest after a pause', async () => {
+  it('shows the first page from a quick answer, and asks for the rest after a pause', async () => {
     store.query.set('batman');
     await pass(249);
     expect(asked).toEqual([]); // still typing, perhaps
 
     await pass(1);
-    expect(asked).toEqual([1, 2, 3, 4, 5]); // no pause before these
+    expect(asked).toEqual(['quick batman']);
     expect(store.visible()?.items.length).toBe(10); // the first page is on screen
     expect(store.busy()).toBe(true); // the number of pages is not known yet
 
     await pass(599);
-    expect(asked.length).toBe(5);
+    expect(asked).toEqual(['quick batman']);
 
     await pass(1);
-    expect(asked.length).toBe(100);
+    expect(asked).toEqual(['quick batman', 'whole batman']);
     expect(store.busy()).toBe(false);
-    expect(store.visible()?.totalPages).toBe(100);
+    expect(store.visible()?.totalPages).toBe(19);
   });
 
-  it('a half-typed word never gets to the many requests', async () => {
+  it('a search the quick answer holds completely needs one request', async () => {
+    size = 13;
+    store.query.set('minions');
+    await pass(250);
+    expect(asked).toEqual(['quick minions']);
+    expect(store.busy()).toBe(false);
+    expect(store.visible()?.totalPages).toBe(2);
+    await pass(1000);
+    expect(asked).toEqual(['quick minions']);
+  });
+
+  it('a half-typed word never gets to the whole search', async () => {
     store.query.set('ba');
-    await pass(250 + 300); // its first pages are in, the pause has begun
+    await pass(250 + 300); // its quick answer is in, the pause has begun
     store.query.set('bat');
     await pass(250 + 300);
     store.query.set('batman');
     await pass(250 + 600);
-    // 5 for "ba", 5 for "bat", and only "batman" is read as a whole.
-    expect(asked.length).toBe(5 + 5 + 100);
+    expect(asked).toEqual(['quick ba', 'quick bat', 'quick batman', 'whole batman']);
+  });
+
+  it('browsing by type is picked from a menu: no pause before the rest', async () => {
+    store.type.set('series');
+    await pass(250);
+    expect(asked).toEqual(['quick ', 'whole ']);
+    expect(store.busy()).toBe(false);
+  });
+
+  it('paging on once the rest is asked for does not wait again', async () => {
+    store.query.set('batman');
+    await pass(250 + 600);
+    expect(asked).toEqual(['quick batman', 'whole batman']);
+    hold = true; // the next whole answer stays away for now
+    store.hide('tt3'); // a poster did not load after all: the page is cut again
+    store.goToPage(2);
+    await pass(1);
+    expect(store.visible()?.page).toBe(2);
+    expect(store.visible()?.items.length).toBe(10);
+  });
+
+  it('paging on while only the beginning is in shows that page, and waits once more', async () => {
+    hold = true;
+    store.query.set('batman');
+    await pass(250 + 300); // first page on screen, the pause has begun
+    store.goToPage(2);
+    await pass(1);
+    expect(store.visible()?.page).toBe(2); // a full page of the beginning
+    expect(store.busy()).toBe(true);
+    await pass(599);
+    expect(asked.at(-1)).toBe('whole batman');
+    release();
+    await pass(1);
+    expect(store.busy()).toBe(false);
+    expect(store.visible()?.totalPages).toBe(19);
   });
 });
