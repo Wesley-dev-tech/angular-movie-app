@@ -14,11 +14,21 @@ export interface MovieSummary {
   poster: string | null;
 }
 
+/**
+ * A whole search in one answer (GET /api/search): every title that can be shown. The app
+ * cuts it into pages itself.
+ */
+export interface WholeSearch {
+  items: MovieSummary[];
+  total: number;
+  /** False for a quick answer with only the beginning of a search with many results. */
+  complete: boolean;
+}
+
+/** One page of a search, as the results grid shows it. */
 export interface SearchResult {
   items: MovieSummary[];
-  /** Unknown (null) when browsing by type/year via /api/discover. */
   total: number | null;
-  hasMore?: boolean;
   /**
    * Set by the app, not by the API: true while the rest of this search is still being read.
    * The titles of this page are final, the number of pages is not known yet.

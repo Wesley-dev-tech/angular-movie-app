@@ -5,22 +5,24 @@ import {
   FavoritePatch,
   MediaType,
   MovieDetail,
-  SearchResult,
   UserRating,
+  WholeSearch,
 } from './movie.models';
 
 /** Same origin: `ng serve` proxies /api to the Express server (proxy.conf.json). */
 const BASE = '/api';
 
-export interface SearchParams {
+/** One search: a title (empty when browsing by type or year) and its filters. */
+export interface SearchTerms {
   query: string;
   type: MediaType;
   year: string;
-  page: number;
 }
 
-/** Max cached search pages / details kept in the browser. */
+/** Max cached details kept in the browser. */
 const CACHE_LIMIT = 200;
+/** Max whole searches kept in the browser (one can hold a few hundred titles). */
+const SEARCH_LIMIT = 30;
 
 /**
  * Promise-based client for our REST API on native fetch.
@@ -29,23 +31,55 @@ const CACHE_LIMIT = 200;
  */
 @Injectable({ providedIn: 'root' })
 export class MovieApi {
-  /** Finished search pages, by query string. */
-  private readonly searchCache = new Map<string, SearchResult>();
+  /** Whole searches that are in, by query string. */
+  private readonly searches = new Map<string, WholeSearch>();
+  /** Quick answers that hold only the beginning of a search. */
+  private readonly beginnings = new Map<string, WholeSearch>();
+  /** Whole searches still on their way, so two callers share one request. */
+  private readonly reading = new Map<string, Promise<WholeSearch>>();
   /** Details, including requests still in flight, so a prefetch and a page share one request. */
   private readonly detailCache = new Map<string, Promise<MovieDetail>>();
 
-  /** Cached search page, if this exact search was done before (no request, no debounce). */
-  cachedSearch(params: SearchParams): SearchResult | undefined {
-    return this.searchCache.get(searchKey(params));
+  /** The whole search, if it was read before (no request, no waiting). */
+  cachedWholeSearch(terms: SearchTerms): WholeSearch | undefined {
+    return this.searches.get(searchKey(terms));
   }
 
-  async search(params: SearchParams, signal?: AbortSignal): Promise<SearchResult> {
-    const key = searchKey(params);
-    const hit = this.searchCache.get(key);
-    if (hit) return hit;
-    const result = await request<SearchResult>(`${BASE}/${key}`, { signal });
-    remember(this.searchCache, key, result);
-    return result;
+  /**
+   * Every title of a search in one answer. With `quick`, the server answers at little cost:
+   * the whole search when it knows it already or it is small, otherwise its beginning
+   * (`complete` is false then). Without a title it is browsing by type and/or year.
+   *
+   * A quick request is called off by `signal` (somebody is still typing). The request for
+   * the whole search is not: it is asked for only once the typing has stopped, and paging on
+   * meanwhile should not start it all over.
+   */
+  async wholeSearch(terms: SearchTerms, quick: boolean, signal?: AbortSignal): Promise<WholeSearch> {
+    const key = searchKey(terms);
+    const known = this.searches.get(key);
+    if (known) return known;
+    if (!quick) return this.readWhole(key);
+
+    const begun = this.beginnings.get(key);
+    if (begun) return begun;
+    const answer = await request<WholeSearch>(`${BASE}/search?${key}&quick=1`, { signal });
+    remember(answer.complete ? this.searches : this.beginnings, key, answer, SEARCH_LIMIT);
+    return answer;
+  }
+
+  private readWhole(key: string): Promise<WholeSearch> {
+    let reading = this.reading.get(key);
+    if (!reading) {
+      reading = request<WholeSearch>(`${BASE}/search?${key}`, {})
+        .then((answer) => {
+          remember(this.searches, key, answer, SEARCH_LIMIT);
+          this.beginnings.delete(key);
+          return answer;
+        })
+        .finally(() => this.reading.delete(key));
+      this.reading.set(key, reading);
+    }
+    return reading;
   }
 
   /**
@@ -162,21 +196,17 @@ export function abortableDelay(ms: number, signal: AbortSignal): Promise<void> {
   });
 }
 
-/**
- * Path + query string for a search. Without a title it becomes a discover request
- * (browse by type and/or year), because OMDb itself can only search by title.
- */
-function searchKey({ query, type, year, page }: SearchParams): string {
+/** The query string of a search: the title (left out when browsing) and the filters. */
+function searchKey({ query, type, year }: SearchTerms): string {
   const qs = new URLSearchParams(query ? { search: query } : {});
   if (type) qs.set('type', type);
   if (year) qs.set('year', year);
-  qs.set('page', String(page));
-  return `${query ? 'movies' : 'discover'}?${qs}`;
+  return qs.toString();
 }
 
 /** Insert into a Map used as a small LRU-ish cache (drops the oldest entry). */
-function remember<V>(cache: Map<string, V>, key: string, value: V): void {
-  if (cache.size >= CACHE_LIMIT) {
+function remember<V>(cache: Map<string, V>, key: string, value: V, limit = CACHE_LIMIT): void {
+  if (cache.size >= limit) {
     const oldest = cache.keys().next().value;
     if (oldest !== undefined) cache.delete(oldest);
   }
