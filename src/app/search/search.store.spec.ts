@@ -176,6 +176,7 @@ describe('SearchStore: how a search is read', () => {
     store.query.set('batman');
     await pass(250 + 600);
     expect(asked).toEqual(['quick batman', 'whole batman']);
+    expect(store.visible()?.totalPages).toBe(19); // on screen, as the page shows it
     hold = true; // the next whole answer stays away for now
     store.hide('tt3'); // a poster did not load after all: the page is cut again
     store.goToPage(2);
